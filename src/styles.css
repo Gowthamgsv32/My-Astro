@@ -82,3 +82,31 @@
 .dosha-card.unknown{border-left-color:#8a94a6;background:#f5f6f8}
 .dosha-card.unknown .dosha-status{background:#8a94a6}
 @media print{.dosha-card{break-inside:avoid}}
+
+/* V1.5: thirumana porutham */
+#porutham.tab{display:block}
+.porutham-inputs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.person-card{padding:20px 24px}
+.person-card .birth-title{font-size:24px;margin-bottom:8px}
+.mode-switch{margin:16px 0 0;padding:10px 0;border-top:1px dashed #ddd}
+.triple.two{grid-template-columns:2fr 1fr}
+#porutham-result{margin-top:22px}
+.pair-table th,.pair-table td{width:auto}
+.porutham-score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-radius:10px;padding:14px 18px;margin:20px 0;border:1px solid}
+.porutham-score strong{font-size:34px}
+.porutham-score span{font-size:17px;font-weight:600}
+.porutham-score.good{background:#f0f8ee;border-color:#bfe0b8;color:#1e6b1e}
+.porutham-score.average{background:#fff8e8;border-color:#f1dcae;color:#8a5a00}
+.porutham-score.bad{background:#fdf1f1;border-color:#f0c2c2;color:#a11e1e}
+.porutham-table{border:1px solid #e3e3e3;margin-bottom:18px}
+.porutham-table th,.porutham-table td{border:1px solid #e3e3e3;padding:11px 12px;font-size:15px;vertical-align:top}
+.porutham-table th{background:#f6f6f6}
+.porutham-table small{color:#6a7383}
+.porutham-table tr.none td{background:#fdf5f5}
+.pill{display:inline-block;white-space:nowrap;border-radius:12px;padding:3px 10px;font-weight:700;font-size:13px;color:#fff}
+.pill.uttamam{background:#2e8b2e}
+.pill.madhyamam{background:#e08a00}
+.pill.none{background:#c62828}
+.badge.essential{background:#7a3db8}
+@media(max-width:720px){.porutham-inputs{grid-template-columns:1fr}}
+@media print{body.print-porutham #chart{display:none!important}body.print-porutham #porutham{display:block!important}body.print-porutham .porutham-inputs,body.print-porutham .generate-row,body.print-porutham #porutham .actions{display:none!important}}

@@ -3,6 +3,7 @@ import ChartTab from './components/ChartTab.jsx'
 import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
+import PoruthamTab from './components/PoruthamTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
 import RulesTab from './components/RulesTab.jsx'
 import { calculateChart } from './lib/astro.js'
@@ -12,6 +13,7 @@ import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 const VERSION = 'V1.5'
 const TABS = [
   ['chart', 'ஜாதகம்'],
+  ['porutham', 'திருமணப் பொருத்தம்'],
   ['rules', 'Astrology Rules'],
   ['reports', 'Prediction Reports'],
   ['customers', 'Customers'],
@@ -174,6 +176,7 @@ export default function App() {
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
         />
+        <PoruthamTab hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
         <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} />

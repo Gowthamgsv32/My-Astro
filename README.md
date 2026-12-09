@@ -8,6 +8,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - Birth details form (name, gender, date/time selects, place search, language) with automatic historical time zone from the birthplace
 - Basic details (அடிப்படை விவரங்கள்): Tamil date and year, nakshatra/pada, weekday (sunrise-based), tithi, yoga, karana, nakshatra lord/deity/animal/tree/gana/bird, rasi and lagna with lords
 - Dosha highlights after the charts: Chevvai (from Lagna, Moon, Venus, with common exceptions), Rahu–Ketu (Sarpa) and Kala Sarpa
+- Thirumana porutham: 10 poruthams (Dinam, Ganam, Mahendram, Stree Deergham, Yoni, Rasi, Rasi Adhipathi, Vasyam, Rajju, Vedhai) with reasons, plus Chevvai / Sarpa dosha comparison; enter birth details, pick a saved customer, or just nakshatra + pada
 - Vimshottari dasa–bhukti (9 × 9) with dates, current period, general palan and the dasa lord's placement in the chart
 - Results in Tamil or English
 - South Indian D1 (Rasi) and D9 (Navamsa) charts, nakshatra/pada, Moon sign and Lagna
