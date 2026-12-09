@@ -1,86 +1,180 @@
-import { useEffect, useMemo, useState } from 'react'
-import './App.css'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import ChartTab from './components/ChartTab.jsx'
+import { placeStatusFor } from './components/BirthForm.jsx'
+import KnowledgeTab from './components/KnowledgeTab.jsx'
+import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
+import ReviewModal from './components/ReviewModal.jsx'
+import RulesTab from './components/RulesTab.jsx'
+import { calculateChart } from './lib/astro.js'
+import { matchRule, reviewedTransitMatches } from './lib/rules.js'
+import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const PLANETS = [
-  { name: 'Mercury', color: '#b9b2a8', dist: '0.39 AU', fact: 'The smallest planet; a year lasts just 88 Earth days.' },
-  { name: 'Venus', color: '#e8c38a', dist: '0.72 AU', fact: 'The hottest planet, wrapped in thick clouds of sulfuric acid.' },
-  { name: 'Earth', color: '#4f9bff', dist: '1.00 AU', fact: 'The only world known to host life — so far.' },
-  { name: 'Mars', color: '#e2603f', dist: '1.52 AU', fact: 'Home to Olympus Mons, the tallest volcano in the solar system.' },
-  { name: 'Jupiter', color: '#d9a066', dist: '5.20 AU', fact: 'Its Great Red Spot is a storm larger than Earth.' },
-  { name: 'Saturn', color: '#f1d79b', dist: '9.58 AU', fact: 'Its rings are mostly ice, some pieces as big as houses.' },
-  { name: 'Uranus', color: '#8fe3e8', dist: '19.2 AU', fact: 'It rolls around the Sun on its side, tilted 98°.' },
-  { name: 'Neptune', color: '#4f6bff', dist: '30.1 AU', fact: 'Winds here reach over 2,000 km/h — the fastest known.' },
+const VERSION = 'V1.4.1'
+const TABS = [
+  ['chart', 'ஜாதகம்'],
+  ['rules', 'Astrology Rules'],
+  ['reports', 'Prediction Reports'],
+  ['customers', 'Customers'],
+  ['knowledge', 'PDF Knowledge'],
 ]
-
-function Stars() {
-  const stars = useMemo(
-    () =>
-      Array.from({ length: 140 }, (_, i) => ({
-        id: i,
-        top: Math.random() * 100,
-        left: Math.random() * 100,
-        size: Math.random() * 2 + 0.5,
-        d: `${Math.random() * 3 + 1.5}s`,
-      })),
-    [],
-  )
-  return (
-    <div className="sky" aria-hidden="true">
-      {stars.map((s) => (
-        <span
-          key={s.id}
-          className="star"
-          style={{ top: `${s.top}%`, left: `${s.left}%`, width: s.size, height: s.size, '--d': s.d }}
-        />
-      ))}
-    </div>
-  )
-}
+const DEFAULT_PLACE_STATUS = 'ஊரைத் தேடி, சரியான இடத்தைத் தேர்வு செய்யவும்.'
+const emptyForm = { name: '', dob: '', time: '12:00', offset: '+05:30', placeText: '', place: null, placeStatus: DEFAULT_PLACE_STATUS }
+const asset = (file) => `${import.meta.env.BASE_URL}${file}`
 
 export default function App() {
-  const [now, setNow] = useState(new Date())
-  const [active, setActive] = useState(null)
+  const [db, setDb] = useState(loadDb)
+  const [tab, setTab] = useState('chart')
+  const [form, setForm] = useState(emptyForm)
+  const [chart, setChartState] = useState(null)
+  const [prediction, setPrediction] = useState(null)
+  const [library, setLibrary] = useState([])
+  const [reviewed, setReviewed] = useState([])
+  const [reviewId, setReviewId] = useState(null)
+  const [toast, setToast] = useState(null)
+  const toastTimer = useRef()
+
+  const notify = useCallback((text, error = false) => {
+    clearTimeout(toastTimer.current)
+    setToast({ text, error })
+    toastTimer.current = setTimeout(() => setToast(null), 4500)
+  }, [])
 
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(t)
-  }, [])
+    Promise.all([fetch(asset('knowledge_blocks.json')).then((r) => r.json()), fetch(asset('reviewed_transit_rules.json')).then((r) => r.json())])
+      .then(([a, b]) => { setLibrary(a); setReviewed(b) })
+      .catch(() => notify('PDF knowledge files could not be loaded', true))
+  }, [notify])
+
+  /** Apply a change to the saved data; returns false (and keeps old data) if storage fails. */
+  const updateDb = (fn) => {
+    const next = fn(db)
+    try {
+      saveDb(next)
+    } catch {
+      notify('Storage full; backup and free space', true)
+      return false
+    }
+    setDb(next)
+    return true
+  }
+
+  // Any new chart clears the previous prediction preview.
+  const setChart = (c) => { setChartState(c); setPrediction(null) }
+
+  const calculate = async () => {
+    try {
+      if (!form.place) throw Error('முதலில் Birth Place Search செய்து ஊரை Select செய்யவும்.')
+      const data = await calculateChart({ date: form.dob, time: form.time, offset: form.offset, lat: form.place.lat, lon: form.place.lon })
+      setChart({ ...data, birthPlace: form.place.name })
+      notify(data.engine?.startsWith('Browser') ? 'Chart calculated in browser (approximate). Run server.py for Swiss Ephemeris.' : 'Swiss Ephemeris Lahiri chart calculated')
+    } catch (e) {
+      notify(e.message, true)
+    }
+  }
+
+  const saveCustomer = () => {
+    const name = form.name.trim()
+    if (!name) return notify('பெயரை உள்ளிடவும்', true)
+    const customer = {
+      id: uid(), name, dob: form.dob, time: form.time, offset: form.offset,
+      birthPlace: form.place?.name || form.placeText, lat: form.place?.lat ?? null, lon: form.place?.lon ?? null,
+      chart: chart ? structuredClone(chart) : null, created: new Date().toISOString(),
+    }
+    if (updateDb((d) => ({ ...d, customers: [customer, ...d.customers] }))) notify('Customer saved')
+  }
+
+  const loadCustomer = (c) => {
+    const hasPlace = c.lat != null && c.lon != null && c.birthPlace
+    const place = hasPlace ? { name: c.birthPlace, lat: Number(c.lat), lon: Number(c.lon) } : null
+    setForm({
+      name: c.name, dob: c.dob, time: c.time, offset: c.offset,
+      placeText: c.birthPlace || '', place,
+      placeStatus: place ? placeStatusFor(place) : 'Search Place மூலம் இடத்தைத் தேர்வு செய்யவும்.',
+    })
+    setChart(c.chart)
+    setTab('chart')
+    notify('Customer loaded')
+  }
+
+  const predict = (transitSign, category) => {
+    if (!chart) return
+    const custom = db.rules.filter((r) => matchRule(r, chart, transitSign))
+    const matches = [...custom, ...reviewedTransitMatches(reviewed, chart, transitSign)].filter((r) => !category || r.category === category)
+    setPrediction({ name: form.name.trim() || 'பெயர் குறிப்பிடப்படவில்லை', chart, transitSign, matches })
+    notify(`${matches.length} rules matched`)
+  }
+
+  const saveReport = () => {
+    if (!chart || !prediction) return
+    const report = { id: uid(), name: form.name.trim() || 'Unnamed', chart: structuredClone(chart), rules: structuredClone(prediction.matches), created: new Date().toISOString() }
+    if (updateDb((d) => ({ ...d, reports: [report, ...d.reports] }))) notify('Report saved')
+  }
+
+  const remove = (field) => (id) => {
+    if (confirm('Delete this item?') && updateDb((d) => ({ ...d, [field]: d[field].filter((x) => x.id !== id) }))) notify('Deleted')
+  }
+
+  const addRule = (v) => updateDb((d) => ({ ...d, rules: [{ ...v, id: uid(), created: new Date().toISOString() }, ...d.rules] }))
+
+  const reviewBlock = reviewId ? library.find((b) => b.id === reviewId) : null
+  const reviewExisting = reviewId ? db.rules.find((r) => r.knowledgeId === reviewId) : null
+  const approveReview = (v) => {
+    const x = reviewBlock
+    const existing = reviewExisting
+    const rule = { ...v, id: existing?.id || uid(), knowledgeId: x.id, source: x.source_file + ' • பக்கம் ' + x.page, sign: '', created: existing?.created || new Date().toISOString() }
+    const ok = updateDb((d) => ({ ...d, rules: existing ? d.rules.map((a) => (a.id === existing.id ? rule : a)) : [rule, ...d.rules] }))
+    if (ok) {
+      setReviewId(null)
+      notify('PDF rule approved')
+    }
+  }
+
+  const restore = async (e) => {
+    try {
+      const f = e.target.files[0]
+      if (!f) return
+      const data = await readBackup(f)
+      if (!confirm('Current local data will be replaced. Continue?')) return
+      if (updateDb(() => data)) notify('Backup restored')
+    } catch (err) {
+      notify(err.message, true)
+    } finally {
+      e.target.value = ''
+    }
+  }
 
   return (
     <>
-      <Stars />
-      <div className="wrap">
-        <header>
-          <div className="logo">✦ My<span>Astro</span></div>
-        </header>
-
-        <section className="hero">
-          <h1>Explore the cosmos</h1>
-          <p>A tour of the eight planets of our solar system. Tap a planet to learn something new.</p>
-          <div className="clock">
-            {now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-            {' · '}
-            {now.toLocaleTimeString()}
-          </div>
-        </section>
-
-        <section className="grid">
-          {PLANETS.map((p) => (
-            <button
-              key={p.name}
-              className={`card${active === p.name ? ' active' : ''}`}
-              onClick={() => setActive(active === p.name ? null : p.name)}
-            >
-              <div className="dot" style={{ background: `radial-gradient(circle at 30% 30%, #fff8, ${p.color} 45%)` }} />
-              <h3>{p.name}</h3>
-              <small>{p.dist} from the Sun</small>
-              {active === p.name && <p>{p.fact}</p>}
-            </button>
-          ))}
-        </section>
-
-        <footer>Built with React + Vite · My Astro</footer>
-      </div>
+      <header>
+        <div>
+          <h1>☀ My Astrology AI <small>{VERSION}</small></h1>
+          <p>உங்கள் சொந்த விதிகளின் அடிப்படையில் ஜாதக ஆய்வு</p>
+        </div>
+        <div className="topactions">
+          <button onClick={() => exportBackup(db)}>Backup JSON</button>
+          <label className="button">Restore JSON <input type="file" accept="application/json" hidden onChange={restore} /></label>
+        </div>
+      </header>
+      <nav>
+        {TABS.map(([id, label]) => (
+          <button key={id} className={tab === id ? 'selected' : ''} onClick={() => setTab(id)}>{label}</button>
+        ))}
+      </nav>
+      <main>
+        <ChartTab
+          hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction}
+          onCalculate={calculate} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
+        />
+        <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
+        <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
+        <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} />
+        <KnowledgeTab hidden={tab !== 'knowledge'} library={library} reviewed={reviewed} rules={db.rules} onReview={setReviewId} />
+      </main>
+      {reviewBlock && (
+        <ReviewModal key={reviewId} block={reviewBlock} existing={reviewExisting} onApprove={approveReview} onClose={() => setReviewId(null)} notify={notify} />
+      )}
+      <div id="toast" role="status" className={toast?.error ? 'error' : ''}>{toast?.text}</div>
+      <footer>{VERSION} • Browser local storage • ஜோதிட விளக்கங்கள் உங்கள் சொந்த விதிகளிலிருந்து மட்டுமே உருவாகும். இது அறிவியல் ரீதியாக உறுதிப்படுத்தப்பட்ட கணிப்பு அல்ல.</footer>
     </>
   )
 }

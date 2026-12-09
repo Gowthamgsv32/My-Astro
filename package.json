@@ -1,15 +1,16 @@
 {
-  "name": "my-astro",
+  "name": "my-astrology-ai",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.4.1",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "astronomy-engine": "^2.1.19",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
