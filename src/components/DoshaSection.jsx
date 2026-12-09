@@ -1,0 +1,86 @@
+import { computeDoshas } from '../lib/dosha.js'
+import { planetName } from '../lib/i18n.js'
+
+const TXT = {
+  title: ['தோஷங்கள்', 'Doshas'],
+  chevvai: ['செவ்வாய் தோஷம்', 'Chevvai (Mars) Dosham'],
+  rahuKetu: ['ராகு – கேது (சர்ப்ப) தோஷம்', 'Rahu – Ketu (Sarpa) Dosham'],
+  kalaSarpa: ['கால சர்ப்ப தோஷம்', 'Kala Sarpa Dosham'],
+  present: ['உண்டு', 'Present'],
+  absent: ['இல்லை', 'Not present'],
+  cancelled: ['உண்டு – விலக்கு உள்ளது', 'Present – with exceptions'],
+  unknown: ['கணக்கிட இயலாது', 'Cannot be calculated'],
+  lagna: ['லக்னத்திலிருந்து', 'from Lagna'],
+  moon: ['சந்திரனிலிருந்து (ராசி)', 'from Moon (Rasi)'],
+  venus: ['சுக்கிரனிலிருந்து', 'from Venus'],
+  ownSign: ['செவ்வாய் ஆட்சி வீட்டில் (மேஷம் / விருச்சிகம்)', 'Mars in its own sign (Aries / Scorpio)'],
+  exalted: ['செவ்வாய் உச்சம் (மகரம்)', 'Mars exalted (Capricorn)'],
+  withJupiter: ['செவ்வாய் குருவுடன் சேர்க்கை', 'Mars conjunct Jupiter'],
+  jupiterAspect: ['செவ்வாயை குரு பார்க்கிறார்', 'Mars aspected by Jupiter'],
+  exceptionsLabel: ['விலக்கு காரணங்கள்', 'Exceptions'],
+  noneFound: ['லக்னம், சந்திரன், சுக்கிரன் – மூன்றிலிருந்தும் 2, 4, 7, 8, 12-ம் இடங்களில் செவ்வாய் இல்லை.', 'Mars is not in the 2nd, 4th, 7th, 8th or 12th from Lagna, Moon or Venus.'],
+  noNodes: ['லக்னத்திலிருந்து 1, 2, 7, 8-ம் இடங்களில் ராகு / கேது இல்லை.', 'Rahu / Ketu are not in the 1st, 2nd, 7th or 8th from Lagna.'],
+  moonOnly: ['(சந்திரனிலிருந்து மட்டும் – லக்னத்திலிருந்து இல்லை)', '(from Moon only – not from Lagna)'],
+  ksYes: ['ஏழு கிரகங்களும் ராகு – கேது அச்சின் ஒரே பக்கத்தில் உள்ளன', 'All seven planets lie on one side of the Rahu – Ketu axis'],
+  rahuToKetu: ['ராகுவிலிருந்து கேது வரை', 'from Rahu to Ketu'],
+  ketuToRahu: ['கேதுவிலிருந்து ராகு வரை', 'from Ketu to Rahu'],
+  ksNo: ['கிரகங்கள் ராகு – கேது அச்சின் இரு பக்கங்களிலும் உள்ளன.', 'Planets are on both sides of the Rahu – Ketu axis.'],
+  manual: ['Manual Entry-ல் degrees இல்லாததால் கணக்கிட இயலாது.', 'Needs exact degrees; not available for manual entry.'],
+  note: [
+    'தோஷ விதிகளும் விலக்குகளும் மரபுக்கு மரபு மாறுபடும். திருமணப் பொருத்தம் போன்ற முடிவுகளுக்கு முழு ஜாதகத்தையும் ஒரு ஜோதிடர் பார்க்க வேண்டும்.',
+    'Dosha rules and exceptions vary between traditions. For decisions such as marriage matching, have the full chart reviewed by an astrologer.',
+  ],
+}
+
+const ord = (lang, n) => (lang === 'en' ? `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}` : `${n}-ம் இடம்`)
+
+export default function DoshaSection({ chart, lang }) {
+  const L = (k) => TXT[k][lang === 'en' ? 1 : 0]
+  const doshas = computeDoshas(chart)
+  if (!doshas.length) return null
+
+  const status = (d) => {
+    if (d.present === null) return ['unknown', L('unknown')]
+    if (!d.present) return ['absent', L('absent')]
+    if (d.exceptions.length) return ['cancelled', L('cancelled')]
+    return ['present', L('present')]
+  }
+
+  const details = (d) => {
+    if (d.id === 'chevvai') {
+      if (!d.present) return [L('noneFound')]
+      const lines = d.hits.map((h) => `${planetName(lang, 'Mars')} – ${L(h.ref)} ${ord(lang, h.house)}`)
+      if (d.exceptions.length) lines.push(`${L('exceptionsLabel')}: ${d.exceptions.map(L).join('; ')}`)
+      return lines
+    }
+    if (d.id === 'rahuKetu') {
+      if (!d.hits.length) return [L('noNodes')]
+      const lines = d.hits.map((h) => `${planetName(lang, h.node)} – ${L(h.ref)} ${ord(lang, h.house)}`)
+      if (!d.present) lines.push(L('moonOnly'))
+      return lines
+    }
+    if (d.present === null) return [L('manual')]
+    return d.present ? [`${L('ksYes')} (${L(d.hits[0].direction)})`] : [L('ksNo')]
+  }
+
+  return (
+    <section className="result-block">
+      <h2 className="result-title">{L('title')}</h2>
+      <div className="dosha-grid">
+        {doshas.map((d) => {
+          const [cls, label] = status(d)
+          return (
+            <div key={d.id} className={`dosha-card ${cls}`}>
+              <div className="dosha-head">
+                <b>{L(d.id)}</b>
+                <span className="dosha-status">{label}</span>
+              </div>
+              {details(d).map((line, i) => <p key={i}>{line}</p>)}
+            </div>
+          )
+        })}
+      </div>
+      <p className="hint">{L('note')}</p>
+    </section>
+  )
+}

@@ -1,5 +1,6 @@
 import { planets, signs } from '../lib/astro.js'
 import { nakName, planetName, signName, t } from '../lib/i18n.js'
+import DoshaSection from './DoshaSection.jsx'
 import SouthIndianChart from './SouthIndianChart.jsx'
 
 export function modeLabel(chart) {
@@ -27,6 +28,7 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
         <div className="chart-panel"><h3>{en ? 'Rasi Chart (D1)' : 'ராசி கட்டம் (D1)'}</h3><SouthIndianChart chart={chart} kind="d1" /></div>
         <div className="chart-panel"><h3>{en ? 'Navamsa Chart (D9)' : 'நவாம்ச கட்டம் (D9)'}</h3><SouthIndianChart chart={chart} kind="d9" /></div>
       </div>
+      <DoshaSection chart={chart} lang={lang} />
       <h2 className="result-title">{t(lang, 'planets')}</h2>
       <div id="chartout" className="scroll">
         <p><b>{t(lang, 'lagna')}:</b> {signName(lang, chart.ascSign)} {chart.ayanamsa ? ` | Lahiri ayanamsa: ${chart.ayanamsa.toFixed(4)}°` : ''}</p>

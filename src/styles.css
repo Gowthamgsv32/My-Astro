@@ -68,3 +68,17 @@
 @media(max-width:720px){.birth-card{padding:18px}.birth-title{font-size:24px}.triple{gap:6px}.birth-card select{padding:12px 28px 12px 10px;background-position:right 8px center}.dasa-table td.theme,.dasa-table th:last-child{display:none}.result-title{font-size:22px}}
 @media print{.form-column,.manual-details,#results>article:not(.result-card){display:none!important}#results{display:block!important}.result-card{display:block!important}.dasa-body{display:block}}
 .topactions{align-items:center}
+
+/* V1.5: dosha highlights */
+.dosha-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dosha-card{border:1px solid #d9e4d9;border-left:6px solid #2e8b2e;background:#f4faf3;border-radius:8px;padding:12px 14px}
+.dosha-card p{margin:6px 0;font-size:14px;line-height:1.5}
+.dosha-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dosha-status{font-size:13px;font-weight:700;border-radius:12px;padding:3px 10px;background:#2e8b2e;color:#fff}
+.dosha-card.present{border-color:#f0c2c2;border-left-color:#c62828;background:#fdf1f1}
+.dosha-card.present .dosha-status{background:#c62828}
+.dosha-card.cancelled{border-color:#f1dcae;border-left-color:#e08a00;background:#fff8e8}
+.dosha-card.cancelled .dosha-status{background:#e08a00}
+.dosha-card.unknown{border-left-color:#8a94a6;background:#f5f6f8}
+.dosha-card.unknown .dosha-status{background:#8a94a6}
+@media print{.dosha-card{break-inside:avoid}}
