@@ -15,6 +15,8 @@ export function AdvancedRuleFields({ defaults = {} }) {
       <label>கூடுதல் ஜனன கிரகம்<select name="extraPlanet" defaultValue={d('extraPlanet')}><option value="">Any</option><PlanetOptions /></select></label>
       <label>அதன் ராசி<select name="extraSign" defaultValue={d('extraSign')}><option value="">Any</option><SignOptions /></select></label>
       <label>அதன் பாவகம்<select name="extraHouse" defaultValue={d('extraHouse')}><option value="">Any</option><HouseOptions /></select></label>
+      <label>நடப்பு தசா நாதன்<select name="dasaLord" defaultValue={d('dasaLord')}><option value="">Any</option><PlanetOptions /></select></label>
+      <label>நடப்பு புத்தி நாதன்<select name="bhuktiLord" defaultValue={d('bhuktiLord')}><option value="">Any</option><PlanetOptions /></select></label>
       <label>குறிப்புகள் (கணினி சரிபார்க்காத நிபந்தனைகள்)<textarea name="conditionNotes" rows={2} defaultValue={d('conditionNotes')} placeholder="தசை, பார்வை போன்றவற்றை இங்கே எழுதலாம்; இது automatic matching-ல் சேராது" /></label>
     </fieldset>
   )

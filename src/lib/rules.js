@@ -1,4 +1,5 @@
 import { names } from './astro.js'
+import { currentPeriod } from './dasa.js'
 
 export const predictionCategories = ['திருமணம்', 'தொழில்', 'பணம்', 'குடும்பம்', 'ஆரோக்கியம்', 'கல்வி', 'பயணம்', 'பொதுப்பலன்']
 export const ruleCategories = ['திருமணம்', 'தொழில்', 'கல்வி', 'பணம்', 'குடும்பம்', 'ஆரோக்கியம்', 'பொதுப்பலன்']
@@ -10,6 +11,12 @@ function advancedMatch(r, c, transitSign) {
   if (isSet(r.transitSign) && (transitSign === '' || Number(r.transitSign) !== Number(transitSign))) return false
   if (isSet(r.lagnaSign) && c.ascSign !== Number(r.lagnaSign)) return false
   if (isSet(r.moonSign) && c.positions.Moon?.sign !== Number(r.moonSign)) return false
+  if (r.dasaLord || r.bhuktiLord) {
+    const now = currentPeriod(c.dasa)
+    if (!now) return false
+    if (r.dasaLord && now.dasa !== r.dasaLord) return false
+    if (r.bhuktiLord && now.bhukti !== r.bhuktiLord) return false
+  }
   if (r.extraPlanet) {
     const p = c.positions[r.extraPlanet]
     if (!p) return false

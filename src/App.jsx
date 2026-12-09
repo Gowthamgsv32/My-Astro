@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChartTab from './components/ChartTab.jsx'
-import { placeStatusFor } from './components/BirthForm.jsx'
+import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
@@ -9,7 +9,7 @@ import { calculateChart } from './lib/astro.js'
 import { matchRule, reviewedTransitMatches } from './lib/rules.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.4.1'
+const VERSION = 'V1.5'
 const TABS = [
   ['chart', 'ஜாதகம்'],
   ['rules', 'Astrology Rules'],
@@ -17,14 +17,13 @@ const TABS = [
   ['customers', 'Customers'],
   ['knowledge', 'PDF Knowledge'],
 ]
-const DEFAULT_PLACE_STATUS = 'ஊரைத் தேடி, சரியான இடத்தைத் தேர்வு செய்யவும்.'
-const emptyForm = { name: '', dob: '', time: '12:00', offset: '+05:30', placeText: '', place: null, placeStatus: DEFAULT_PLACE_STATUS }
 const asset = (file) => `${import.meta.env.BASE_URL}${file}`
 
 export default function App() {
   const [db, setDb] = useState(loadDb)
   const [tab, setTab] = useState('chart')
-  const [form, setForm] = useState(emptyForm)
+  const [form, setForm] = useState(emptyBirthForm)
+  const [busy, setBusy] = useState(false)
   const [chart, setChartState] = useState(null)
   const [prediction, setPrediction] = useState(null)
   const [library, setLibrary] = useState([])
@@ -61,22 +60,29 @@ export default function App() {
   // Any new chart clears the previous prediction preview.
   const setChart = (c) => { setChartState(c); setPrediction(null) }
 
-  const calculate = async () => {
+  const generate = async (f = form) => {
+    const bt = birthDateTime(f)
+    if (!bt) return notify('பிறந்த தேதி மற்றும் நேரத்தை முழுமையாகத் தேர்வு செய்யவும்.', true)
+    if (!f.place) return notify('பிறந்த இடத்தைத் தேடி, பட்டியலிலிருந்து தேர்வு செய்யவும்.', true)
+    setBusy(true)
     try {
-      if (!form.place) throw Error('முதலில் Birth Place Search செய்து ஊரை Select செய்யவும்.')
-      const data = await calculateChart({ date: form.dob, time: form.time, offset: form.offset, lat: form.place.lat, lon: form.place.lon })
-      setChart({ ...data, birthPlace: form.place.name })
-      notify('Swiss Ephemeris Lahiri chart calculated')
+      const data = await calculateChart({ ...bt, tz: f.place.tz, offset: f.offset, lat: f.place.lat, lon: f.place.lon })
+      setChart({ ...data, name: f.name.trim(), gender: f.gender, birthPlace: f.place.name, birthTime: f.hour.padStart(2, '0') + ':' + f.minute.padStart(2, '0') + ' ' + f.ampm })
+      setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' }), 50)
     } catch (e) {
       notify(e.message, true)
+    } finally {
+      setBusy(false)
     }
   }
 
   const saveCustomer = () => {
     const name = form.name.trim()
     if (!name) return notify('பெயரை உள்ளிடவும்', true)
+    const bt = birthDateTime(form)
     const customer = {
-      id: uid(), name, dob: form.dob, time: form.time, offset: form.offset,
+      id: uid(), name, gender: form.gender, dob: bt?.date || '', time: bt?.time || '', offset: chart?.utcOffset || form.offset,
+      tz: form.place?.tz || null, lang: form.lang,
       birthPlace: form.place?.name || form.placeText, lat: form.place?.lat ?? null, lon: form.place?.lon ?? null,
       chart: chart ? structuredClone(chart) : null, created: new Date().toISOString(),
     }
@@ -85,14 +91,17 @@ export default function App() {
 
   const loadCustomer = (c) => {
     const hasPlace = c.lat != null && c.lon != null && c.birthPlace
-    const place = hasPlace ? { name: c.birthPlace, lat: Number(c.lat), lon: Number(c.lon) } : null
-    setForm({
-      name: c.name, dob: c.dob, time: c.time, offset: c.offset,
+    const place = hasPlace ? placeFromItem({ name: c.birthPlace, lat: c.lat, lon: c.lon, tz: c.tz }) : null
+    const f = {
+      ...emptyBirthForm, ...formFieldsFrom(c.dob, c.time),
+      name: c.name || '', gender: c.gender || 'male', lang: c.lang || form.lang, offset: c.offset || '+05:30',
       placeText: c.birthPlace || '', place,
-      placeStatus: place ? placeStatusFor(place) : 'Search Place மூலம் இடத்தைத் தேர்வு செய்யவும்.',
-    })
-    setChart(c.chart)
+    }
+    setForm(f)
     setTab('chart')
+    // Recalculate automatic charts so older saved customers also get panchang and dasa.
+    if (place && c.dob && c.time && c.chart?.method !== 'manual') generate(f)
+    else setChart(c.chart)
     notify('Customer loaded')
   }
 
@@ -162,8 +171,8 @@ export default function App() {
       </nav>
       <main>
         <ChartTab
-          hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction}
-          onCalculate={calculate} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
+          hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
+          onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
         />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />

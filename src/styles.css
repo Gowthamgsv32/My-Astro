@@ -8,3 +8,63 @@
 .horoscope-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}.astro-fact{background:#f6f1e7;border:1px solid #e7d8bb;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px}.astro-fact span{font-size:13px;color:#705c43}.astro-fact strong{font-size:25px;color:#203b70}.astro-fact small{font-size:12px;color:#6a7788}.south-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:20px}.chart-panel{min-width:0;text-align:center;border:1px solid #e7d8bb;border-radius:12px;padding:14px;background:#fffdf8}.chart-panel h3{margin:2px 0 12px;font-size:17px}.south-chart-svg{display:block;width:100%;max-width:440px;margin:auto}.chart-unavailable{padding:35px 15px;font-size:14px;color:#64738b;line-height:1.7}@media(max-width:700px){.south-charts{grid-template-columns:1fr}.horoscope-summary{gap:8px}.astro-fact{padding:12px}.astro-fact strong{font-size:20px}}@media print{#horoscopeSummary,#southCharts{display:grid!important}.south-charts{grid-template-columns:1fr 1fr}.chart-panel{break-inside:avoid}}
 
 [hidden]{display:none!important}
+
+/* V1.5: birth details form (jathagam style) */
+#chart.tab{display:block}
+.form-column{max-width:920px;margin:0 auto}
+.birth-card{background:#fff;border:1px solid #d9d9d9;box-shadow:0 1px 4px #0000000f;padding:24px 34px 30px;color:#222}
+.birth-title{font-size:30px;font-weight:500;margin:4px 0 22px;display:flex;gap:12px;align-items:center}
+.birth-title span{font-size:32px}
+.field-label{display:block;font-weight:700;font-size:16px;margin:18px 0 8px}
+.birth-card input:not([type=radio]),.birth-card select{margin-top:0;border:1px solid #cfcfcf;border-radius:2px;padding:14px 15px;font-size:16px;color:#555;background:#fff;height:52px}
+.birth-card select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' viewBox='0 0 12 16'%3E%3Cpath d='M6 1l5 6H1zm0 14L1 9h10z' fill='%23333'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:36px}
+.birth-card input:focus,.birth-card select:focus{outline:2px solid #1e7b1e33;border-color:#1e7b1e}
+.clearable{position:relative;flex:1}
+.clearable input{padding-right:42px}
+.clearable .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:22px;color:#777;padding:4px 10px;line-height:1}
+.radios{display:flex;gap:22px}
+.radios label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0;font-size:16px}
+.radios input{width:18px;height:18px;margin:0;accent-color:#17a2b8}
+.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.place-row{display:flex;gap:8px;align-items:stretch}
+.search-btn{white-space:nowrap;border-radius:2px;border-color:#cfcfcf}
+.place-results{border:1px solid #ddd;border-top:0;max-height:260px;overflow:auto}
+.place-results .place-choice{border:0;border-bottom:1px solid #eee;border-radius:0;padding:10px 14px}
+.place-ok{color:#2b6b2b}
+.generate-row{text-align:center;margin-top:12px}
+.generate{background:#1e7b1e;border:0;border-radius:2px;color:#fff;font-size:18px;padding:14px 22px;margin-top:10px}
+.generate:hover{background:#186618}
+.generate:disabled{opacity:.7;cursor:wait}
+.manual-details{margin:14px 0 0;background:#fff;border:1px solid #e4e9f2;border-radius:8px}
+.manual-details summary{cursor:pointer;padding:12px 16px;font-weight:600;color:#203b70}
+.manual-details article{border:0;box-shadow:none;padding-top:0}
+
+/* V1.5: results */
+.results{display:grid;gap:18px;margin-top:24px}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid #eee;margin-bottom:8px}
+.result-head h2{margin:0 0 4px}
+.result-head .mode{font-size:13px;color:#64738b;font-weight:400}
+.result-block{margin:22px 0}
+.result-title{font-size:28px;font-weight:400;color:#333;margin:0 0 14px}
+.details-table{border:1px solid #e3e3e3;min-width:0}
+.details-table th,.details-table td{border:1px solid #e3e3e3;padding:11px 14px;font-size:16px;background:#fff;width:50%}
+.details-table th{font-weight:700;color:#222}
+.details-table tr.highlight th,.details-table tr.highlight td{color:#1d70b8}
+.dasa-balance{margin:0 0 12px;color:#444}
+.dasa-panel{margin-bottom:10px}
+.dasa-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:#ececec;border:0;border-radius:0;padding:16px 14px;font-size:19px;font-weight:600;color:#333;text-align:left}
+.dasa-head small{font-weight:400;font-size:14px;color:#555}
+.dasa-panel.running .dasa-head{background:#e4efe4}
+.chev{font-size:24px;line-height:1}
+.badge{font-style:normal;font-size:11px;background:#1e7b1e;color:#fff;border-radius:10px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.dasa-body{padding:12px 0 4px}
+.dasa-table{border:1px solid #e3e3e3}
+.dasa-table th,.dasa-table td{border:1px solid #e3e3e3;padding:12px 10px;font-size:15px}
+.dasa-table th{background:#fff;font-weight:700}
+.dasa-table tr.current td{background:#f0f7ec;font-weight:600}
+.dasa-table td.theme{color:#5b6576;font-size:13px}
+.palan{background:#fff9ed;border-left:4px solid #c29a4c;padding:8px 14px;margin-top:10px;border-radius:4px}
+.palan p{margin:6px 0;line-height:1.6}
+@media(max-width:720px){.birth-card{padding:18px}.birth-title{font-size:24px}.triple{gap:6px}.birth-card select{padding:12px 28px 12px 10px;background-position:right 8px center}.dasa-table td.theme,.dasa-table th:last-child{display:none}.result-title{font-size:22px}}
+@media print{.form-column,.manual-details,#results>article:not(.result-card){display:none!important}#results{display:block!important}.result-card{display:block!important}.dasa-body{display:block}}
+.topactions{align-items:center}

@@ -1,14 +1,17 @@
 # My Astrology AI (React)
 
-Tamil-first astrology rule-matching app, built with React + Vite. This is the React version of V1.4.1.
+Tamil-first astrology rule-matching app, built with React + Vite. Current version: V1.5.
 
 **Live site:** https://gowthamgsv32.github.io/My-Astro/
 
 ## Features
-- Birth details, place search (OpenStreetMap), and automatic Lahiri sidereal chart
+- Birth details form (name, gender, date/time selects, place search, language) with automatic historical time zone from the birthplace
+- Basic details (அடிப்படை விவரங்கள்): Tamil date and year, nakshatra/pada, weekday (sunrise-based), tithi, yoga, karana, nakshatra lord/deity/animal/tree/gana/bird, rasi and lagna with lords
+- Vimshottari dasa–bhukti (9 × 9) with dates, current period, general palan and the dasa lord's placement in the chart
+- Results in Tamil or English
 - South Indian D1 (Rasi) and D9 (Navamsa) charts, nakshatra/pada, Moon sign and Lagna
-- Manual planet entry
-- Your own astrology rules (natal and transit-Rahu), plus advanced conditions
+- Manual planet entry (collapsed by default)
+- Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
 - Prediction reports, customers, print/PDF, JSON backup and restore
 - Data is saved in the browser's localStorage (same key as V1.x, so old data and backups still work)
@@ -18,7 +21,9 @@ Everything runs in the browser, with no server needed. Charts are calculated wit
 - Lahiri ayanamsa, sidereal positions (Moshier ephemeris)
 - Mean Rahu/Ketu, Placidus ascendant, whole-sign houses
 
-This is the same method as the old Python `server.py` (V1.4). Tested on 200 random charts (1900–2100), the results were identical: no sign, house, nakshatra, pada or navamsa differences.
+Positions use the Indian-ephemeris convention: apparent (true) tropical longitude minus the mean Lahiri ayanamsa. Vimshottari dasa uses the sidereal year (365.25636 days). On a reference chart (11 Oct 1999, 09:30, Dharmapuri), the Tamil date, panchang, rasi, lagna and all dasa–bhukti dates matched a Prokerala report exactly.
+
+Nakshatra attribute tables (deity, animal, tree, bird) differ between traditions. They are in `src/lib/tables.js` and easy to edit.
 
 ## Run locally
 Double-click `START.bat` (needs Node.js), or:
@@ -31,6 +36,9 @@ npm run dev
 - `src/App.jsx`: app state, tabs, saving
 - `src/components/`: UI (chart tab, birth form, South Indian chart, rules, knowledge, review modal, lists)
 - `src/lib/astro.js`: chart calculation (Swiss Ephemeris WebAssembly)
+- `src/lib/panchang.js`, `src/lib/dasa.js`, `src/lib/palan.js`: panchang, dasa–bhukti and palan
+- `src/lib/tables.js`: Tamil/English lookup tables
+- `src/lib/time.js`: time zones (historical offsets, DST)
 - `src/lib/rules.js`: rule matching and validation
 - `src/lib/storage.js`: localStorage, backup and restore
 - `public/`: knowledge blocks and reviewed transit rules (JSON)

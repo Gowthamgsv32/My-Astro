@@ -1,4 +1,7 @@
 import { CalculationFlag, HouseSystem, LunarPoint, Planet, SiderealMode, SwissEphemeris } from '@swisseph/browser'
+import { computeDasa } from './dasa.js'
+import { computePanchang } from './panchang.js'
+import { formatOffset, localToUtc, localToUtcWithOffset, offsetMinutesAt, parseOffset } from './time.js'
 
 export const planets = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
 export const names = {
@@ -44,17 +47,35 @@ export function position(x, speed = 0) {
   }
 }
 
-function parseInput({ date, time, offset, lat, lon }) {
+/**
+ * Birth input → UTC instant. Uses the IANA time zone `tz` when given (historical
+ * offsets and DST handled), otherwise the fixed `offset` like '+05:30'.
+ */
+function parseInput({ date, time, tz, offset, lat, lon }) {
   if (!date || !time || !Number.isFinite(+lat) || !Number.isFinite(+lon) || Math.abs(+lat) > 90 || Math.abs(+lon) > 180)
     throw Error('Valid date, time, latitude and longitude are required.')
-  const m = /^([+-])(\d\d):(\d\d)$/.exec(offset || '+05:30')
-  if (!m) throw Error('UTC offset format must be +05:30.')
-  const minutes = (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3])
-  if (+m[3] > 59 || Math.abs(minutes) > 14 * 60) throw Error('Invalid timezone offset.')
-  const t = time.length === 5 ? `${time}:00` : time
-  const utc = new Date(Date.parse(`${date}T${t}Z`) - minutes * 60000)
+  let utc, zone
+  if (tz) {
+    utc = localToUtc(date, time, tz)
+    zone = tz
+  } else {
+    const minutes = parseOffset(offset || '+05:30')
+    if (minutes == null) throw Error('UTC offset format must be +05:30.')
+    utc = localToUtcWithOffset(date, time, minutes)
+    zone = minutes
+  }
   if (Number.isNaN(+utc)) throw Error('Invalid birth date/time.')
-  return { utc, lat: +lat, lon: +lon }
+  const offsetMin = typeof zone === 'number' ? zone : offsetMinutesAt(zone, utc)
+  return { utc, lat: +lat, lon: +lon, zone, offset: formatOffset(offsetMin) }
+}
+
+/** Sidereal longitude = apparent tropical longitude − mean Lahiri ayanamsa. */
+export function makeSidereal(swe) {
+  const flags = CalculationFlag.MoshierEphemeris | CalculationFlag.Speed
+  return (jd, body) => {
+    const r = swe.calculatePosition(jd, body, flags)
+    return { longitude: mod(r.longitude - swe.getAyanamsa(jd)), speed: r.longitudeSpeed }
+  }
 }
 
 const BODIES = {
@@ -64,32 +85,35 @@ const BODIES = {
 
 /**
  * Automatic chart, calculated in the browser with Swiss Ephemeris (WebAssembly):
- * Lahiri sidereal, Moshier ephemeris, mean Rahu/Ketu, Placidus ascendant and
- * whole-sign houses. Same method and results as the old Python server.py (V1.4).
+ * Lahiri sidereal (true positions − mean ayanamsa), Moshier ephemeris, mean
+ * Rahu/Ketu, Placidus ascendant and whole-sign houses, plus panchang and dasa.
  */
 export async function calculateChart(input) {
-  const { utc, lat, lon } = parseInput(input)
+  const { utc, lat, lon, zone, offset } = parseInput(input)
   const swe = await getSwe()
   const jd = swe.dateToJulianDay(utc)
-  const flags = CalculationFlag.MoshierEphemeris | CalculationFlag.Sidereal | CalculationFlag.Speed
+  // Indian-ephemeris convention: apparent (true) tropical longitude minus the mean
+  // Lahiri ayanamsa. This matches Prokerala-style results (e.g. dasa start dates).
+  const aya = swe.getAyanamsa(jd)
+  const sidereal = makeSidereal(swe)
 
   const positions = {}
   for (const [name, body] of Object.entries(BODIES)) {
-    const r = swe.calculatePosition(jd, body, flags)
-    positions[name] = position(mod(r.longitude), r.longitudeSpeed)
+    const r = sidereal(jd, body)
+    positions[name] = position(r.longitude, r.speed)
   }
   positions.Ketu = position(mod(positions.Rahu.longitude + 180), positions.Rahu.speed)
 
-  // Displayed ayanamsa is the mean value (as swe_get_ayanamsa_ut); the sidereal ascendant
-  // uses the true ayanamsa (with nutation), exactly as swe_houses_ex(FLG_SIDEREAL) does.
-  const aya = swe.getAyanamsa(jd)
-  const trueAya = swe.getAyanamsaExUt(jd, CalculationFlag.MoshierEphemeris)
-  const asc = mod(swe.calculateHouses(jd, lat, lon, HouseSystem.Placidus).ascendant - trueAya)
+  const asc = mod(swe.calculateHouses(jd, lat, lon, HouseSystem.Placidus).ascendant - aya)
   const ascSign = Math.floor(asc / 30)
   for (const p of Object.values(positions)) p.house = mod(p.sign - ascSign, 12) + 1
 
+  const panchang = computePanchang(swe, sidereal, { utc, lat, lon, zone, sunLon: positions.Sun.longitude, moonLon: positions.Moon.longitude })
+  const dasa = computeDasa(positions.Moon.longitude, utc)
+
   return {
-    asc, ascSign, ascDetails: position(asc), ayanamsa: aya, utc: utc.toISOString(), positions,
+    asc, ascSign, ascDetails: position(asc), ayanamsa: aya, utc: utc.toISOString(), positions, panchang, dasa,
+    timeZone: typeof zone === 'string' ? zone : null, utcOffset: offset,
     method: 'automatic', engine: 'Swiss Ephemeris (Lahiri)',
     ephemerisSource: 'Swiss Ephemeris WebAssembly (Moshier) – calculated in your browser',
     houseSystem: 'Whole sign houses for rule matching; Placidus ascendant', nodeType: 'Mean Rahu / Ketu',

@@ -1,0 +1,45 @@
+import { DASA_ORDER, DASA_YEARS } from './tables.js'
+
+const NAK_SPAN = 360 / 27
+// Vimshottari year length in days: the sidereal year. This reproduces Prokerala-style
+// dasa dates exactly (checked on a sample chart); 365.25 drifts by minutes.
+export const DASA_YEAR_DAYS = 365.25636
+const YEAR_MS = DASA_YEAR_DAYS * 86400000
+
+/**
+ * Vimshottari dasa from the Moon's sidereal longitude.
+ * Returns 9 mahadasas (from the one running at birth), each with 9 bhuktis.
+ * The first mahadasa starts before birth (the part already elapsed).
+ */
+export function computeDasa(moonLon, birthUtc) {
+  const nak = Math.floor(moonLon / NAK_SPAN) % 27
+  const elapsed = (moonLon % NAK_SPAN) / NAK_SPAN
+  const first = nak % 9
+  const firstLord = DASA_ORDER[first]
+  let start = +birthUtc - elapsed * DASA_YEARS[firstLord] * YEAR_MS
+
+  const dasas = []
+  for (let i = 0; i < 9; i++) {
+    const lord = DASA_ORDER[(first + i) % 9]
+    const length = DASA_YEARS[lord] * YEAR_MS
+    const bhuktis = []
+    let b = start
+    for (let j = 0; j < 9; j++) {
+      const sub = DASA_ORDER[(first + i + j) % 9]
+      const len = (DASA_YEARS[lord] * DASA_YEARS[sub] / 120) * YEAR_MS
+      bhuktis.push({ lord: sub, start: new Date(b).toISOString(), end: new Date(b + len).toISOString() })
+      b += len
+    }
+    dasas.push({ lord, start: new Date(start).toISOString(), end: new Date(start + length).toISOString(), bhuktis })
+    start += length
+  }
+  return { balance: { lord: firstLord, remainingYears: (1 - elapsed) * DASA_YEARS[firstLord] }, dasas }
+}
+
+/** The mahadasa and bhukti running on a date (default: now). */
+export function currentPeriod(dasa, at = new Date()) {
+  const t = +at
+  const d = dasa?.dasas.find((x) => Date.parse(x.start) <= t && t < Date.parse(x.end))
+  const b = d?.bhuktis.find((x) => Date.parse(x.start) <= t && t < Date.parse(x.end))
+  return d ? { dasa: d.lord, bhukti: b?.lord } : null
+}
