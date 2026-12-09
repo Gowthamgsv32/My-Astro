@@ -28,7 +28,7 @@ const N = [
   ['அர்யமான்', 'Aryaman', 'பசு', 'Cow', 'அலரி மரம்', 'Oleander', 'கிளுவை', 'Teal', G.manushya],
   ['சவிதா (சூரியன்)', 'Savitr (Sun)', 'எருமை', 'Buffalo', 'ஆத்தி மரம்', 'Bauhinia', 'பருந்து', 'Kite', G.deva],
   ['விஸ்வகர்மா', 'Vishwakarma', 'புலி', 'Tiger', 'வில்வ மரம்', 'Bael', 'மரங்கொத்தி', 'Woodpecker', G.rakshasa],
-  ['வாயு', 'Vayu', 'எருமை', 'Buffalo', 'மருத மரம்', 'Arjuna', 'தேனீ', 'Honeybee', G.deva],
+  ['வாயு', 'Vayu', 'எருமை', 'Buffalo', 'மருத மரம்', 'Arjuna', 'காகம்', 'Crow', G.deva],
   ['இந்திரன், அக்னி', 'Indra & Agni', 'புலி', 'Tiger', 'விளா மரம்', 'Wood apple', 'செம்போத்து', 'Crow pheasant', G.rakshasa],
   ['மித்திரன்', 'Mitra', 'மான்', 'Deer', 'மகிழ மரம்', 'Bullet wood', 'வானம்பாடி', 'Skylark', G.deva],
   ['இந்திரன்', 'Indra', 'மான்', 'Deer', 'பிராய் மரம்', 'Sandpaper tree', 'சக்கரவாகம்', 'Ruddy shelduck', G.rakshasa],
