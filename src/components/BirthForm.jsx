@@ -86,7 +86,7 @@ export default function BirthForm({ form, setForm, onCalculate, onSaveCustomer, 
         <button className="primary" onClick={onCalculate}>Automatic Calculate</button>
         <button onClick={onSaveCustomer}>Save Customer</button>
       </div>
-      <p className="hint">இடத்தைத் தேர்ந்தெடுத்தால் latitude/longitude பின்னணியில் சேமிக்கப்படும். இணையம் தேவை. துல்லியமான Swiss Ephemeris Lahiri கணக்கீட்டிற்கு Python Backend (server.py) இயக்கவும்; இல்லையெனில் browser-ல் தோராயமாகக் கணக்கிடப்படும்.</p>
+      <p className="hint">இடத்தைத் தேர்ந்தெடுத்தால் latitude/longitude பின்னணியில் சேமிக்கப்படும். இணையம் தேவை. Swiss Ephemeris Lahiri கணக்கீடு உங்கள் browser-லேயே நடைபெறும்; Python Backend தேவையில்லை.</p>
     </article>
   )
 }

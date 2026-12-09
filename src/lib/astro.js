@@ -1,4 +1,4 @@
-import * as Astronomy from 'astronomy-engine'
+import { CalculationFlag, HouseSystem, LunarPoint, Planet, SiderealMode, SwissEphemeris } from '@swisseph/browser'
 
 export const planets = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
 export const names = {
@@ -14,8 +14,17 @@ export const nakshatras = ['அசுவினி', 'பரணி', 'கார�
 
 const mod = (n, m = 360) => ((n % m) + m) % m
 
-// Swiss Ephemeris backend (server.py). Override with VITE_ASTRO_API at build time.
-export const API_URL = import.meta.env?.VITE_ASTRO_API || 'http://127.0.0.1:8765'
+// Swiss Ephemeris compiled to WebAssembly, loaded once on first use. No server needed.
+let swePromise = null
+function getSwe() {
+  swePromise ??= (async () => {
+    const swe = new SwissEphemeris()
+    await swe.init()
+    swe.setSiderealMode(SiderealMode.Lahiri)
+    return swe
+  })().catch((e) => { swePromise = null; throw e })
+  return swePromise
+}
 
 /** Navamsa (D9) sign: movable signs start from themselves, fixed from the 9th, dual from the 5th. */
 export function navamsa(x) {
@@ -25,7 +34,7 @@ export function navamsa(x) {
   return (start + part) % 12
 }
 
-/** Same shape as server.py's position(). */
+/** Position details for a sidereal longitude (sign, degree, nakshatra, pada, navamsa). */
 export function position(x, speed = 0) {
   const n = Math.floor(x / (360 / 27)) % 27
   const p = Math.floor((x % (360 / 27)) / (360 / 108)) + 1
@@ -48,67 +57,43 @@ function parseInput({ date, time, offset, lat, lon }) {
   return { utc, lat: +lat, lon: +lon }
 }
 
-// Approximate Lahiri ayanamsa (linear). Swiss Ephemeris is preferred for precision.
-export function ayanamsa(date) {
-  const year = 2000 + (date.getTime() - Date.UTC(2000, 0, 1, 12)) / (365.2425 * 86400000)
-  return 23.8531 + (year - 2000) * 0.013968
-}
-
-/** In-browser approximate chart (astronomy-engine). Used when the Python backend is unreachable. */
-export function calculateChartInBrowser(input) {
-  const { utc, lat, lon } = parseInput(input)
-  const aya = ayanamsa(utc)
-  const theta = mod(Astronomy.SiderealTime(utc) * 15 + lon)
-  const eps = (23.439291 - 0.00000036 * ((utc - Date.UTC(2000, 0, 1, 12)) / 86400000)) * Math.PI / 180
-  const th = theta * Math.PI / 180
-  const phi = lat * Math.PI / 180
-  const ascTrop = mod(Math.atan2(Math.cos(th), -(Math.sin(th) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps))) * 180 / Math.PI)
-  const asc = mod(ascTrop - aya)
-  const ascSign = Math.floor(asc / 30)
-
-  const longitudes = {}
-  for (const body of ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn']) {
-    const vec = Astronomy.GeoVector(body, utc, true)
-    longitudes[body] = mod(Astronomy.Ecliptic(vec).elon - aya)
-  }
-  // Mean lunar node.
-  const T = (utc - Date.UTC(2000, 0, 1, 12)) / (36525 * 86400000)
-  const node = mod(125.04452 - 1934.136261 * T + 0.0020708 * T * T - aya)
-  longitudes.Rahu = node
-  longitudes.Ketu = mod(node + 180)
-
-  const positions = Object.fromEntries(planets.map((p) => {
-    const pos = position(longitudes[p])
-    return [p, { ...pos, house: mod(pos.sign - ascSign, 12) + 1 }]
-  }))
-  return {
-    asc, ascSign, ascDetails: position(asc), ayanamsa: aya, utc: utc.toISOString(), positions,
-    method: 'automatic', engine: 'Browser – astronomy-engine (approximate)',
-    ephemerisSource: 'Browser approximate calculation (Python backend not running)',
-    houseSystem: 'Whole sign houses', nodeType: 'Mean Rahu / Ketu',
-  }
+const BODIES = {
+  Sun: Planet.Sun, Moon: Planet.Moon, Mars: Planet.Mars, Mercury: Planet.Mercury,
+  Jupiter: Planet.Jupiter, Venus: Planet.Venus, Saturn: Planet.Saturn, Rahu: LunarPoint.MeanNode,
 }
 
 /**
- * Automatic chart: Swiss Ephemeris backend first; if it cannot be reached
- * (e.g. on the hosted site), fall back to the in-browser approximation.
+ * Automatic chart, calculated in the browser with Swiss Ephemeris (WebAssembly):
+ * Lahiri sidereal, Moshier ephemeris, mean Rahu/Ketu, Placidus ascendant and
+ * whole-sign houses. Same method and results as the old Python server.py (V1.4).
  */
 export async function calculateChart(input) {
-  parseInput(input)
-  let response
-  try {
-    response = await fetch(`${API_URL}/calculate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-      signal: AbortSignal.timeout(5000),
-    })
-  } catch {
-    return calculateChartInBrowser(input)
+  const { utc, lat, lon } = parseInput(input)
+  const swe = await getSwe()
+  const jd = swe.dateToJulianDay(utc)
+  const flags = CalculationFlag.MoshierEphemeris | CalculationFlag.Sidereal | CalculationFlag.Speed
+
+  const positions = {}
+  for (const [name, body] of Object.entries(BODIES)) {
+    const r = swe.calculatePosition(jd, body, flags)
+    positions[name] = position(mod(r.longitude), r.longitudeSpeed)
   }
-  const data = await response.json()
-  if (!response.ok) throw Error(data.error || 'Calculation failed')
-  return data
+  positions.Ketu = position(mod(positions.Rahu.longitude + 180), positions.Rahu.speed)
+
+  // Displayed ayanamsa is the mean value (as swe_get_ayanamsa_ut); the sidereal ascendant
+  // uses the true ayanamsa (with nutation), exactly as swe_houses_ex(FLG_SIDEREAL) does.
+  const aya = swe.getAyanamsa(jd)
+  const trueAya = swe.getAyanamsaExUt(jd, CalculationFlag.MoshierEphemeris)
+  const asc = mod(swe.calculateHouses(jd, lat, lon, HouseSystem.Placidus).ascendant - trueAya)
+  const ascSign = Math.floor(asc / 30)
+  for (const p of Object.values(positions)) p.house = mod(p.sign - ascSign, 12) + 1
+
+  return {
+    asc, ascSign, ascDetails: position(asc), ayanamsa: aya, utc: utc.toISOString(), positions,
+    method: 'automatic', engine: 'Swiss Ephemeris (Lahiri)',
+    ephemerisSource: 'Swiss Ephemeris WebAssembly (Moshier) – calculated in your browser',
+    houseSystem: 'Whole sign houses for rule matching; Placidus ascendant', nodeType: 'Mean Rahu / Ketu',
+  }
 }
 
 export function manualChart(ascSign, manual) {

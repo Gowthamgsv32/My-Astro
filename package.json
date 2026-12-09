@@ -10,7 +10,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "astronomy-engine": "^2.1.19",
+    "@swisseph/browser": "^1.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

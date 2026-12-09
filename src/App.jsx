@@ -66,7 +66,7 @@ export default function App() {
       if (!form.place) throw Error('முதலில் Birth Place Search செய்து ஊரை Select செய்யவும்.')
       const data = await calculateChart({ date: form.dob, time: form.time, offset: form.offset, lat: form.place.lat, lon: form.place.lon })
       setChart({ ...data, birthPlace: form.place.name })
-      notify(data.engine?.startsWith('Browser') ? 'Chart calculated in browser (approximate). Run server.py for Swiss Ephemeris.' : 'Swiss Ephemeris Lahiri chart calculated')
+      notify('Swiss Ephemeris Lahiri chart calculated')
     } catch (e) {
       notify(e.message, true)
     }
