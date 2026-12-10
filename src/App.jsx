@@ -10,7 +10,7 @@ import { calculateChart } from './lib/astro.js'
 import { matchRule, reviewedTransitMatches } from './lib/rules.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.5'
+const VERSION = 'V1.6'
 const TABS = [
   ['chart', 'ஜாதகம்'],
   ['porutham', 'திருமணப் பொருத்தம்'],

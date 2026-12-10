@@ -4,6 +4,7 @@ import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import ManualEntry from './ManualEntry.jsx'
+import PanchangaPalanSection from './PanchangaPalanSection.jsx'
 import PredictionPanel from './PredictionPanel.jsx'
 import { SignOptions } from './options.jsx'
 import { fmtDate } from '../lib/i18n.js'
@@ -42,6 +43,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             <BasicDetails chart={chart} lang={lang} />
             <HoroscopeView chart={chart} lang={lang} />
             <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
+            <PanchangaPalanSection chart={chart} lang={lang} />
           </article>
 
           <article>
