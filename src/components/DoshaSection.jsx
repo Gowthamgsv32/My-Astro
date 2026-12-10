@@ -64,7 +64,7 @@ export default function DoshaSection({ chart, lang }) {
   }
 
   return (
-    <section className="result-block">
+    <section id="sec-dosha" className="result-block">
       <h2 className="result-title">{L('title')}</h2>
       <div className="dosha-grid">
         {doshas.map((d) => {

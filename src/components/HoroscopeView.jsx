@@ -16,7 +16,8 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
   const isManual = chart.method === 'manual'
   const en = lang === 'en'
   return (
-    <section className="result-block">
+    <>
+    <section id="sec-charts" className="result-block">
       <h2 className="result-title">{t(lang, 'charts')}</h2>
       {!chart.panchang && (
         <div id="horoscopeSummary" className="horoscope-summary" aria-live="polite">
@@ -28,7 +29,9 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
         <div className="chart-panel"><h3>{en ? 'Rasi Chart (D1)' : 'ராசி கட்டம் (D1)'}</h3><SouthIndianChart chart={chart} kind="d1" /></div>
         <div className="chart-panel"><h3>{en ? 'Navamsa Chart (D9)' : 'நவாம்ச கட்டம் (D9)'}</h3><SouthIndianChart chart={chart} kind="d9" /></div>
       </div>
+    </section>
       <DoshaSection chart={chart} lang={lang} />
+    <section id="sec-planets" className="result-block">
       <h2 className="result-title">{t(lang, 'planets')}</h2>
       <div id="chartout" className="scroll">
         <p><b>{t(lang, 'lagna')}:</b> {signName(lang, chart.ascSign)} {chart.ayanamsa ? ` | Lahiri ayanamsa: ${chart.ayanamsa.toFixed(4)}°` : ''}</p>
@@ -59,6 +62,7 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
         <p className="hint">{[chart.ephemerisSource, chart.nodeType, chart.houseSystem].filter(Boolean).join(' • ')}</p>
       </div>
     </section>
+    </>
   )
 }
 

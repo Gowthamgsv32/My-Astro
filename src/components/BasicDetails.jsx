@@ -39,8 +39,8 @@ export default function BasicDetails({ chart, lang }) {
   ]
 
   return (
-    <section className="result-block">
-      <h2 className="result-title">{t(lang, 'basicDetails')}:</h2>
+    <section id="sec-basic" className="result-block">
+      <h2 className="result-title">{t(lang, 'basicDetails')}</h2>
       <table className="details-table">
         <tbody>
           {rows.map(([key, value, highlight]) => (

@@ -10,14 +10,14 @@ import { calculateChart } from './lib/astro.js'
 import { matchRule, reviewedTransitMatches } from './lib/rules.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.6'
+const VERSION = 'V1.7'
 const TABS = [
-  ['chart', 'ஜாதகம்'],
-  ['porutham', 'திருமணப் பொருத்தம்'],
-  ['rules', 'Astrology Rules'],
-  ['reports', 'Prediction Reports'],
-  ['customers', 'Customers'],
-  ['knowledge', 'PDF Knowledge'],
+  ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
+  ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+  ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
+  ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
+  ['customers', 'Customers', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6'],
+  ['knowledge', 'PDF Knowledge', 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5'],
 ]
 const asset = (file) => `${import.meta.env.BASE_URL}${file}`
 
@@ -156,21 +156,32 @@ export default function App() {
 
   return (
     <>
-      <header>
-        <div>
-          <h1>☀ My Astrology AI <small>{VERSION}</small></h1>
-          <p>உங்கள் சொந்த விதிகளின் அடிப்படையில் ஜாதக ஆய்வு</p>
-        </div>
-        <div className="topactions">
-          <button onClick={() => exportBackup(db)}>Backup JSON</button>
-          <label className="button">Restore JSON <input type="file" accept="application/json" hidden onChange={restore} /></label>
-        </div>
-      </header>
-      <nav>
-        {TABS.map(([id, label]) => (
-          <button key={id} className={tab === id ? 'selected' : ''} onClick={() => setTab(id)}>{label}</button>
-        ))}
-      </nav>
+      <div className="appbar">
+        <header>
+          <div className="brand">
+            <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="19" fill="currentColor" opacity=".14" />
+              <circle cx="20" cy="20" r="7" fill="currentColor" />
+              <path d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M31.3 8.7l-4.2 4.2M12.9 27.1l-4.2 4.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+            <div>
+              <h1>My Astrology AI <small>{VERSION}</small></h1>
+              <p>உங்கள் சொந்த விதிகளின் அடிப்படையில் ஜாதக ஆய்வு</p>
+            </div>
+          </div>
+          <div className="topactions">
+            <button className="ghost" onClick={() => exportBackup(db)}>⬇ Backup</button>
+            <label className="button ghost">⬆ Restore <input type="file" accept="application/json" hidden onChange={restore} /></label>
+          </div>
+        </header>
+        <nav aria-label="Sections">
+          {TABS.map(([id, label, icon]) => (
+            <button key={id} className={tab === id ? 'selected' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}
+            </button>
+          ))}
+        </nav>
+      </div>
       <main>
         <ChartTab
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}

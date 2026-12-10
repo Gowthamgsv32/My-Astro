@@ -23,7 +23,7 @@ export default function DasaSection({ chart, lang }) {
   const balD = Math.floor(((bal.remainingYears - balY) * 12 - balM) * 30.4375)
 
   return (
-    <section className="result-block">
+    <section id="sec-dasa" className="result-block">
       <h2 className="result-title">{t(lang, 'dasaTitle')}</h2>
       <p className="dasa-balance">
         {t(lang, 'dasaBalance')}: <b>{planetName(lang, bal.lord)}</b> – {lang === 'en' ? `${balY} years ${balM} months ${balD} days` : `${balY} ஆண்டு ${balM} மாதம் ${balD} நாள்`}

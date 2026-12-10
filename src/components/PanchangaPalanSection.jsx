@@ -34,7 +34,7 @@ export default function PanchangaPalanSection({ chart, lang }) {
   const month = chart.panchang.tamilMonth
 
   return (
-    <section className="result-block palan-section">
+    <section id="sec-palan" className="result-block palan-section">
       <h2 className="result-title">{L('title')}</h2>
       {lang === 'en' && <p className="hint">{L('enNote')}</p>}
 
