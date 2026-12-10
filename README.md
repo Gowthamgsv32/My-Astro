@@ -10,6 +10,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - Dosha highlights after the charts: Chevvai (from Lagna, Moon, Venus, with common exceptions), Rahu–Ketu (Sarpa) and Kala Sarpa
 - Thirumana porutham: 10 poruthams (Dinam, Ganam, Mahendram, Stree Deergham, Yoni, Rasi, Rasi Adhipathi, Vasyam, Rajju, Vedhai) with reasons, plus Chevvai / Sarpa dosha comparison; enter birth details, pick a saved customer, or just nakshatra + pada
 - Vimshottari dasa–bhukti (9 × 9) with dates, current period, general palan and the dasa lord's placement in the chart
+- Customer's question ("எதற்காக ஜாதகம் பார்க்க வந்தார்?"): for any consultation date, the running dasa lord's affected house (Rahu 5th, Moon 6th, Mars 7th, Venus 8th, Sun 9th, Mercury 10th, Jupiter 11th, Ketu 12th from itself, Saturn its own house), what that house covers, when its lord's bhukti brings it out, and an age note; plus each planet's ரகம் (grade) from Lagna and a 12-house summary
 - Panchanga palan from the book "பஞ்ச அங்கங்கள் ஓர் ஆய்வு" (ஜோதிடவாணி, 2018): birth-star palan (nature, pada, career, health, family, remedies; women's traits for female charts), birth tithi, yoga (auspicious or not), karana, ruthu and the Monday siddha/amirtha/marana yoga, each with its page number
 - Results in Tamil or English
 - South Indian D1 (Rasi) and D9 (Navamsa) charts, nakshatra/pada, Moon sign and Lagna
@@ -40,6 +41,7 @@ npm run dev
 - `src/components/`: UI (chart tab, birth form, South Indian chart, rules, knowledge, review modal, lists)
 - `src/lib/astro.js`: chart calculation (Swiss Ephemeris WebAssembly)
 - `src/lib/panchang.js`, `src/lib/dasa.js`, `src/lib/palan.js`: panchang, dasa–bhukti and palan
+- `src/lib/kelvi.js`: customer's-question rules, planet grades and house significations
 - `src/lib/panchangaPalan.js`: rules from the Panch Angam book, matched to the chart's panchang
 - `src/lib/tables.js`: Tamil/English lookup tables
 - `src/lib/time.js`: time zones (historical offsets, DST)

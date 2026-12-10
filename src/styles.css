@@ -345,3 +345,51 @@ select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='htt
 .advanced{border-color:var(--line);border-radius:12px}
 .advanced legend{color:var(--brand)}
 #porutham-result{scroll-margin-top:150px}@media(max-width:720px){#porutham-result{scroll-margin-top:12px}}
+/* V1.8: customer's question (kelvi) */
+.kelvi-controls{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}
+.kelvi-controls label{margin:0;min-width:190px}
+.kelvi-age{background:var(--brand-soft);border-radius:var(--radius-sm);padding:6px 16px;text-align:center}
+.kelvi-age span{display:block;font-size:12px;color:var(--muted)}
+.kelvi-age b{font-size:20px;color:var(--brand-ink)}
+.kelvi-answer{border:1px solid #d8d0f5;background:linear-gradient(135deg,#faf8ff,#f2eefe);border-radius:var(--radius);padding:18px 20px}
+.kelvi-answer .eyebrow{color:var(--accent)}
+.kelvi-answer h3{margin:4px 0 12px;font-size:21px;color:var(--brand-ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.house-no{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:16px;margin-right:4px}
+.kelvi-steps{margin:0 0 10px;padding-left:20px}
+.kelvi-steps li{margin:6px 0;line-height:1.6;font-size:15px}
+.kelvi-steps li.now{font-weight:600;color:var(--good)}
+.kelvi-note{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:8px 12px;font-size:14px;margin:10px 0}
+.matters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{background:#fff;border:1px solid #ddd5f6;border-radius:999px;padding:4px 11px;font-size:13px;color:#3a3170}
+.linkish{border:0;background:none;color:var(--brand);padding:4px 8px;font-size:13px}
+.linkish:hover{background:none;text-decoration:underline}
+.kelvi .page{color:#8a94a6;font-size:12px;margin:8px 0 0}
+.sub-title{font-size:16px;color:var(--brand-ink);margin:24px 0 12px}
+.grade-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.grade-box{border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.grade-box b{font-size:26px;display:block;line-height:1.1}
+.grade-box span{font-weight:700;font-size:14px}
+.grade-box small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.grade-box.g1{background:var(--good-soft);border-color:#b9e0c8}.grade-box.g1 b{color:var(--good)}
+.grade-box.g2{background:var(--warn-soft);border-color:#f2deb5}.grade-box.g2 b{color:var(--warn)}
+.grade-box.g3{background:var(--bad-soft);border-color:#f1d0cd}.grade-box.g3 b{color:var(--bad)}
+.gpill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.gpill.sm{padding:1px 7px;font-size:11px}
+.gpill.g1{background:var(--good)}.gpill.g2{background:var(--warn)}.gpill.g3{background:var(--bad)}
+.grade-table{border:1px solid var(--line);border-radius:var(--radius-sm);border-collapse:separate;border-spacing:0;overflow:hidden}
+.grade-table tr.current td{background:var(--brand-soft);font-weight:600}
+.badge.alt{background:var(--brand-2)}
+.house-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.house-card{border:1px solid var(--line);border-top:4px solid #b8bccb;border-radius:12px;padding:10px 14px;background:#fff}
+.house-card p{margin:5px 0;font-size:13px;line-height:1.5}
+.house-card .house-what{color:var(--muted)}
+.house-card.good{border-top-color:var(--good)}.house-card.mixed-good{border-top-color:#7cbf8f}.house-card.mixed{border-top-color:var(--warn)}.house-card.bad{border-top-color:var(--bad)}
+.house-card.asked{box-shadow:0 0 0 3px #5b47c455;border-color:var(--brand-2)}
+.house-head{display:flex;align-items:center;gap:8px}
+.house-head .house-no{min-width:28px;height:28px;font-size:14px}
+.house-head .tone{margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#eef0f5;color:#4a4f66}
+.tone.good{background:var(--good-soft);color:var(--good)}.tone.mixed-good{background:#eef8f1;color:#2f7a4a}.tone.mixed{background:var(--warn-soft);color:var(--warn)}.tone.bad{background:var(--bad-soft);color:var(--bad)}
+.occ{margin-right:8px;white-space:nowrap}
+@media(max-width:720px){.grade-summary{grid-template-columns:1fr 1fr 1fr;gap:6px}.grade-box{padding:10px}.grade-box b{font-size:20px}.kelvi-answer{padding:14px}.kelvi-answer h3{font-size:18px}.kelvi-controls label{min-width:0;flex:1}}
+@media print{.kelvi-controls input{border:0}.house-card,.kelvi-answer{break-inside:avoid}}
+.house-head .tone{white-space:nowrap}

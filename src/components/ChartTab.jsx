@@ -3,6 +3,7 @@ import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
+import KelviSection from './KelviSection.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
 import PredictionPanel from './PredictionPanel.jsx'
@@ -31,6 +32,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <article className="result-card">
             <ResultHero chart={chart} name={chart.name || form.name} lang={lang} onSave={onSaveCustomer} />
             <BasicDetails chart={chart} lang={lang} />
+            <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
             <HoroscopeView chart={chart} lang={lang} />
             <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
             <PanchangaPalanSection chart={chart} lang={lang} />
@@ -58,6 +60,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
 
 const SECTIONS = [
   ['sec-basic', ['விவரங்கள்', 'Details'], (c) => c.panchang],
+  ['sec-kelvi', ['கேள்வி', 'Question'], () => true],
   ['sec-charts', ['கட்டங்கள்', 'Charts'], () => true],
   ['sec-dosha', ['தோஷம்', 'Doshas'], () => true],
   ['sec-planets', ['கிரகங்கள்', 'Planets'], () => true],
