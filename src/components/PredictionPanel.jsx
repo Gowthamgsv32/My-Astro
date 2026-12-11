@@ -31,7 +31,7 @@ export default function PredictionPanel({ prediction, hasChart, onSave }) {
             {items.map((r, i) => (
               <div className="prediction" key={r.id + '-' + i}>
                 <b>{r.title}</b>
-                <p>{r.text}</p>
+                {r.lines ? <ul className="pdf-lines">{r.lines.map((l, j) => <li key={j}>{l.text} <small>{l.source.replace(/^.* • /, '')}</small></li>)}</ul> : <p>{r.text}</p>}
                 {r.why && <p className="hint why">ஏன்: {r.why}</p>}
                 {r.conditionNotes && <p className="hint">⚠ Additional unverified condition: {r.conditionNotes}</p>}
                 <small>Rule ID: {r.id} {r.source ? ' • ' + r.source : ''}</small>

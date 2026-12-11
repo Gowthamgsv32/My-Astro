@@ -9,6 +9,7 @@ import {
 } from './rahuGochara.js'
 import SOURCES from './rahuSources.json' with { type: 'json' }
 import { SIGN_LORDS } from './tables.js'
+import { conditionalRules, extraRules } from './rahuExtra.js'
 import { KARAKA_KEY, bhavaSource, bhavaTop, sourceOf as karakaSource, topOf } from './karakathuvam.js'
 
 export const RAHU_CATEGORIES = [
@@ -133,6 +134,32 @@ export function rahuPredictions(chart, transitSign) {
     list(x.planet + x.offset, POSITION_EVENTS[x.planet]?.[x.offset] || [], `KR-${PLANET_CODE[x.planet]}${x.offset + 1}`,
       `கோச்சார ராகு – ${P} (ராகுவுக்கு ${x.offset + 1}-ம் இடம்${x.offset === 6 ? ', கேதுவுடன்' : ''})`, `ஜனன ${P} ராகுவுக்கு ${x.offset + 1}-ம் இடத்தில்`)
   }
+
+  // 4b. Further PDF lines (rahuRules.json), grouped by topic so each topic is one card.
+  const age = ageOf(chart)
+  const more = (ctx, code, title, why) => {
+    const groups = {}
+    for (const l of extraRules(ctx, chart, { age })) {
+      if (seen.has('X|' + l.text)) continue
+      seen.add('X|' + l.text)
+      const cat = l.text.startsWith('பரிகாரம்') ? 'பரிகாரம்' : categoryOf(l.text)
+      ;(groups[cat] ??= []).push(l)
+    }
+    Object.entries(groups).forEach(([category, lines], i) => {
+      const pages = [...new Set(lines.map((l) => l.source))]
+      push({ id: `KX-${code}-${i + 1}`, title, category, why, lines, text: lines.map((l) => l.text).join(' '), source: pages.length > 3 ? `${pages.slice(0, 3).join(', ')} …` : pages.join(', ') })
+    })
+  }
+  for (const x of g.planets.filter((p) => p.offset === 0)) {
+    const P = names[x.planet], code = PLANET_CODE[x.planet]
+    const why = `ஜனன ${P} ${signs[sign]} ராசியில்; கோச்சார ராகு அதே ராசியில்`
+    conditionalRules(chart, x.planet).forEach((c, i) => push({
+      id: `KC-${code}-${i + 1}`, title: `நிபந்தனை விதி – ${P} மேல் ராகு`, text: c.text, why: c.why, category: categoryOf(c.text), source: c.source,
+    }))
+    more(x.planet, code, `PDF விரிவான பலன் – ${P} மேல் ராகு`, why)
+  }
+  more('H' + g.house, 'H' + g.house, `PDF விரிவான பலன் – ராகு ${g.house}-ம் இடத்தில்`, `லக்னத்திலிருந்து ${g.house}-ம் இடத்தில் ராகு`)
+  for (const h of g.lordHouses) more('H' + h, 'L' + h, `PDF விரிவான பலன் – ${h}-ம் அதிபதி மேல் ராகு`, `${h}-ம் அதிபதி ராகு நிற்கும் ராசியில்`)
 
   // 5. Special notes from the lesson.
   g.notes.forEach((text, i) => push({ id: `KR-X${i + 1}`, title: 'கோச்சார ராகு – சிறப்புக் குறிப்பு', text, category: categoryOf(text), source: MAIN, why: '' }))

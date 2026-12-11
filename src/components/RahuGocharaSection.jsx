@@ -5,6 +5,7 @@ import {
   GOCHARA_TIPS, HOUSE_EVENTS, HOUSE_HEADLINE, LORD_NOTES, PLANET_EVENTS, POSITION_EVENTS, POSITION_LABEL,
   RAHU_SOURCE, SUCCESS_TEXT, prasnaHouse, rahuGochara,
 } from '../lib/rahuGochara.js'
+import { conditionalRules, extraRules } from '../lib/rahuExtra.js'
 
 const today = () => {
   const d = new Date()
@@ -102,7 +103,7 @@ export default function RahuGocharaSection({ chart, lang }) {
           </div>
 
           <div className="rahu-cards">
-            <RahuCard title={`${en ? `Rahu in the ${ord(g.house)} house` : `ராகு ${g.house}-ம் இடத்தில்`} (${S(g.transit.sign)})`} sub={pick(lang, HOUSE_HEADLINE[g.house])} items={HOUSE_EVENTS[g.house]} open />
+            <RahuCard title={`${en ? `Rahu in the ${ord(g.house)} house` : `ராகு ${g.house}-ம் இடத்தில்`} (${S(g.transit.sign)})`} sub={pick(lang, HOUSE_HEADLINE[g.house])} items={HOUSE_EVENTS[g.house]} more={extraRules('H' + g.house, chart, { age })} open />
 
             {g.planets.map((x) => {
               const ev = PLANET_EVENTS[x.planet]
@@ -120,6 +121,8 @@ export default function RahuGocharaSection({ chart, lang }) {
                   remedy={x.offset === 0 ? ev.remedy : null}
                   note={x.offset === 0 ? ev.note : null}
                   lordNotes={x.offset === 0 ? x.rules.filter((h) => LORD_NOTES[h]).map((h) => `${h}-ம் அதிபதி: ${LORD_NOTES[h]}`) : []}
+                  more={x.offset === 0 ? extraRules(x.planet, chart, { age }) : []}
+                  conds={x.offset === 0 ? conditionalRules(chart, x.planet) : []}
                   lang={lang}
                   open={x.offset === 0}
                 />
@@ -127,7 +130,7 @@ export default function RahuGocharaSection({ chart, lang }) {
             })}
 
             {g.lordHouses.map((h) => (
-              <RahuCard key={'lord' + h} title={`${en ? `Rahu over the ${ord(h)} lord` : `${h}-ம் அதிபதி மேல் ராகு`}`} sub={pick(lang, HOUSE_HEADLINE[h])} items={HOUSE_EVENTS[h]} />
+              <RahuCard key={'lord' + h} title={`${en ? `Rahu over the ${ord(h)} lord` : `${h}-ம் அதிபதி மேல் ராகு`}`} sub={pick(lang, HOUSE_HEADLINE[h])} items={HOUSE_EVENTS[h]} more={extraRules('H' + h, chart, { age })} />
             ))}
           </div>
 
@@ -159,7 +162,7 @@ export default function RahuGocharaSection({ chart, lang }) {
   )
 }
 
-function RahuCard({ title, sub, items, extra, success, remedy, note, lordNotes = [], lang = 'ta', open = false }) {
+function RahuCard({ title, sub, items, extra, success, remedy, note, lordNotes = [], more = [], conds = [], lang = 'ta', open = false }) {
   const en = lang === 'en'
   return (
     <details className="rahu-card" open={open}>
@@ -178,7 +181,19 @@ function RahuCard({ title, sub, items, extra, success, remedy, note, lordNotes =
         </>
       )}
       {lordNotes.length > 0 && <ul className="rahu-notes">{lordNotes.map((t) => <li key={t}>{t}</li>)}</ul>}
+      {conds.length > 0 && (
+        <div className="rahu-conds">
+          <h4>{en ? 'Applies to this chart' : 'இந்த ஜாதகத்துக்குப் பொருந்தும் நிபந்தனை விதிகள்'}</h4>
+          <ul>{conds.map((c) => <li key={c.text}>{c.text} <small>({c.why}; {c.source})</small></li>)}</ul>
+        </div>
+      )}
       {note && <p className="muted">{note}</p>}
+      {more.length > 0 && (
+        <details className="rahu-more">
+          <summary>{en ? `${more.length} more rules from the PDFs` : `PDF-லிருந்து மேலும் ${more.length} விதிகள்`}</summary>
+          <ul>{more.map((l) => <li key={l.text}>{l.text} <small>{l.source}</small></li>)}</ul>
+        </details>
+      )}
       {remedy && (
         <div className="rahu-remedy">
           <h4>{en ? 'Remedy' : 'பரிகாரம்'}</h4>
