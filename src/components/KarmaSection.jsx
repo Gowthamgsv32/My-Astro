@@ -41,7 +41,7 @@ export default function KarmaSection({ chart, lang }) {
         <Fact k={en ? 'Mudakku rasi' : 'முடக்கு ராசி'} v={`${S(m.sign)} · ${m.house}${en ? 'th house' : 'ம் பாவம்'}`} tone="bad" />
         <Fact k={en ? 'Mudakku lord' : 'முடக்கு அதிபதி'} v={`${P(m.lord)}${m.strength.pct ? ` · ${m.strength.pct}%` : ''}`} />
         <Fact k={en ? 'Tithi soonya rasi' : 'திதி சூன்ய ராசி'} v={s.signs.map(S).join(', ')} tone="bad" />
-        <Fact k={en ? 'Yogi / Avayogi' : 'யோகி / அவயோகி'} v={`${P(y.yogi)} / ${P(y.avayogi)}`} />
+        <Fact k={en ? 'Yogi / Avayogi' : 'யோகி / அவயோகி'} v={`${P(y.yogi)} (${nakName(lang, y.nak)}) / ${P(y.avayogi)} (${nakName(lang, y.avayogiNak)})`} />
         <Fact k={en ? 'Vainasika star' : 'வைநாசிக நட்சத்திரம்'} v={nakName(lang, y.vainasika)} />
       </div>
 
@@ -130,13 +130,13 @@ export default function KarmaSection({ chart, lang }) {
           <ul>
             <li>யோகி புள்ளி: {S(Math.floor(y.point / 30))} {(y.point % 30).toFixed(2)}° – {nakName(lang, y.nak)}</li>
             <li>யோகி: <b>{P(y.yogi)}</b> · சகயோகி: <b>{P(y.sahayogi)}</b> · உபயோகி: <b>{P(y.upayogi)}</b></li>
-            <li>அவயோகி: <b>{P(y.avayogi)}</b> ({nakName(lang, y.avayogiNak)}){y.avayogiOwnStar && <> – <span className="pill none">சுய சாரம்: இரட்டிப்பு தீய பலன்</span></>}</li>
+            <li>அவயோகி புள்ளி: {S(Math.floor(y.avayogiPoint / 30))} {(y.avayogiPoint % 30).toFixed(2)}° – அவயோகி: <b>{P(y.avayogi)}</b> ({nakName(lang, y.avayogiNak)}){y.avayogiOwnStar && <> – <span className="pill none">சுய சாரம்: இரட்டிப்பு தீய பலன்</span></>}</li>
             <li>யோகி நட்சத்திரக் காலில் உள்ள கிரகங்கள் (தசையில் நல்ல பலன்): <b>{list(y.inYogiStars)}</b></li>
             <li>உபயோகி நட்சத்திரக் காலில் உள்ளவர்கள் (தசா புத்தியில் நல்ல பலன்): <b>{list(y.inUpayogiStars)}</b></li>
             <li>வைநாசிக நட்சத்திரம் (ஜென்ம நட்சத்திரத்திலிருந்து 22வது): <b>{nakName(lang, y.vainasika)}</b> – அதிபதி {P(DASA_ORDER[y.vainasika % 9])}</li>
             <li>88-வது பாதம் (திருமணப் பொருத்தத்திற்கு மட்டும்): <b>{nakName(lang, Math.floor(y.pada88 / 4))} {(y.pada88 % 4) + 1}-ம் பாதம்</b></li>
           </ul>
-          <p className="muted">யோகி புள்ளி = சூரியன் + சந்திரன் + 93°20′ (பொது விதி). உபயோகி = விம்சோத்தரி வரிசையில் யோகிக்கு 4-வது கிரகம்.</p>
+          <p className="muted">யோகி புள்ளி = சூரியன் + சந்திரன் + 93°20′; அவயோகி புள்ளி = யோகி புள்ளி + 186°40′ (சூரியன் + சந்திரன் + 280°). சகயோகி = யோகி புள்ளி உள்ள ராசி அதிபதி. உபயோகி = விம்சோத்தரி வரிசையில் யோகிக்கு 4-வது கிரகம்.</p>
         </div>
 
         <div className="palan-card">

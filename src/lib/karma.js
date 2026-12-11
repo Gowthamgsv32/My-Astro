@@ -310,7 +310,9 @@ export function karmaAnalysis(chart) {
   const yogiNak = nakOf(yogiPoint)
   const yogi = nakLord(yogiNak)
   const sahayogi = SIGN_LORDS[Math.floor(yogiPoint / 30)]
-  const avayogiNak = mod(yogiNak + 5, 27)
+  // அவயோகி புள்ளி = யோகி புள்ளி + 186°40' (= சூரியன் + சந்திரன் + 280°): யோகி நட்சத்திரத்துக்கு நேர் எதிர் (15வது) நட்சத்திரம்.
+  const avayogiPoint = mod(yogiPoint + 186 + 2 / 3, 360)
+  const avayogiNak = nakOf(avayogiPoint)
   const avayogi = nakLord(avayogiNak)
   const upayogi = DASA_ORDER[mod(DASA_ORDER.indexOf(yogi) + 3, 9)]
   const inYogiStars = ALL.filter((p) => nakLord(nakOfP(p)) === yogi)
@@ -370,7 +372,7 @@ export function karmaAnalysis(chart) {
       lordStar: nakOfP(primaryLord),
     },
     yogi: {
-      point: yogiPoint, nak: yogiNak, yogi, sahayogi, avayogiNak, avayogi, upayogi,
+      point: yogiPoint, nak: yogiNak, yogi, sahayogi, avayogiPoint, avayogiNak, avayogi, upayogi,
       inYogiStars, inUpayogiStars, avayogiOwnStar,
       vainasika: mod(P.nakshatra + 21, 27), pada88: mod(P.nakshatra * 4 + P.pada + 87, 108),
     },
