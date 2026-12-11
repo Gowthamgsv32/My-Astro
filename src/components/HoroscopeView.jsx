@@ -1,4 +1,4 @@
-import { planets, signs } from '../lib/astro.js'
+import { AYANAMSAS, planets, signs } from '../lib/astro.js'
 import { nakName, planetName, signName, t } from '../lib/i18n.js'
 import DoshaSection from './DoshaSection.jsx'
 import SouthIndianChart from './SouthIndianChart.jsx'
@@ -34,7 +34,7 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
     <section id="sec-planets" className="result-block">
       <h2 className="result-title">{t(lang, 'planets')}</h2>
       <div id="chartout" className="scroll">
-        <p><b>{t(lang, 'lagna')}:</b> {signName(lang, chart.ascSign)} {chart.ayanamsa ? ` | Lahiri ayanamsa: ${chart.ayanamsa.toFixed(4)}°` : ''}</p>
+        <p><b>{t(lang, 'lagna')}:</b> {signName(lang, chart.ascSign)} {chart.ayanamsa ? ` | ${(AYANAMSAS[chart.ayanamsaKey] || AYANAMSAS.lahiri)[lang === 'en' ? 'en' : 'ta']} அயனாம்சம்: ${dms(chart.ayanamsa)}` : ''}</p>
         <table>
           <thead>
             <tr>

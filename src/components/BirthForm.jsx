@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { AYANAMSAS, getAyanamsaKey, setAyanamsaKey } from '../lib/astro.js'
 import { LANGS } from '../lib/i18n.js'
 import { ClearableInput, DateSelects, PlaceField, TimeSelects } from './fields.jsx'
 
@@ -10,6 +12,8 @@ export const emptyBirthForm = {
 
 export default function BirthForm({ form, setForm, onGenerate, busy, notify }) {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const [aya, setAya] = useState(getAyanamsaKey)
+  const changeAya = (e) => { setAyanamsaKey(e.target.value); setAya(e.target.value) }
 
   const submit = (e) => {
     e.preventDefault()
@@ -41,6 +45,11 @@ export default function BirthForm({ form, setForm, onGenerate, busy, notify }) {
       <label className="field-label" htmlFor="bf-lang">மொழி</label>
       <select id="bf-lang" value={form.lang} onChange={set('lang')}>
         {LANGS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+      </select>
+
+      <label className="field-label" htmlFor="bf-aya">அயனாம்சம்</label>
+      <select id="bf-aya" value={aya} onChange={changeAya}>
+        {Object.entries(AYANAMSAS).map(([k, a]) => <option key={k} value={k}>{a.ta}</option>)}
       </select>
 
       <div className="generate-row">

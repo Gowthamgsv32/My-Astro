@@ -17,6 +17,27 @@ export const nakshatras = ['அசுவினி', 'பரணி', 'கார�
 
 const mod = (n, m = 360) => ((n % m) + m) % m
 
+/**
+ * Ayanamsa choices. Both follow the Lahiri (Chitra-paksha) precession; திருக்கணிதம் (Drik)
+ * is 7′12″ (0.12°) less, as printed by Tamil திருக்கணித ஜாதக software
+ * (e.g. 23°44′02″ against Lahiri 23°51′14″ on 09-10-1999).
+ */
+export const AYANAMSAS = {
+  lahiri: { offset: 0, ta: 'லஹிரி (Prokerala)', en: 'Lahiri (Prokerala)' },
+  drik: { offset: -0.12, ta: 'திருக்கணிதம் (Drik)', en: 'Thirukanitham (Drik)' },
+}
+const AYA_KEY = 'astro.ayanamsa'
+let ayanamsaKey = (() => {
+  try { const k = globalThis.localStorage?.getItem(AYA_KEY); return AYANAMSAS[k] ? k : 'lahiri' } catch { return 'lahiri' }
+})()
+export const getAyanamsaKey = () => ayanamsaKey
+export function setAyanamsaKey(k) {
+  if (!AYANAMSAS[k]) return
+  ayanamsaKey = k
+  try { globalThis.localStorage?.setItem(AYA_KEY, k) } catch { /* storage unavailable */ }
+}
+const ayanamsaAt = (swe, jd) => swe.getAyanamsa(jd) + AYANAMSAS[ayanamsaKey].offset
+
 // Swiss Ephemeris compiled to WebAssembly, loaded once on first use. No server needed.
 let swePromise = null
 function getSwe() {
@@ -69,12 +90,12 @@ function parseInput({ date, time, tz, offset, lat, lon }) {
   return { utc, lat: +lat, lon: +lon, zone, offset: formatOffset(offsetMin) }
 }
 
-/** Sidereal longitude = apparent tropical longitude − mean Lahiri ayanamsa. */
+/** Sidereal longitude = apparent tropical longitude − mean ayanamsa (Lahiri, or திருக்கணிதம் when chosen). */
 export function makeSidereal(swe) {
   const flags = CalculationFlag.MoshierEphemeris | CalculationFlag.Speed
   return (jd, body) => {
     const r = swe.calculatePosition(jd, body, flags)
-    return { longitude: mod(r.longitude - swe.getAyanamsa(jd)), speed: r.longitudeSpeed }
+    return { longitude: mod(r.longitude - ayanamsaAt(swe, jd)), speed: r.longitudeSpeed }
   }
 }
 
@@ -94,7 +115,8 @@ export async function calculateChart(input) {
   const jd = swe.dateToJulianDay(utc)
   // Indian-ephemeris convention: apparent (true) tropical longitude minus the mean
   // Lahiri ayanamsa. This matches Prokerala-style results (e.g. dasa start dates).
-  const aya = swe.getAyanamsa(jd)
+  const aya = ayanamsaAt(swe, jd)
+  const ayaKey = ayanamsaKey
   const sidereal = makeSidereal(swe)
 
   const positions = {}
@@ -112,9 +134,9 @@ export async function calculateChart(input) {
   const dasa = computeDasa(positions.Moon.longitude, utc)
 
   return {
-    asc, ascSign, ascDetails: position(asc), ayanamsa: aya, utc: utc.toISOString(), positions, panchang, dasa,
+    asc, ascSign, ascDetails: position(asc), ayanamsa: aya, ayanamsaKey: ayaKey, utc: utc.toISOString(), positions, panchang, dasa,
     timeZone: typeof zone === 'string' ? zone : null, utcOffset: offset,
-    method: 'automatic', engine: 'Swiss Ephemeris (Lahiri)',
+    method: 'automatic', engine: `Swiss Ephemeris (${AYANAMSAS[ayaKey].en})`,
     ephemerisSource: 'Swiss Ephemeris WebAssembly (Moshier) – calculated in your browser',
     houseSystem: 'Whole sign houses for rule matching; Placidus ascendant', nodeType: 'Mean Rahu / Ketu',
   }

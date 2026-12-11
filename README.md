@@ -26,7 +26,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 
 ## Chart calculation
 Everything runs in the browser, with no server needed. Charts are calculated with **Swiss Ephemeris compiled to WebAssembly** (`@swisseph/browser`):
-- Lahiri ayanamsa, sidereal positions (Moshier ephemeris)
+- Ayanamsa choice in the form: Lahiri (default, Prokerala) or திருக்கணிதம் (Drik) = Lahiri − 7′12″, matching Tamil Thirukanitham software (remembered on the device)
 - Mean Rahu/Ketu, Placidus ascendant, whole-sign houses
 
 Positions use the Indian-ephemeris convention: apparent (true) tropical longitude minus the mean Lahiri ayanamsa. Vimshottari dasa uses the sidereal year (365.25636 days). On a reference chart (11 Oct 1999, 09:30, Dharmapuri), the Tamil date, panchang, rasi, lagna and all dasa–bhukti dates matched a Prokerala report exactly.
