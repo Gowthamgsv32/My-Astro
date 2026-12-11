@@ -95,3 +95,14 @@ export function SivaLingaEmblem({ className = '', title = 'சிவலிங்
     </svg>
   )
 }
+
+/** உ (Pillaiyar suzhi), the Siva linga and "அண்ணாமலையார் துணை", stacked in the centre. */
+export function Thunai({ className = '' }) {
+  return (
+    <div className={className}>
+      <span className="suzhi" aria-label="பிள்ளையார் சுழி">உ</span>
+      <SivaLingaEmblem className="thunai-linga" />
+      <span className="thunai-text">அண்ணாமலையார் துணை</span>
+    </div>
+  )
+}

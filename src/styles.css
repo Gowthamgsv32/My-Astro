@@ -811,3 +811,27 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .karma-row .fact.bad{background:#ff6b6b1f;border-color:#ff8f8f55}
 .karma-row .fact.bad strong{color:#ffb4ab}
 @media(max-width:720px){.facts.karma-row{grid-template-columns:1fr 1fr}.karma-row .fact strong{font-size:14.5px}}
+
+/* V1.21 bigger உ + சிவலிங்கம் + அண்ணாமலையார் துணை, பாவ காரகத்துவம் section */
+.side-thunai,.intro-panel .thunai{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.side-thunai{padding:14px 10px 16px;border-radius:18px;background:radial-gradient(80% 70% at 50% 45%,#f2b54424,transparent 70%),#ffffff0a}
+.side-thunai .suzhi,.intro-panel .thunai .suzhi{font-size:22px;font-weight:800;line-height:1;color:var(--gold-2);text-shadow:0 0 12px #f2b54480;white-space:normal}
+.side-thunai .thunai-linga{width:min(190px,100%);height:auto;aspect-ratio:4/3;filter:drop-shadow(0 6px 14px #0007)}
+.side-thunai .thunai-text,.intro-panel .thunai .thunai-text{font-size:20px;font-weight:800;color:#ffe3a3;letter-spacing:.01em;white-space:nowrap}
+@media(max-width:1000px){
+  .intro-panel .thunai{flex-direction:column;align-items:center;margin:0}
+  .intro-panel .thunai .thunai-linga{width:96px;height:72px}
+  .intro-panel .thunai .suzhi{font-size:18px}
+  .intro-panel .thunai .thunai-text{font-size:clamp(13px,3.8vw,16px)}
+}
+.bhava-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.bhava-card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}
+.bhava-card.has{border-color:#e9d6a8;background:linear-gradient(180deg,#fffaf0,#fff 60%)}
+.bhava-head{display:flex;align-items:center;gap:12px}
+.bhava-head b{display:block;font-size:16px;color:var(--brand-ink)}
+.bhava-head small{display:block;color:var(--muted);font-size:12.5px}
+.bhava-no{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(140deg,var(--brand),var(--brand-2))}
+.bhava-mean{margin:10px 0 4px;font-weight:600;font-size:14px}
+.bhava-planets{margin:4px 0;font-size:13.5px;color:#7a5200}
+.bhava-card details summary{cursor:pointer;color:var(--brand);font-weight:700;font-size:13.5px;margin-top:6px}
+.side-thunai .thunai-text{font-size:16.5px;white-space:normal;line-height:1.35}.side-thunai{padding-left:6px;padding-right:6px}

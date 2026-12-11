@@ -3,9 +3,10 @@ import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
-import { AgathiyarPortrait, SivaLingaEmblem } from './Emblems.jsx'
+import { AgathiyarPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
 import { sectionsFor } from '../lib/sections.js'
+import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import KelviSection from './KelviSection.jsx'
@@ -100,6 +101,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
               <HoroscopeView chart={chart} lang={lang} />
               <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
               <KarakaSection chart={chart} lang={lang} />
+              <BhavaSection chart={chart} lang={lang} />
               <PanchangaPalanSection chart={chart} lang={lang} />
               <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
             </div>
@@ -197,10 +199,7 @@ function IntroPanel() {
       <figure className="sage-frame">
         <AgathiyarPortrait className="sage-photo" />
       </figure>
-      <div className="thunai">
-        <SivaLingaEmblem className="thunai-linga" />
-        <span>அண்ணாமலையார் துணை</span>
-      </div>
+      <Thunai className="thunai" />
       <p className="intro-eyebrow">தமிழ் ஜோதிட கணிப்பு</p>
       <h2 className="intro-title">துல்லியமான ஜாதகம், <span>ஒரே இடத்தில்</span></h2>
       <ul className="feature-list">
