@@ -369,7 +369,8 @@ export function soonyaBadhaka(chart) {
     temples: {
       yoga: Number.isInteger(yoga) ? { yoga, pair: YOGA_TEMPLES[yoga], page: YOGA_TEMPLE_PAGE(yoga) } : null,
       karana: Number.isInteger(karana) ? KARANA_INFO[karanaInfoIndex(karana)] : null,
-      vainasika: { nak: k.yogi.vainasika, temple: VAINASIKA_TEMPLES[k.yogi.vainasika], page: VAINASIKA_PAGE(k.yogi.vainasika) },
+      // The temple table is read by the birth star (ஜென்ம நட்சத்திரம்); the வைநாசிக star is shown alongside.
+      vainasika: { nak: chart.panchang.nakshatra, star22: k.yogi.vainasika, temple: VAINASIKA_TEMPLES[chart.panchang.nakshatra], page: VAINASIKA_PAGE(chart.panchang.nakshatra) },
       rahuKetu: k.mudakku.sign === asc && ['Rahu', 'Ketu'].some((p) => signOf(p) === asc) ? rahuKetuTemple(asc) : null,
       mudakkuLagna: k.mudakku.sign === asc,
     },

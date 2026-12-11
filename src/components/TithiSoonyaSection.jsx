@@ -123,7 +123,7 @@ export default function TithiSoonyaSection({ chart, lang }) {
               ? <li>நாம யோகம் <b>{pick(lang, YOGAS[t.yoga.yoga])}</b> – யோகி ஸ்தலம்: <b>{t.yoga.pair[0]}</b>; அவயோகி ஸ்தலம்: <b>{t.yoga.pair[1]}</b> {src('temple', t.yoga.page)}</li>
               : <li>நாம யோகம் <b>{pick(lang, YOGAS[t.yoga.yoga])}</b> – இந்த யோகத்திற்கு PDF அட்டவணையில் கோவில் இல்லை.</li>)}
             {k && <li>கரணம் <b>{k[0]}</b> ({k[2]}, காலம் {k[1]}) – கரணநாதர் கோயில்: <b>{k[3]}</b> {src('temple', 11)}<div className="muted">{k[4]} {src('tithi', '13–15')}</div></li>}
-            <li>வைநாசிக நட்சத்திரம் <b>{nakName(lang, t.vainasika.nak)}</b> – வைநாசிக தோஷத்திற்கான கோவில்: <b>{t.vainasika.temple}</b> {src('temple', t.vainasika.page)}</li>
+            <li>ஜென்ம நட்சத்திரம் <b>{nakName(lang, t.vainasika.nak)}</b> (வைநாசிக நட்சத்திரம் {nakName(lang, t.vainasika.star22)}) – வைநாசிக தோஷத்திற்கான கோவில்: <b>{t.vainasika.temple}</b> {src('temple', t.vainasika.page)}</li>
             {t.rahuKetu && <li>லக்னமே முடக்கு ராசியாகி ராகு / கேது நிற்பதால் – ராகுவுக்கு <b>{t.rahuKetu.Rahu}</b>, கேதுவுக்கு <b>{t.rahuKetu.Ketu}</b> {src('temple', 16)}</li>}
             {!t.rahuKetu && t.mudakkuLagna && <li>லக்னமே முடக்கு ராசி (ராகு / கேது லக்னத்தில் இல்லை).</li>}
           </ul>
