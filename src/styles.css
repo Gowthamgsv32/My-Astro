@@ -930,3 +930,12 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .remedies .sr-filter button.on{background:#4b3db0;border-color:#4b3db0;color:#fff}
 .remedies .sr-search{width:100%;max-width:420px;padding:8px 10px;border:1px solid #d9d2c4;border-radius:8px;margin-bottom:8px;box-sizing:border-box}
 .remedies .page{white-space:normal}
+
+/* V1.29: ஜென்ம நட்சத்திர வழிபாடு */
+.nakw .nw-facts { margin: 0; padding-left: 1.1rem; }
+.nakw .nw-facts li { margin: .25rem 0; }
+.nakw .nw-group h4 { margin: .8rem 0 .3rem; color: #4b3db0; font-size: .95rem; }
+.nakw details { border-top: 1px solid #eee; padding: .35rem 0; }
+.nakw details summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.nakw details p { margin: .35rem 0 .2rem; line-height: 1.55; }
+.nakw .page { white-space: normal; }

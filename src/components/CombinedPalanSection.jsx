@@ -5,6 +5,8 @@ import { loadKarakaExtra } from '../lib/karakathuvam.js'
 import { soonyaBadhaka, soonyaBadhakaSummary } from '../lib/tithiRules.js'
 import { remediesForChart } from '../lib/simpleRemedies.js'
 import { useSaturnToday } from './SimpleRemediesSection.jsx'
+import { palichForChart } from '../lib/palichRemedies.js'
+import { NAK_INFO } from '../lib/nakshatraWorship.js'
 
 const N = (p) => names[p] || p
 const todayIso = () => {
@@ -38,7 +40,8 @@ export default function CombinedPalanSection({ chart }) {
   const sb = useMemo(() => soonyaBadhaka(chart), [chart])
   const sbLines = soonyaBadhakaSummary(sb)
   const sat = useSaturnToday()
-  const easy = useMemo(() => remediesForChart(chart, { saturnSign: sat }).slice(0, 4), [chart, sat])
+  const easy = useMemo(() => [...remediesForChart(chart, { saturnSign: sat }).slice(0, 3), ...palichForChart(chart, { saturnSign: sat }).slice(0, 2)], [chart, sat])
+  const nak = Number.isInteger(chart.panchang?.nakshatra) ? NAK_INFO[chart.panchang.nakshatra] : null
   if (!r) return null
   const onRahu = rahu ? Object.entries(rahu.byPlanet).filter(([, v]) => v.offset === 0).map(([p]) => p) : []
 
@@ -61,6 +64,7 @@ export default function CombinedPalanSection({ chart }) {
     }
     if (r.remedyFor.length) { L.push('', 'பரிகாரம்:'); r.remedyFor.forEach((x) => L.push(`• ${N(x.planet)}: ${x.remedies.map((m) => m.text).join(', ')}`)) }
     if (easy.length) { L.push('', 'எளிய பரிகாரங்கள்:'); easy.forEach((x) => L.push(`• ${x.title} (${x.why}): ${x.text}`)) }
+    if (nak) L.push('', `ஜென்ம நட்சத்திர வழிபாடு: அதிதேவதை ${nak.deity}; விருட்சம் ${nak.tree || '—'}${nak.temple ? '; கோவில்: ' + nak.temple : ''}${nak.shrine ? '; சிறப்புத் தலம்: ' + nak.shrine : ''}`)
     onRahu.forEach((p) => { const m = rahu.byPlanet[p].remedies; if (m.length) L.push(`• ${N(p)} மேல் ராகு: ${m.map((x) => x.text).join(', ')}`) })
     try { await navigator.clipboard.writeText(L.join('\n')); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ }
   }
@@ -93,6 +97,7 @@ export default function CombinedPalanSection({ chart }) {
           <h3>பரிகாரம்</h3>
           {r.remedyFor.length ? r.remedyFor.map((x) => <p key={x.planet}><b>{N(x.planet)}:</b> {x.remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>) : !onRahu.length && <p>தனி பரிகாரம் தேவையில்லை – குலதெய்வ வழிபாடு போதும்.</p>}
           {easy.length > 0 && <p><b>எளிய பரிகாரம்:</b> {easy.map((x) => `${x.no}. ${x.title}`).join(' · ')} <a href="#sec-remedy">மேலும் ↓</a></p>}
+          {nak && <p><b>ஜென்ம நட்சத்திர வழிபாடு:</b> அதிதேவதை {nak.deity}{nak.tree ? `; விருட்சம் ${nak.tree}` : ''}{nak.temple ? `; ${nak.temple}` : ''} <a href="#sec-nakw">தாரை நாட்கள் ↓</a></p>}
           {onRahu.filter((p) => rahu.byPlanet[p].remedies.length).map((p) => <p key={'r' + p}><b>{N(p)} மேல் ராகு:</b> {rahu.byPlanet[p].remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>)}
         </div>
         {rahu && (

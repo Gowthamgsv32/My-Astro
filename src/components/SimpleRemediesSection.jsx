@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { saturnSignOn } from '../lib/astro.js'
+import { currentPeriod } from '../lib/dasa.js'
+import { planetName } from '../lib/i18n.js'
 import { SIMPLE_REMEDIES, SR_CATEGORIES, SR_SOURCE, remediesForChart } from '../lib/simpleRemedies.js'
+import { PALICH_REMEDIES, PB_SOURCE, PLANET_FLOWER, palichForChart } from '../lib/palichRemedies.js'
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
 export const useSaturnToday = () => {
@@ -13,28 +16,44 @@ export const useSaturnToday = () => {
   return sat
 }
 
-/** 100 எளிய பரிகாரங்கள்: the ones that suit this chart, then all of them by need, with a search. */
+const ALL = [...SIMPLE_REMEDIES, ...PALICH_REMEDIES]
+const SOURCES = [['', 'எல்லா நூல்களும்'], ['simple', SR_SOURCE], ['palich', PB_SOURCE]]
+
+/** Simple remedies from two books: the ones that suit this chart, then all of them by need and book, with a search. */
 export default function SimpleRemediesSection({ chart }) {
   const sat = useSaturnToday()
-  const mine = useMemo(() => remediesForChart(chart, { saturnSign: sat }), [chart, sat])
+  const mine = useMemo(() => {
+    const a = remediesForChart(chart, { saturnSign: sat })
+    const b = palichForChart(chart, { saturnSign: sat })
+    return [...a.slice(0, -1), ...b, ...a.slice(-1)]
+  }, [chart, sat])
+  const dasaLord = chart.dasa ? currentPeriod(chart.dasa)?.dasa : null
   const [cat, setCat] = useState('')
+  const [src, setSrc] = useState('')
   const [q, setQ] = useState('')
-  const list = SIMPLE_REMEDIES.filter((r) => (!cat || r.cats.includes(cat)) && (!q || (r.title + r.text).includes(q.trim())))
+  const list = ALL.filter((r) => (!cat || r.cats.includes(cat)) && (!src || (r.src || 'simple') === src) && (!q || (r.title + r.text).includes(q.trim())))
 
   return (
     <section id="sec-remedy" className="result-block remedies">
       <h2 className="result-title">எளிய பரிகாரங்கள்</h2>
-      <p className="hint">{SR_SOURCE} – PDF எண்ணும் பக்கமும் ஒவ்வொன்றுக்கும் உண்டு.</p>
+      <p className="hint">{SR_SOURCE} (எண் 1–100), {PB_SOURCE} (P1–P{PALICH_REMEDIES.length}) – PDF பக்கமும் ஒவ்வொன்றுக்கும் உண்டு.</p>
 
       <div className="palan-card good">
         <h3>இந்த ஜாதகத்திற்குப் பொருத்தமானவை</h3>
         <ul className="sr-list">
           {mine.map((r) => <Item key={r.no} r={r} why={r.why} />)}
+          {dasaLord && PLANET_FLOWER[dasaLord] && (
+            <li><b>நடப்பு தசா நாதனுக்கு உரிய மலர்</b><span className="pill madhyamam">தசை: {planetName('ta', dasaLord)}</span>
+              <div>{planetName('ta', dasaLord)} – {PLANET_FLOWER[dasaLord]}; நவகிரக சன்னிதியில் இந்த மலரால் அர்ச்சனை செய்யலாம். <span className="page">({PB_SOURCE} பக். 85)</span></div></li>
+          )}
         </ul>
       </div>
 
       <div className="palan-card">
-        <h3>தேவைக்கேற்ப எல்லாப் பரிகாரங்களும் ({SIMPLE_REMEDIES.length})</h3>
+        <h3>தேவைக்கேற்ப எல்லாப் பரிகாரங்களும் ({ALL.length})</h3>
+        <div className="sr-filter">
+          {SOURCES.map(([k, label]) => <button type="button" key={k || 'all'} className={src === k ? 'on' : ''} onClick={() => setSrc(k)}>{label}</button>)}
+        </div>
         <div className="sr-filter">
           <button type="button" className={cat ? '' : 'on'} onClick={() => setCat('')}>அனைத்தும்</button>
           {SR_CATEGORIES.map(([k, label]) => <button type="button" key={k} className={cat === k ? 'on' : ''} onClick={() => setCat(k)}>{label}</button>)}
@@ -52,7 +71,7 @@ function Item({ r, why }) {
   return (
     <li>
       <b>{r.no}. {r.title}</b>{why && <span className="pill madhyamam">{why}</span>}
-      <div>{r.text} <span className="page">(பக். {r.page})</span></div>
+      <div>{r.text} <span className="page">({r.src === 'palich' ? `${PB_SOURCE} ` : ''}பக். {r.page})</span></div>
     </li>
   )
 }
