@@ -919,3 +919,14 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .tithi-sb .sb-rules ul{line-height:1.6}
 .tithi-sb td small{color:#6b6157}
 .tithi-sb .page,.tithi-guide .page{white-space:normal}
+
+/* V1.28 – எளிய பரிகாரங்கள் */
+.remedies .sr-list{list-style:none;padding:0;margin:0}
+.remedies .sr-list>li{padding:8px 0;border-bottom:1px dashed #e3dccf;line-height:1.6}
+.remedies .sr-list>li:last-child{border-bottom:0}
+.remedies .sr-list .pill{margin-left:8px}
+.remedies .sr-filter{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.remedies .sr-filter button{border:1px solid #d9d2c4;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.remedies .sr-filter button.on{background:#4b3db0;border-color:#4b3db0;color:#fff}
+.remedies .sr-search{width:100%;max-width:420px;padding:8px 10px;border:1px solid #d9d2c4;border-radius:8px;margin-bottom:8px;box-sizing:border-box}
+.remedies .page{white-space:normal}

@@ -206,3 +206,10 @@ export async function rahuTransit(dateStr) {
     ketuSign: (sign + 6) % 12, entered: edge(-1), leaves: edge(1),
   }
 }
+
+/** Sidereal sign of transit Saturn on a date (noon UTC), for ஏழரை / அஷ்டமச் சனி checks. */
+export async function saturnSignOn(dateStr) {
+  const swe = await getSwe()
+  const jd = swe.dateToJulianDay(new Date(dateStr + 'T12:00:00Z'))
+  return Math.floor(makeSidereal(swe)(jd, Planet.Saturn).longitude / 30)
+}

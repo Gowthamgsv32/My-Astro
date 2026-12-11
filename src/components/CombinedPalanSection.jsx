@@ -3,6 +3,8 @@ import { names, rahuTransit, signs } from '../lib/astro.js'
 import { TONE_LABEL, combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
 import { loadKarakaExtra } from '../lib/karakathuvam.js'
 import { soonyaBadhaka, soonyaBadhakaSummary } from '../lib/tithiRules.js'
+import { remediesForChart } from '../lib/simpleRemedies.js'
+import { useSaturnToday } from './SimpleRemediesSection.jsx'
 
 const N = (p) => names[p] || p
 const todayIso = () => {
@@ -35,6 +37,8 @@ export default function CombinedPalanSection({ chart }) {
   }, [chart, transit])
   const sb = useMemo(() => soonyaBadhaka(chart), [chart])
   const sbLines = soonyaBadhakaSummary(sb)
+  const sat = useSaturnToday()
+  const easy = useMemo(() => remediesForChart(chart, { saturnSign: sat }).slice(0, 4), [chart, sat])
   if (!r) return null
   const onRahu = rahu ? Object.entries(rahu.byPlanet).filter(([, v]) => v.offset === 0).map(([p]) => p) : []
 
@@ -56,6 +60,7 @@ export default function CombinedPalanSection({ chart }) {
       sbLines.forEach((l) => L.push(`• ${l.planet ? N(l.planet) + ': ' : ''}${l.text}`))
     }
     if (r.remedyFor.length) { L.push('', 'பரிகாரம்:'); r.remedyFor.forEach((x) => L.push(`• ${N(x.planet)}: ${x.remedies.map((m) => m.text).join(', ')}`)) }
+    if (easy.length) { L.push('', 'எளிய பரிகாரங்கள்:'); easy.forEach((x) => L.push(`• ${x.title} (${x.why}): ${x.text}`)) }
     onRahu.forEach((p) => { const m = rahu.byPlanet[p].remedies; if (m.length) L.push(`• ${N(p)} மேல் ராகு: ${m.map((x) => x.text).join(', ')}`) })
     try { await navigator.clipboard.writeText(L.join('\n')); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ }
   }
@@ -87,6 +92,7 @@ export default function CombinedPalanSection({ chart }) {
         <div className="cp-box remedy">
           <h3>பரிகாரம்</h3>
           {r.remedyFor.length ? r.remedyFor.map((x) => <p key={x.planet}><b>{N(x.planet)}:</b> {x.remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>) : !onRahu.length && <p>தனி பரிகாரம் தேவையில்லை – குலதெய்வ வழிபாடு போதும்.</p>}
+          {easy.length > 0 && <p><b>எளிய பரிகாரம்:</b> {easy.map((x) => `${x.no}. ${x.title}`).join(' · ')} <a href="#sec-remedy">மேலும் ↓</a></p>}
           {onRahu.filter((p) => rahu.byPlanet[p].remedies.length).map((p) => <p key={'r' + p}><b>{N(p)} மேல் ராகு:</b> {rahu.byPlanet[p].remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>)}
         </div>
         {rahu && (

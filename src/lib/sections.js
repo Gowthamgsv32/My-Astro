@@ -14,6 +14,7 @@ export const SECTIONS = [
   ['sec-palan', ['பலன்', 'Palan'], (c) => c.panchang, 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h4', 'பஞ்சாங்க பலன்'],
   ['sec-karma', ['கர்மா', 'Karma'], (c) => c.panchang, 'M12 3v3m0 12v3M3 12h3m12 0h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'யோகி, அவயோகி, பரிகாரம்'],
   ['sec-tithi', ['திதி சூன்யம் & பாதகம்', 'Tithi Soonya & Badhaka'], (c) => c.panchang && Number.isInteger(c.ascSign), 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9zM3 21l18-18', 'பாதகாதிபதி, விதிவிலக்கு, கோவில்கள்'],
+  ['sec-remedy', ['எளிய பரிகாரங்கள்', 'Simple Remedies'], () => true, 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', '100 எளிய பரிகாரங்கள் – தேவைக்கேற்ப'],
 ]
 
 export const sectionsFor = (chart) => (chart ? SECTIONS.filter(([, , show]) => show(chart)) : [])

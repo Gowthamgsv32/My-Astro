@@ -24,6 +24,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - கோச்சார ராகு – more PDF rules: about 725 further lines from the five transit-Rahu PDFs (planet over Rahu, house / house lord), each with file and page, plus chart-conditional rules (trine / conjunction checks) shown only when the chart meets them
 - ஒருங்கிணைந்த பலன் + கோச்சார ராகு: today's transit Rahu (house, planets it touches, conditional and PDF rules, Rahu remedies) inside the combined reading, the summary and the customer copy
 - திதி சூன்யம் & பாதகாதிபதி (V1.26), from the tithi PDFs: the பாதக ஸ்தானம் / பாதகாதிபதி for the lagna, each திதி சூன்யாதிபதி checked for பாதகாதிபதி / விரயாதிபதி links and for the exceptions that cancel the சூன்யம் (malefic company, 3/6/8/12, exempt signs, debilitation, enemy sign, retrograde, combustion, dig bala, 5th lord), the houses affected, the birth tithi (lord, nature, suitable work, caution rasis, deity, weekday combinations), the tithi gods, நித்யா தேவி worship benefits, and the யோகி / அவயோகி, கரணநாதர், வைநாசிக (by the birth star, from V1.27) and ராகு–கேது temples; a summary box and badges in the combined palan, and today's tithi caution in the tithi guide
+- எளிய பரிகாரங்கள் (V1.28), from வாழ்க்கைக்குத் தேவையான 100 எளிய பரிகாரங்கள்: 89 distinct remedies with PDF number and page, by need (debt, marriage, children, job, health, evil eye, doshas, property, study …) with a search; the ones that suit the chart (Chevvai / Rahu–Ketu / Kala Sarpa dosha, ஏழரை / அஷ்டமச் சனி from today's transit Saturn, the running dasa / bhukti lords) are shown first and added to the combined palan remedy box and customer copy
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
@@ -54,6 +55,7 @@ npm run dev
 - `src/lib/kelvi.js`: customer's-question rules, planet grades and house significations
 - `src/lib/panchangaPalan.js`: rules from the Panch Angam book, matched to the chart's panchang
 - `src/lib/karma.js`: முடக்கு, திதி சூன்யம், யோகி and tithi-guide rules from the பூர்வ ஜென்ம கர்மா notes
+- `src/lib/simpleRemedies.js`, `src/components/SimpleRemediesSection.jsx`: the 100 simple remedies
 - `src/lib/tithiRules.js`, `src/components/TithiSoonyaSection.jsx`: திதி சூன்யம் + பாதகாதிபதி rules, birth tithi and temple tables
 - `src/lib/rahuGochara.js`: transit-Rahu rules from the கோச்சார ராகு lessons (houses, house lords, natal planets, positions from Rahu)
 - `src/lib/nithya.js`, `public/nithya/`: the 15 Nithya Devis, their mantras and photos
