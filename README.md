@@ -22,6 +22,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - Sidebar layout (drawer on mobile) with the Agathiyar logo and அண்ணாமலையார் துணை; each result section opens as a popup from the sidebar or the section tiles, or choose முழு பக்கம் to see all sections on one page
 - ஒருங்கிணைந்த பலன்: each planet read through its planet, house and star karakas (with house strength, dignity and star lord), summarised as what is running now, main problems, good points and remedies, with a copy-for-customer button
 - கோச்சார ராகு – more PDF rules: about 725 further lines from the five transit-Rahu PDFs (planet over Rahu, house / house lord), each with file and page, plus chart-conditional rules (trine / conjunction checks) shown only when the chart meets them
+- ஒருங்கிணைந்த பலன் + கோச்சார ராகு: today's transit Rahu (house, planets it touches, conditional and PDF rules, Rahu remedies) inside the combined reading, the summary and the customer copy
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

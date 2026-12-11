@@ -895,3 +895,14 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .rahu-conds ul{columns:1}
 .pdf-lines{margin:6px 0;padding-left:20px}
 .pdf-lines li{margin:3px 0;line-height:1.55}
+
+/* V1.25 – transit Rahu inside ஒருங்கிணைந்த பலன் */
+.cp-summary{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.cp-box.rahu{background:#f7f5ff;border-color:#dcd6f3;grid-column:1/-1}.cp-box.rahu::before{background:#6b5bd2}.cp-box.rahu h3{color:#4b3db0}
+.cp-box.rahu ul{margin:4px 0;padding-left:18px;font-size:13.5px;line-height:1.6;column-width:280px;column-gap:24px}
+.cp-meta .dig.rahu{background:#ece8ff;color:#4b3db0}
+.cp-rahu{grid-column:1/-1;background:#f7f5ff;border:1px solid #dcd6f3;border-radius:12px;padding:2px 14px 12px}
+.cp-rahu h4{color:#4b3db0}
+.cp-rahu-head{margin:0 0 6px;font-size:13.5px;color:#4a4f66}
+@media(max-width:720px){.cp-summary{grid-template-columns:1fr}.cp-box.rahu ul{columns:auto}}
+.sec-stack{grid-template-columns:minmax(0,1fr)}.sec-stack>*{min-width:0}#sec-planets{overflow-x:auto}

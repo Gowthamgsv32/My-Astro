@@ -9,7 +9,10 @@ import { names, nakshatras } from './astro.js'
 import { currentPeriod } from './dasa.js'
 import { BHAVA } from './bhavaLords.js'
 import { KARAKA_KEY, KARAKA_PLANETS, SRC_BHAVA, SRC_PLANET, SRC_STAR, bhavaTop, safe, topOf } from './karakathuvam.js'
-import { PLANET_EVENTS, housesRuled } from './rahuGochara.js'
+import {
+  HOUSE_EVENTS, HOUSE_HEADLINE, PLANET_EVENTS, PLANET_HEADLINE, POSITION_EVENTS, POSITION_LABEL, SUCCESS_TEXT, housesRuled, rahuGochara,
+} from './rahuGochara.js'
+import { conditionalRules, extraRules } from './rahuExtra.js'
 import { sourceOf as rahuSource } from './rahuPredict.js'
 import { DASA_ORDER, OWN_SIGNS, SIGN_LORDS } from './tables.js'
 
@@ -139,6 +142,53 @@ export function combinedPalan(chart, extra) {
   // Remedies: planets giving trouble, and the running dasa / bhukti lords when they are not strong.
   const needs = [...new Set([...now.filter((x) => x.tone !== 'good'), ...bad].map((x) => x.planet))].slice(0, 4)
   return { planets, now, period, problems: bad, goods: good, remedyFor: needs.map((p) => by[p]) }
+}
+
+const isRemedy = (t) => t.startsWith('பரிகாரம்')
+const stripRemedy = (t) => t.replace(/^பரிகாரம்\s*:?\s*/, '')
+
+/**
+ * The transit-Rahu layer of the combined reading: what Rahu (in `transit.sign` today) is
+ * switching on for this chart – its house from Lagna and, per natal planet it touches
+ * (same sign, or 5th / 7th / 9th from it), the curated lines, the chart-conditional rules
+ * and the further PDF lines (rahuExtra.js), with remedies.
+ * Returns { transit, house, byPlanet: { [planet]: {...} } } or null.
+ */
+export function rahuLayer(chart, transit, { age } = {}) {
+  const g = rahuGochara(chart, transit, { age })
+  if (!g) return null
+  const src = (ctx, t) => rahuSource(ctx, t)
+  const hMore = extraRules('H' + g.house, chart, { age })
+  const house = {
+    house: g.house, headline: HOUSE_HEADLINE[g.house][0],
+    items: [...HOUSE_EVENTS[g.house].slice(0, 5).map((t) => ({ text: t, source: src('H' + g.house, t) })), ...hMore.filter((l) => !isRemedy(l.text)).slice(0, 4)],
+  }
+  const byPlanet = {}
+  for (const x of g.planets) {
+    const lines = [], remedies = []
+    let more = 0
+    if (x.offset === 0) {
+      const ev = PLANET_EVENTS[x.planet]
+      ev.items.filter((t) => chart.gender === 'female' || !t.startsWith('பெண்')).slice(0, 5).forEach((t) => lines.push({ text: t, source: src('P' + x.planet, t) }))
+      conditionalRules(chart, x.planet).forEach((c) => lines.push({ text: c.text, source: c.source, cond: c.why }))
+      for (const h of x.rules.filter((h) => h !== g.house)) {
+        HOUSE_EVENTS[h].slice(0, 2).forEach((t) => lines.push({ text: `${h}-ம் அதிபதி: ${t}`, source: src('H' + h, t) }))
+      }
+      const ex = extraRules(x.planet, chart, { age })
+      const exLines = ex.filter((l) => !isRemedy(l.text))
+      exLines.slice(0, 6).forEach((l) => lines.push(l))
+      more = Math.max(0, exLines.length - 6)
+      ev.remedy.slice(0, 3).forEach((t) => remedies.push({ text: t, source: src('P' + x.planet, t) }))
+      ex.filter((l) => isRemedy(l.text)).slice(0, 3).forEach((l) => remedies.push({ text: stripRemedy(l.text), source: l.source }))
+    } else {
+      (POSITION_EVENTS[x.planet]?.[x.offset] || []).slice(0, 4).forEach((t) => lines.push({ text: t, source: src(x.planet + x.offset, t) }))
+    }
+    byPlanet[x.planet] = {
+      offset: x.offset, label: POSITION_LABEL[x.offset][0], headline: PLANET_HEADLINE[x.planet][0],
+      success: x.offset === 0 ? SUCCESS_TEXT[x.success.kind][0] : null, lines, remedies, more,
+    }
+  }
+  return { transit, house, byPlanet }
 }
 
 export const TONE_LABEL = { good: 'சாதகம்', mixed: 'கலவை', bad: 'கவனம் தேவை' }

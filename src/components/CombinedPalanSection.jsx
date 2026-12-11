@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { names, signs } from '../lib/astro.js'
-import { TONE_LABEL, combinedPalan } from '../lib/combinedPalan.js'
+import { names, rahuTransit, signs } from '../lib/astro.js'
+import { TONE_LABEL, combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
 import { loadKarakaExtra } from '../lib/karakathuvam.js'
 
 const N = (p) => names[p] || p
+const todayIso = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const dmy = (iso) => (iso ? iso.split('-').reverse().join('-') : '')
 
 /** ஒருங்கிணைந்த பலன்: planet + house + star karakas joined into a reading a customer can be told. */
 export default function CombinedPalanSection({ chart }) {
@@ -15,8 +20,20 @@ export default function CombinedPalanSection({ chart }) {
     loadKarakaExtra().then((x) => live && setExtra(x)).catch(() => {})
     return () => { live = false }
   }, [])
+  const [transit, setTransit] = useState(null)
+  useEffect(() => {
+    let live = true
+    rahuTransit(todayIso()).then((t) => live && setTransit(t)).catch(() => {})
+    return () => { live = false }
+  }, [])
   const r = useMemo(() => combinedPalan(chart, extra), [chart, extra])
+  const rahu = useMemo(() => {
+    if (!transit) return null
+    const age = chart.utc ? Math.floor((Date.now() - Date.parse(chart.utc)) / (365.2425 * 86400000)) : undefined
+    return rahuLayer(chart, transit, { age })
+  }, [chart, transit])
   if (!r) return null
+  const onRahu = rahu ? Object.entries(rahu.byPlanet).filter(([, v]) => v.offset === 0).map(([p]) => p) : []
 
   const headline = (x) => x.palan[0].text
   const copy = async () => {
@@ -26,7 +43,13 @@ export default function CombinedPalanSection({ chart }) {
     if (r.now.length) { L.push('', 'இப்போது நடப்பது:'); r.now.forEach((x) => L.push(`• ${N(x.planet)}: ${headline(x)}`)) }
     if (r.problems.length) { L.push('', 'கவனிக்க வேண்டியவை:'); r.problems.forEach((x) => x.problems.slice(0, 2).forEach((t) => L.push(`• ${t}`))) }
     if (r.goods.length) { L.push('', 'சாதகமான அம்சங்கள்:'); r.goods.slice(0, 4).forEach((x) => L.push(`• ${N(x.planet)}: ${headline(x)}`)) }
+    if (rahu) {
+      L.push('', `கோச்சார ராகு (${signs[rahu.transit.sign]} – ${rahu.house.house}-ம் இடம்): ${rahu.house.headline}`)
+      rahu.house.items.slice(0, 4).forEach((l) => L.push(`• ${l.text}`))
+      onRahu.forEach((p) => { const v = rahu.byPlanet[p]; L.push(`• ${N(p)} மேல் ராகு – ${v.headline}; ${v.lines.slice(0, 3).map((l) => l.text).join(' ')}`) })
+    }
     if (r.remedyFor.length) { L.push('', 'பரிகாரம்:'); r.remedyFor.forEach((x) => L.push(`• ${N(x.planet)}: ${x.remedies.map((m) => m.text).join(', ')}`)) }
+    onRahu.forEach((p) => { const m = rahu.byPlanet[p].remedies; if (m.length) L.push(`• ${N(p)} மேல் ராகு: ${m.map((x) => x.text).join(', ')}`) })
     try { await navigator.clipboard.writeText(L.join('\n')); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { /* clipboard blocked */ }
   }
 
@@ -56,8 +79,18 @@ export default function CombinedPalanSection({ chart }) {
         </div>
         <div className="cp-box remedy">
           <h3>பரிகாரம்</h3>
-          {r.remedyFor.length ? r.remedyFor.map((x) => <p key={x.planet}><b>{N(x.planet)}:</b> {x.remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>) : <p>தனி பரிகாரம் தேவையில்லை – குலதெய்வ வழிபாடு போதும்.</p>}
+          {r.remedyFor.length ? r.remedyFor.map((x) => <p key={x.planet}><b>{N(x.planet)}:</b> {x.remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>) : !onRahu.length && <p>தனி பரிகாரம் தேவையில்லை – குலதெய்வ வழிபாடு போதும்.</p>}
+          {onRahu.filter((p) => rahu.byPlanet[p].remedies.length).map((p) => <p key={'r' + p}><b>{N(p)} மேல் ராகு:</b> {rahu.byPlanet[p].remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>)}
         </div>
+        {rahu && (
+          <div className="cp-box rahu">
+            <h3>கோச்சார ராகு – இப்போது</h3>
+            <p className="cp-sub">{signs[rahu.transit.sign]} · லக்னத்திலிருந்து {rahu.house.house}-ம் இடம் · {dmy(rahu.transit.leaves)} வரை</p>
+            <p><b>{rahu.house.headline}</b></p>
+            <ul>{rahu.house.items.slice(0, 5).map((l) => <li key={l.text}>{l.text}</li>)}</ul>
+            {Object.keys(rahu.byPlanet).length > 0 && <p><b>ராகு இயக்கும் கிரகங்கள்:</b> {Object.entries(rahu.byPlanet).map(([p, v]) => `${N(p)} (${v.offset === 0 ? 'ராகு மேல்' : `ராகுவுக்கு ${v.offset + 1}`})`).join(', ')}</p>}
+          </div>
+        )}
       </div>
 
       <div className="cp-list">
@@ -72,6 +105,7 @@ export default function CombinedPalanSection({ chart }) {
                   {x.starLord && <span>சாரம்: {N(x.starLord)}</span>}
                   {x.dignity && <span className={`dig ${x.dignity.key}`}>{x.dignity.label}</span>}
                   {r.now.some((n) => n.planet === x.planet) && <span className="dig now">நடப்பு தசா / புத்தி</span>}
+                  {rahu?.byPlanet[x.planet] && <span className="dig rahu">கோச்சார ராகு: {rahu.byPlanet[x.planet].offset === 0 ? 'மேல்' : `${rahu.byPlanet[x.planet].offset + 1}-ம் இடம்`}</span>}
                 </span>
                 <span className={`cp-tone ${x.tone}`}>{TONE_LABEL[x.tone]}</span>
               </button>
@@ -91,13 +125,31 @@ export default function CombinedPalanSection({ chart }) {
                     <h4>பரிகாரம்</h4>
                     <ul className="cp-rem">{x.remedies.map((m, i) => <li key={i}>{m.text}<small>{m.source}</small></li>)}</ul>
                   </div>
+                  {rahu?.byPlanet[x.planet] && <RahuBlock planet={x.planet} v={{ ...rahu.byPlanet[x.planet], remedies: rahu.byPlanet[x.planet].remedies.filter((m) => !x.remedies.some((y) => y.text === m.text)) }} />}
                 </div>
               )}
             </article>
           )
         })}
       </div>
-      <p className="muted cp-foot">ஆதாரம்: கிரக / பாவ / 27 நட்சத்திர காரகத்துவ PDF-கள், கோச்சார ராகு பாட PDF (பரிகாரம்). பலம் கணக்கு – பாவம் (கேந்திரம் / திரிகோணம் / 6-8-12), உச்சம் / ஆட்சி / நீச்சம் / பகை, சாரநாதன் நிலை – பொது விதி. ஜோதிடரின் இறுதி முடிவுக்கு உதவும் குறிப்பு மட்டுமே.</p>
+      <p className="muted cp-foot">ஆதாரம்: கிரக / பாவ / 27 நட்சத்திர காரகத்துவ PDF-கள், கோச்சார ராகு PDF-கள் (இன்றைய ராகு நிலை, விதிகள், பரிகாரம்). பலம் கணக்கு – பாவம் (கேந்திரம் / திரிகோணம் / 6-8-12), உச்சம் / ஆட்சி / நீச்சம் / பகை, சாரநாதன் நிலை – பொது விதி. ஜோதிடரின் இறுதி முடிவுக்கு உதவும் குறிப்பு மட்டுமே.</p>
     </section>
+  )
+}
+
+function RahuBlock({ planet, v }) {
+  return (
+    <div className="cp-rahu">
+      <h4>கோச்சார ராகு – {N(planet)} {v.label}</h4>
+      <p className="cp-rahu-head">{v.headline}{v.success && <> · <b>வெற்றி பெறுமா?</b> {v.success}</>}</p>
+      <ul>{v.lines.map((l) => <li key={l.text}>{l.text}<small>{l.cond ? `நிபந்தனை: ${l.cond} • ` : ''}{l.source}</small></li>)}</ul>
+      {v.more > 0 && <p className="muted">மேலும் {v.more} PDF விதிகள் – கோச்சார ராகு பகுதியில்.</p>}
+      {v.remedies.length > 0 && (
+        <>
+          <h4>ராகு பரிகாரம்</h4>
+          <ul className="cp-rem">{v.remedies.map((m) => <li key={m.text}>{m.text}<small>{m.source}</small></li>)}</ul>
+        </>
+      )}
+    </div>
   )
 }
