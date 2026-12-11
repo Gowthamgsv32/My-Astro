@@ -4,6 +4,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { planetName } from '../lib/i18n.js'
 import { SIMPLE_REMEDIES, SR_CATEGORIES, SR_SOURCE, remediesForChart } from '../lib/simpleRemedies.js'
 import { PALICH_REMEDIES, PB_SOURCE, PLANET_FLOWER, palichForChart } from '../lib/palichRemedies.js'
+import { RxAdd, fromBook } from './RxSection.jsx'
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
 export const useSaturnToday = () => {
@@ -41,7 +42,7 @@ export default function SimpleRemediesSection({ chart }) {
       <div className="palan-card good">
         <h3>இந்த ஜாதகத்திற்குப் பொருத்தமானவை</h3>
         <ul className="sr-list">
-          {mine.map((r) => <Item key={r.no} r={r} why={r.why} />)}
+          {mine.map((r) => <Item key={r.no} r={r} why={r.why} chart={chart} />)}
           {dasaLord && PLANET_FLOWER[dasaLord] && (
             <li><b>நடப்பு தசா நாதனுக்கு உரிய மலர்</b><span className="pill madhyamam">தசை: {planetName('ta', dasaLord)}</span>
               <div>{planetName('ta', dasaLord)} – {PLANET_FLOWER[dasaLord]}; நவகிரக சன்னிதியில் இந்த மலரால் அர்ச்சனை செய்யலாம். <span className="page">({PB_SOURCE} பக். 85)</span></div></li>
@@ -59,7 +60,7 @@ export default function SimpleRemediesSection({ chart }) {
           {SR_CATEGORIES.map(([k, label]) => <button type="button" key={k} className={cat === k ? 'on' : ''} onClick={() => setCat(k)}>{label}</button>)}
         </div>
         <input className="sr-search" type="search" placeholder="தேடுக – எ.கா. கடன், திருமணம், வேலை" value={q} onChange={(e) => setQ(e.target.value)} />
-        <ul className="sr-list">{list.map((r) => <Item key={r.no} r={r} />)}</ul>
+        <ul className="sr-list">{list.map((r) => <Item key={r.no} r={r} chart={chart} />)}</ul>
         {!list.length && <p className="muted">பொருந்தும் பரிகாரம் இல்லை.</p>}
       </div>
       <p className="hint">இவை நம்பிக்கை சார்ந்த பொதுவான பரிகாரங்கள்; உடல் நலப் பிரச்சனைகளுக்கு மருத்துவரையும் அணுகவும்.</p>
@@ -67,10 +68,10 @@ export default function SimpleRemediesSection({ chart }) {
   )
 }
 
-function Item({ r, why }) {
+function Item({ r, why, chart }) {
   return (
     <li>
-      <b>{r.no}. {r.title}</b>{why && <span className="pill madhyamam">{why}</span>}
+      <b>{r.no}. {r.title}</b>{why && <span className="pill madhyamam">{why}</span>}<RxAdd chart={chart} item={fromBook(r)} />
       <div>{r.text} <span className="page">({r.src === 'palich' ? `${PB_SOURCE} ` : ''}பக். {r.page})</span></div>
     </li>
   )

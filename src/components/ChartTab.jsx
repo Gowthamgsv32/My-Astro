@@ -13,6 +13,7 @@ import KarmaSection from './KarmaSection.jsx'
 import TithiSoonyaSection from './TithiSoonyaSection.jsx'
 import SimpleRemediesSection from './SimpleRemediesSection.jsx'
 import NakshatraWorshipSection from './NakshatraWorshipSection.jsx'
+import RxSection, { RxFab } from './RxSection.jsx'
 import KelviSection from './KelviSection.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
@@ -83,6 +84,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
                 </div>
               )}
               <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
+              <RxSection chart={chart} />
               <BasicDetails chart={chart} lang={lang} />
               <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
               <RahuGocharaSection chart={chart} lang={lang} />
@@ -114,6 +116,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
               <SimpleRemediesSection chart={chart} />
             </div>
           </article>
+          {!openSec && <RxFab chart={chart} onOpen={() => (view === 'popup' ? onOpen('sec-rx') : document.getElementById('sec-rx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />}
         </div>
       )}
     </section>

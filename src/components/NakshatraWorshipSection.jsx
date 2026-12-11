@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { panchangOnDate } from '../lib/astro.js'
 import { nakName, planetName, signName } from '../lib/i18n.js'
+import { RxAdd, fromTara } from './RxSection.jsx'
 import { NAK_INFO, NW_SOURCE, TARA_NAMES, UTHIRAM_EXTRA, friendlyStars, loadTaraTexts, taraLabel, taraOf } from '../lib/nakshatraWorship.js'
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const dm = (s) => (s ? s.slice(8) + '-' + s.slice(5, 7) : '')
 
 /** Star of each of the next 30 days (at sunrise, at the chart's place): first date for every star. */
-function useComingStars(chart) {
+export function useComingStars(chart) {
   const [days, setDays] = useState(null)
   useEffect(() => {
     let live = true
@@ -75,7 +76,7 @@ export default function NakshatraWorshipSection({ chart }) {
               const next = nextOf(s.nak)
               return (
                 <details key={s.nak}>
-                  <summary><b>{nakName('ta', s.nak)}</b>{next && <span className="pill madhyamam">அடுத்து: {dm(next)}</span>}</summary>
+                  <summary><b>{nakName('ta', s.nak)}</b>{next && <span className="pill madhyamam">அடுத்து: {dm(next)}</span>}{x && <RxAdd chart={chart} item={fromTara(s.nak, x)} />}</summary>
                   {x ? <p>{x[0]} <span className="page">(பக். {x[1]})</span></p> : <p className="muted">இந்த நாளுக்கு நூலில் தனி வழிபாடு இல்லை.</p>}
                 </details>
               )
