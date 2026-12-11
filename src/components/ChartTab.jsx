@@ -13,12 +13,27 @@ import RahuGocharaSection from './RahuGocharaSection.jsx'
 import { SignOptions } from './options.jsx'
 import { fmtDate, nakName, planetName, signName, t } from '../lib/i18n.js'
 import { currentPeriod } from '../lib/dasa.js'
-import { predictionCategories } from '../lib/rules.js'
+import { RAHU_CATEGORIES } from '../lib/rahuPredict.js'
+import { rahuTransit, signs } from '../lib/astro.js'
 
 export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify }) {
   const [transitSign, setTransitSign] = useState('')
   const [category, setCategory] = useState('')
+  const [todayRahu, setTodayRahu] = useState(null)
   const lang = form.lang
+
+  // Fill today's transit Rahu sign once a chart is shown (the user can still change it).
+  const hasChart = !!chart
+  useEffect(() => {
+    if (!hasChart || todayRahu != null) return
+    let live = true
+    rahuTransit(new Date().toISOString().slice(0, 10)).then((t) => {
+      if (!live) return
+      setTodayRahu(t.sign)
+      setTransitSign((v) => (v === '' ? String(t.sign) : v))
+    }).catch(() => {})
+    return () => { live = false }
+  }, [hasChart, todayRahu])
 
   return (
     <section id="chart" className={`tab${hidden ? ' hidden' : ''}`}>
@@ -48,18 +63,19 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
           </article>
 
-          <article>
-            <h2>உங்கள் Rules மூலம் பலன்</h2>
-            <label>கோச்சார ராகு ராசி (நீங்கள் சரிபார்த்து உள்ளிடவும்)
+          <article className="rules-card">
+            <h2>கோச்சார ராகு பலன் – PDF Knowledge + உங்கள் Rules</h2>
+            <p className="hint">கோச்சார ராகு பாட PDF-களில் உள்ள விதிகள் இந்த ஜாதகத்துக்குப் பொருத்தப்பட்டு, வகை வாரியாக Rule ID, PDF பக்கத்துடன் வரும்.</p>
+            <label>கோச்சார ராகு ராசி {todayRahu != null && <span className="muted">(இன்று: {signs[todayRahu]} – வேறு ராசியும் தேர்வு செய்யலாம்)</span>}
               <select value={transitSign} onChange={(e) => setTransitSign(e.target.value)}><option value="">தேர்வு செய்யவும்</option><SignOptions /></select>
             </label>
             <label>பலன் வகை
               <select value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">அனைத்து வகைகள்</option>
-                {predictionCategories.map((x) => <option key={x}>{x}</option>)}
+                {RAHU_CATEGORIES.map((x) => <option key={x}>{x}</option>)}
               </select>
             </label>
-            <button className="primary" onClick={() => onPredict(transitSign, category)}>உங்கள் Rules மூலம் Prediction உருவாக்கு</button>
+            <button className="primary" onClick={() => onPredict(transitSign, category)}>கோச்சார ராகு பலன் உருவாக்கு</button>
           </article>
           <PredictionPanel prediction={prediction} hasChart onSave={onSaveReport} />
         </div>

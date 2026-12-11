@@ -7,10 +7,11 @@ import PoruthamTab from './components/PoruthamTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
 import RulesTab from './components/RulesTab.jsx'
 import { calculateChart } from './lib/astro.js'
-import { matchRule, reviewedTransitMatches } from './lib/rules.js'
+import { matchRule } from './lib/rules.js'
+import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.15'
+const VERSION = 'V1.16'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
@@ -124,9 +125,11 @@ export default function App() {
   const predict = (transitSign, category) => {
     if (!chart) return
     const custom = db.rules.filter((r) => matchRule(r, chart, transitSign))
-    const matches = [...custom, ...reviewedTransitMatches(reviewed, chart, transitSign)].filter((r) => !category || r.category === category)
-    setPrediction({ name: form.name.trim() || 'பெயர் குறிப்பிடப்படவில்லை', chart, transitSign, matches })
-    notify(`${matches.length} rules matched`)
+    // PDF கோச்சார ராகு knowledge first, then the user's own rules.
+    const rahu = rahuPredictions(chart, transitSign)
+    const matches = [...rahu.items, ...custom.map((r) => ({ ...r, category: r.category || 'பொதுப்பலன்' }))].filter((r) => !category || r.category === category)
+    setPrediction({ name: form.name.trim() || chart.name || 'பெயர் குறிப்பிடப்படவில்லை', chart, transitSign, matches, rahuHouse: rahu.house })
+    notify(`${matches.length} பலன்கள் பொருந்தின`)
   }
 
   const saveReport = () => {
