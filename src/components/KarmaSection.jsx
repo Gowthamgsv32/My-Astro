@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { tithiLabel } from './BasicDetails.jsx'
+import NithyaDeviCard from './NithyaDeviCard.jsx'
 import { panchangOnDate } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
+import { NITHYA_DEVIS, deviForTithi, deviPhoto } from '../lib/nithya.js'
 import { DASA_ORDER, SIGN_LORDS, TAMIL_MONTHS, TITHIS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -19,6 +21,7 @@ const DIR = {
 export default function KarmaSection({ chart, lang }) {
   const en = lang === 'en'
   const k = karmaAnalysis(chart)
+  const [devi, setDevi] = useState(() => deviForTithi(chart.panchang?.tithi ?? 0))
   if (!k) return null
   const { mudakku: m, soonya: s, yogi: y, remedy: r, birth: b } = k
   const P = (p) => planetName(lang, p)
@@ -95,7 +98,7 @@ export default function KarmaSection({ chart, lang }) {
 
       <div className="palan-card bad">
         <h3>{en ? 'Tithi Soonyam' : 'திதி சூன்யம்'}: {tithiLabel(lang, s.tithi)} {pg(PG.soonya)}</h3>
-        <p>நித்ய தேவி: <b>{s.nithya}</b> {pg(32)}</p>
+        <p>நித்ய தேவி: <a href="#nithya-card" onClick={() => setDevi(deviForTithi(s.tithi))}><b>{s.nithya}</b></a> – படம், மந்திரம் கீழே {pg(32)}</p>
         <div className="table-scroll">
           <table className="karma-table">
             <thead><tr><th>சூன்ய ராசி</th><th>கால புருஷ பாவம்</th><th>லக்னத்திலிருந்து</th><th>அதிபதி</th></tr></thead>
@@ -177,7 +180,8 @@ export default function KarmaSection({ chart, lang }) {
         </div>
       </div>
 
-      <TithiGuide chart={chart} lang={lang} />
+      <NithyaDeviCard chart={chart} devi={devi} setDevi={setDevi} />
+      <TithiGuide chart={chart} lang={lang} onDevi={setDevi} />
       <p className="hint">இவை நூலில் உள்ள பொதுவான விதிகள்; முழு ஜாதகத்தையும் சேர்த்துப் பார்க்கவும். — {KARMA_SOURCE}</p>
     </section>
   )
@@ -189,7 +193,7 @@ function Fact({ k, v, tone }) {
 
 
 /** Tithi guide for any date at the birth place (pages 17–20, 30, 33–41). */
-function TithiGuide({ chart, lang }) {
+function TithiGuide({ chart, lang, onDevi }) {
   const en = lang === 'en'
   const [date, setDate] = useState(today)
   const [day, setDay] = useState(null)
@@ -224,6 +228,11 @@ function TithiGuide({ chart, lang }) {
             {g.tharpanam.length > 0 && <span className="pill madhyamam">தர்ப்பண நாள்: {g.tharpanam.join(', ')}</span>}
           </div>
           <ul>
+            <li className="tg-devi">
+              <img src={deviPhoto(deviForTithi(day.tithi))} alt="" />
+              <span>நித்ய தேவி: <b>{NITHYA_DEVIS[deviForTithi(day.tithi)].name}</b> – {NITHYA_DEVIS[deviForTithi(day.tithi)].mantra.join(' ')}</span>
+              <a href="#nithya-card" onClick={() => onDevi(deviForTithi(day.tithi))}>அனுப்ப ↗</a>
+            </li>
             <li>அதிதேவதை: <b>{g.day[0]}</b> – {g.day[1]} <span className="page">(பக்கம் 18–20)</span></li>
             <li>{g.shukla ? 'வளர்பிறை' : 'தேய்பிறை'} – கடவுள் {g.paksha[0]}{g.paksha[1] && <>; செய்யக் கூடியவை: <b>{g.paksha[1]}</b></>}{g.paksha[2] && <>; கூடாதவை: <b>{g.paksha[2]}</b></>} <span className="page">(பக்கம் 38–39)</span></li>
             <li>திதி வகை: {g.group} (ஏற்ற கிழமை {pick(lang, WEEKDAYS[g.groupDay])}) <span className="page">(பக்கம் 40)</span></li>

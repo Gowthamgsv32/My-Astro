@@ -9,6 +9,7 @@
 // 5. Remedy temples (page 22) and the tithi tables (pages 17–20, 33–41).
 
 import { DASA_ORDER, SIGN_LORDS } from './tables.js'
+import { NITHYA_DEVIS, deviForTithi } from './nithya.js'
 
 export const KARMA_SOURCE = 'திதி யோகம் கரணம் பூர்வ ஜென்ம கர்மா (பயிற்சிக் குறிப்பு)'
 
@@ -92,12 +93,8 @@ const SOONYA_SIGNS = {
 const SOONYA_SHUKLA = { 1: [6], 2: [8], 3: [4], 4: [10], 5: [2], 6: [0], 7: [3], 8: [2], 9: [4], 10: [4], 11: [8], 12: [6], 13: [1], 14: [2, 5], 15: [4] }
 const SOONYA_KRISHNA = { 1: [9], 2: [11], 3: [9], 4: [1], 5: [5], 6: [4], 7: [8], 8: [5], 9: [7], 10: [7], 11: [11], 12: [9], 13: [4], 14: [8, 11], 30: [3] }
 
-const NITHYA = ['காமேஸ்வரி', 'பகமாலினி', 'நித்யக்லின்னா', 'பேருண்டா', 'வஹ்னிவாசினி', 'மஹா வஜ்ரேஸ்வரி', 'சிவதூதி', 'த்வரிதா', 'குலசுந்தரி', 'நித்யா', 'நீலபதாகா', 'விஜயா', 'சர்வமங்களா', 'ஜ்வாலாமாலினி', 'சித்ரா (சர்வானந்தமயி)']
-/** திதி நித்ய தேவி (page 32): வளர்பிறை in order, தேய்பிறை in reverse. */
-export function nithyaDevi(t) {
-  if (t === 29) return NITHYA[0]
-  return t < 15 ? NITHYA[t] : NITHYA[14 - (t - 15)]
-}
+/** திதி நித்ய தேவி (page 32; names as in the Thithi devathai slides): வளர்பிறை in order, தேய்பிறை in reverse. */
+export const nithyaDevi = (t) => NITHYA_DEVIS[deviForTithi(t)].name
 
 /** What each birth tithi's சூன்யம் spoils (pages 27–30, 22, 24). `houses` are Kala Purusha houses. */
 export const TITHI_SOONYA_TEXT = {
