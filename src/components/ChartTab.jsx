@@ -8,6 +8,7 @@ import KelviSection from './KelviSection.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
 import PredictionPanel from './PredictionPanel.jsx'
+import RahuGocharaSection from './RahuGocharaSection.jsx'
 import { SignOptions } from './options.jsx'
 import { fmtDate, nakName, planetName, signName, t } from '../lib/i18n.js'
 import { currentPeriod } from '../lib/dasa.js'
@@ -34,6 +35,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             <ResultHero chart={chart} name={chart.name || form.name} lang={lang} onSave={onSaveCustomer} />
             <BasicDetails chart={chart} lang={lang} />
             <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
+            <RahuGocharaSection chart={chart} lang={lang} />
             <HoroscopeView chart={chart} lang={lang} />
             <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
             <PanchangaPalanSection chart={chart} lang={lang} />
@@ -63,6 +65,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
 const SECTIONS = [
   ['sec-basic', ['விவரங்கள்', 'Details'], (c) => c.panchang],
   ['sec-kelvi', ['கேள்வி', 'Question'], () => true],
+  ['sec-rahu', ['கோச்சார ராகு', 'Transit Rahu'], (c) => Number.isInteger(c.ascSign)],
   ['sec-charts', ['கட்டங்கள்', 'Charts'], () => true],
   ['sec-dosha', ['தோஷம்', 'Doshas'], () => true],
   ['sec-planets', ['கிரகங்கள்', 'Planets'], () => true],

@@ -1,0 +1,190 @@
+import { useEffect, useState } from 'react'
+import { rahuTransit } from '../lib/astro.js'
+import { nakName, pick, planetName, signName } from '../lib/i18n.js'
+import {
+  GOCHARA_TIPS, HOUSE_EVENTS, HOUSE_HEADLINE, LORD_NOTES, PLANET_EVENTS, POSITION_EVENTS, POSITION_LABEL,
+  RAHU_SOURCE, SUCCESS_TEXT, prasnaHouse, rahuGochara,
+} from '../lib/rahuGochara.js'
+
+const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const dmy = (iso) => (iso ? iso.split('-').reverse().join('-') : '')
+
+/** கோச்சார ராகு – what the customer is planning / asking about now. */
+export default function RahuGocharaSection({ chart, lang }) {
+  const en = lang === 'en'
+  const [date, setDate] = useState(today)
+  const [transit, setTransit] = useState(null)
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
+  const [number, setNumber] = useState('')
+
+  useEffect(() => {
+    let live = true
+    if (!date) return undefined
+    rahuTransit(date)
+      .then((t) => { if (live) { setTransit(t); setError('') } })
+      .catch((e) => { if (live) setError(e.message || String(e)) })
+    return () => { live = false }
+  }, [date])
+
+  if (!Number.isInteger(chart.ascSign)) return null
+  const at = new Date(date + 'T12:00:00')
+  const age = chart.utc ? Math.floor((at - new Date(chart.utc)) / (365.2425 * 86400000)) : null
+  const g = transit ? rahuGochara(chart, transit, { age }) : null
+  const P = (p) => planetName(lang, p)
+  const S = (s) => signName(lang, s)
+  const ord = (n) => (en ? `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}` : `${n}-ம்`)
+
+  const summaryLine = (x) => {
+    if (x.kind === 'house') return `${en ? `Rahu in the ${ord(x.house)} house` : `ராகு ${x.house}-ம் இடத்தில்`} – ${pick(lang, x.text)}`
+    if (x.kind === 'planet') return `${en ? `Rahu over natal ${P(x.planet)}` : `ஜனன ${P(x.planet)} மேல் ராகு`} – ${pick(lang, x.text)}`
+    if (x.kind === 'lord') return `${en ? `Rahu over the ${ord(x.house)} lord` : `${x.house}-ம் அதிபதி மேல் ராகு`} – ${pick(lang, x.text)}`
+    return `${P(x.planet)} ${en ? `(${ord(x.offset + 1)} from Rahu)` : `(ராகுவுக்கு ${x.offset + 1}-ம் இடம்)`} – ${pick(lang, x.text)}`
+  }
+
+  const copySummary = async () => {
+    if (!g) return
+    const lines = [
+      `கோச்சார ராகு – ${dmy(date)}`,
+      `ராகு: ${signName('ta', g.transit.sign)} (${nakName('ta', g.transit.nakshatra)}), கேது: ${signName('ta', g.transit.ketuSign)}`,
+      '',
+      'இப்போதைய கேள்வி / திட்டம்:',
+      ...g.summary.map((x, i) => `${i + 1}. ${summaryLine({ ...x, text: x.text })}`),
+      ...(g.notes.length ? ['', 'குறிப்பு:', ...g.notes.map((n) => `• ${n}`)] : []),
+    ]
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch { /* clipboard blocked */ }
+  }
+
+  const n = Number(number)
+  const prasna = transit && n >= 1 && n <= 12 ? prasnaHouse(n, transit.sign) : null
+
+  return (
+    <section id="sec-rahu" className="result-block rahu-gochara">
+      <h2 className="result-title">{en ? 'Transit Rahu – what they are planning now' : 'கோச்சார ராகு – இப்போதைய திட்டம் / கேள்வி'}</h2>
+
+      <div className="kelvi-controls">
+        <label>{en ? 'Date' : 'தேதி'}
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        {age != null && age >= 0 && <div className="kelvi-age"><span>{en ? 'Age' : 'வயது'}</span><b>{age}</b></div>}
+      </div>
+
+      {error && <p className="error-text">{error}</p>}
+      {!g && !error && <p className="muted">{en ? 'Calculating…' : 'கணக்கிடுகிறது…'}</p>}
+
+      {g && (
+        <>
+          <div className="karma-facts rahu-facts">
+            <div className="karma-fact"><span>{en ? 'Transit Rahu' : 'கோச்சார ராகு'}</span><b>{S(g.transit.sign)}</b><small>{nakName(lang, g.transit.nakshatra)} · {g.transit.degree.toFixed(1)}°</small></div>
+            <div className="karma-fact"><span>{en ? 'Transit Ketu' : 'கோச்சார கேது'}</span><b>{S(g.transit.ketuSign)}</b></div>
+            <div className="karma-fact"><span>{en ? 'House from Lagna' : 'லக்னத்திலிருந்து'}</span><b>{ord(g.house)} {en ? 'house' : 'இடம்'}</b></div>
+            <div className="karma-fact"><span>{en ? 'In this sign' : 'இந்த ராசியில்'}</span><b>{dmy(g.transit.entered)} → {dmy(g.transit.leaves)}</b></div>
+          </div>
+
+          <div className="kelvi-answer rahu-summary">
+            <p className="eyebrow">{en ? 'What they are asking / planning now' : 'இப்போது இவர் கேட்கும் கேள்வி / திட்டம்'}</p>
+            <ol className="kelvi-steps">
+              {g.summary.map((x, i) => <li key={i}>{summaryLine(x)}</li>)}
+            </ol>
+            {g.notes.length > 0 && (
+              <ul className="rahu-notes">
+                {g.notes.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            )}
+            <button type="button" className="secondary" onClick={copySummary}>{copied ? (en ? 'Copied ✓' : 'Copy ஆனது ✓') : (en ? 'Copy summary' : 'சுருக்கம் Copy')}</button>
+          </div>
+
+          <div className="rahu-cards">
+            <RahuCard title={`${en ? `Rahu in the ${ord(g.house)} house` : `ராகு ${g.house}-ம் இடத்தில்`} (${S(g.transit.sign)})`} sub={pick(lang, HOUSE_HEADLINE[g.house])} items={HOUSE_EVENTS[g.house]} open />
+
+            {g.planets.map((x) => {
+              const ev = PLANET_EVENTS[x.planet]
+              const posItems = POSITION_EVENTS[x.planet]?.[x.offset] || []
+              const items = x.offset === 0 ? ev.items : posItems
+              const lords = x.rules.filter((h) => !(x.offset === 0 && h === g.house))
+              return (
+                <RahuCard
+                  key={x.planet}
+                  title={`${en ? 'Natal' : 'ஜனன'} ${P(x.planet)} – ${pick(lang, POSITION_LABEL[x.offset])}`}
+                  sub={`${S(chart.positions[x.planet].sign)}${x.gap != null ? ` · ${en ? 'gap' : 'இடைவெளி'} ${x.gap.toFixed(1)}°` : ''}${lords.length ? ` · ${lords.map((h) => `${h}`).join(', ')}${en ? ' lord' : '-ம் அதிபதி'}` : ''}`}
+                  items={items}
+                  extra={x.offset === 0 && posItems.length ? posItems : null}
+                  success={x.success}
+                  remedy={x.offset === 0 ? ev.remedy : null}
+                  note={x.offset === 0 ? ev.note : null}
+                  lordNotes={x.offset === 0 ? x.rules.filter((h) => LORD_NOTES[h]).map((h) => `${h}-ம் அதிபதி: ${LORD_NOTES[h]}`) : []}
+                  lang={lang}
+                  open={x.offset === 0}
+                />
+              )
+            })}
+
+            {g.lordHouses.map((h) => (
+              <RahuCard key={'lord' + h} title={`${en ? `Rahu over the ${ord(h)} lord` : `${h}-ம் அதிபதி மேல் ராகு`}`} sub={pick(lang, HOUSE_HEADLINE[h])} items={HOUSE_EVENTS[h]} />
+            ))}
+          </div>
+
+          <div className="rahu-prasna">
+            <h3>{en ? 'No horoscope? Ask a number 1–12' : 'ஜாதகம் இல்லையா? 1 முதல் 12-க்குள் ஒரு எண் கேளுங்கள்'}</h3>
+            <label>{en ? 'Number' : 'எண்'}
+              <input type="number" min="1" max="12" inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value)} />
+            </label>
+            {prasna && (
+              <div className="prasna-answer">
+                <p>{en ? 'Lagna' : 'லக்னம்'}: <b>{S(prasna.asc)}</b> · {en ? `Rahu in the ${ord(prasna.house)} house` : `ராகு ${prasna.house}-ம் இடத்தில்`} – <b>{pick(lang, HOUSE_HEADLINE[prasna.house])}</b></p>
+                <ul>{HOUSE_EVENTS[prasna.house].slice(0, 8).map((t) => <li key={t}>{t}</li>)}</ul>
+                {prasna.notes.map((t) => <p key={t} className="muted">{t}</p>)}
+              </div>
+            )}
+          </div>
+
+          <details className="rahu-tips">
+            <summary>{en ? 'How it is read' : 'எப்படி பார்ப்பது (குறிப்புகள்)'}</summary>
+            <ul>
+              <li>கோச்சார ராகு தான் நின்ற வீட்டுக்கு 1, 5, 7, 9 ஸ்தானங்களையும் அங்குள்ள ஜனன கிரகங்களையும் இயக்கும்.</li>
+              {GOCHARA_TIPS.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+            <p className="muted">{en ? 'Source' : 'ஆதாரம்'}: {RAHU_SOURCE}</p>
+          </details>
+        </>
+      )}
+    </section>
+  )
+}
+
+function RahuCard({ title, sub, items, extra, success, remedy, note, lordNotes = [], lang = 'ta', open = false }) {
+  const en = lang === 'en'
+  return (
+    <details className="rahu-card" open={open}>
+      <summary><b>{title}</b>{sub && <small>{sub}</small>}</summary>
+      {success && (
+        <p className={`rahu-success ${success.kind}`}>
+          {en ? 'Will it succeed?' : 'வெற்றி பெறுமா?'} <b>{pick(lang, SUCCESS_TEXT[success.kind])}</b>
+          {success.planets.length > 0 && <small> ({en ? 'trine' : 'திரிகோணத்தில்'}: {success.planets.map((p) => planetName(lang, p)).join(', ')})</small>}
+        </p>
+      )}
+      <ul>{items.map((t) => <li key={t}>{t}</li>)}</ul>
+      {extra && (
+        <>
+          <h4>{en ? 'Also, by its place from Rahu' : 'ராகு நின்ற இடத்தின்படி கூடுதலாக'}</h4>
+          <ul>{extra.map((t) => <li key={t}>{t}</li>)}</ul>
+        </>
+      )}
+      {lordNotes.length > 0 && <ul className="rahu-notes">{lordNotes.map((t) => <li key={t}>{t}</li>)}</ul>}
+      {note && <p className="muted">{note}</p>}
+      {remedy && (
+        <div className="rahu-remedy">
+          <h4>{en ? 'Remedy' : 'பரிகாரம்'}</h4>
+          <ul>{remedy.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+      )}
+    </details>
+  )
+}

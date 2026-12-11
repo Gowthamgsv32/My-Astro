@@ -158,3 +158,29 @@ export async function panchangOnDate(dateStr, { lat = 13.0827, lon = 80.2707, ti
     sunrise: new Date((rise - 2440587.5) * 86400000).toISOString(),
   }
 }
+
+/**
+ * Transit (கோச்சார) mean Rahu on a date (noon UTC): sidereal longitude, sign,
+ * nakshatra, and when Rahu entered this sign and leaves it (mean Rahu moves
+ * backwards steadily, ~18 months per sign), found by bisection.
+ */
+export async function rahuTransit(dateStr) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd0 = swe.dateToJulianDay(new Date(dateStr + 'T12:00:00Z'))
+  const lon = (jd) => sidereal(jd, LunarPoint.MeanNode).longitude
+  const signAt = (jd) => Math.floor(lon(jd) / 30)
+  const sign = signAt(jd0)
+  const edge = (dir) => {
+    let a = jd0, b = jd0
+    do { a = b; b += dir * 30 } while (signAt(b) === sign && Math.abs(b - jd0) < 800)
+    for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (signAt(m) === sign) a = m; else b = m }
+    return new Date((b - 2440587.5) * 86400000).toISOString().slice(0, 10)
+  }
+  const l = lon(jd0)
+  return {
+    date: dateStr, longitude: l, sign, degree: l % 30,
+    nakshatra: Math.floor(l / (360 / 27)) % 27,
+    ketuSign: (sign + 6) % 12, entered: edge(-1), leaves: edge(1),
+  }
+}
