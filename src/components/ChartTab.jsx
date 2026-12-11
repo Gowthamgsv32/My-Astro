@@ -3,7 +3,8 @@ import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
-import { AgathiyarEmblem, SivaLingaEmblem } from './Emblems.jsx'
+import { AgathiyarPortrait, SivaLingaEmblem } from './Emblems.jsx'
+import { sectionsFor } from '../lib/sections.js'
 import KarakaSection from './KarakaSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import KelviSection from './KelviSection.jsx'
@@ -13,14 +14,22 @@ import PhotoImport from './PhotoImport.jsx'
 import PredictionPanel from './PredictionPanel.jsx'
 import RahuGocharaSection from './RahuGocharaSection.jsx'
 import { SignOptions } from './options.jsx'
-import { fmtDate, nakName, planetName, signName, t } from '../lib/i18n.js'
+import { fmtDate, nakName, planetName, signName } from '../lib/i18n.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { RAHU_CATEGORIES } from '../lib/rahuPredict.js'
 import { rahuTransit, signs } from '../lib/astro.js'
 
-export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify }) {
+export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose }) {
   const [transitSign, setTransitSign] = useState('')
   const [category, setCategory] = useState('')
+
+  // Popup view: mark the open section so CSS shows it as a sheet over the page.
+  useEffect(() => {
+    document.querySelectorAll('.sec-stack [id^="sec-"]').forEach((el) => el.classList.toggle('is-open', el.id === openSec))
+  })
+  useEffect(() => {
+    if (openSec) document.querySelector('.sec-stack')?.scrollTo?.(0, 0)
+  }, [openSec])
   const [todayRahu, setTodayRahu] = useState(null)
   const lang = form.lang
 
@@ -55,50 +64,50 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
         <div id="results" className="results">
           <article className="result-card">
             <ResultHero chart={chart} name={chart.name || form.name} lang={lang} onSave={onSaveCustomer} />
-            <SectionDock chart={chart} lang={lang} />
-            <BasicDetails chart={chart} lang={lang} />
-            <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
-            <RahuGocharaSection chart={chart} lang={lang} />
-            <HoroscopeView chart={chart} lang={lang} />
-            <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
-            <KarakaSection chart={chart} lang={lang} />
-            <PanchangaPalanSection chart={chart} lang={lang} />
-            <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
+            {view === 'popup' && <SectionTiles chart={chart} lang={lang} onOpen={onOpen} />}
+            <div
+              className={`sec-stack${view === 'popup' ? ' pop-mode' : ''}${openSec ? ' open' : ''}`}
+              onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+              role={openSec ? 'dialog' : undefined} aria-modal={openSec ? 'true' : undefined}
+            >
+              {openSec && view === 'popup' && (
+                <div className="pop-bar">
+                  <b>{sectionsFor(chart).find(([id]) => id === openSec)?.[1][lang === 'en' ? 1 : 0]}</b>
+                  <button type="button" className="pop-close" onClick={onClose} aria-label="மூடு">✕ மூடு</button>
+                </div>
+              )}
+              <BasicDetails chart={chart} lang={lang} />
+              <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
+              <RahuGocharaSection chart={chart} lang={lang} />
+              <section id="sec-predict" className="result-block predict-block">
+                <div className="rules-card">
+                  <h2>கோச்சார ராகு பலன் – PDF Knowledge + உங்கள் Rules</h2>
+                  <p className="hint">கோச்சார ராகு பாட PDF-களில் உள்ள விதிகள் இந்த ஜாதகத்துக்குப் பொருத்தப்பட்டு, வகை வாரியாக Rule ID, PDF பக்கத்துடன் வரும்.</p>
+                  <label>கோச்சார ராகு ராசி {todayRahu != null && <span className="muted">(இன்று: {signs[todayRahu]} – வேறு ராசியும் தேர்வு செய்யலாம்)</span>}
+                    <select value={transitSign} onChange={(e) => setTransitSign(e.target.value)}><option value="">தேர்வு செய்யவும்</option><SignOptions /></select>
+                  </label>
+                  <label>பலன் வகை
+                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                      <option value="">அனைத்து வகைகள்</option>
+                      {RAHU_CATEGORIES.map((x) => <option key={x}>{x}</option>)}
+                    </select>
+                  </label>
+                  <button className="primary" onClick={() => onPredict(transitSign, category)}>கோச்சார ராகு பலன் உருவாக்கு</button>
+                </div>
+                <PredictionPanel prediction={prediction} hasChart onSave={onSaveReport} />
+              </section>
+              <HoroscopeView chart={chart} lang={lang} />
+              <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
+              <KarakaSection chart={chart} lang={lang} />
+              <PanchangaPalanSection chart={chart} lang={lang} />
+              <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
+            </div>
           </article>
-
-          <article className="rules-card">
-            <h2>கோச்சார ராகு பலன் – PDF Knowledge + உங்கள் Rules</h2>
-            <p className="hint">கோச்சார ராகு பாட PDF-களில் உள்ள விதிகள் இந்த ஜாதகத்துக்குப் பொருத்தப்பட்டு, வகை வாரியாக Rule ID, PDF பக்கத்துடன் வரும்.</p>
-            <label>கோச்சார ராகு ராசி {todayRahu != null && <span className="muted">(இன்று: {signs[todayRahu]} – வேறு ராசியும் தேர்வு செய்யலாம்)</span>}
-              <select value={transitSign} onChange={(e) => setTransitSign(e.target.value)}><option value="">தேர்வு செய்யவும்</option><SignOptions /></select>
-            </label>
-            <label>பலன் வகை
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="">அனைத்து வகைகள்</option>
-                {RAHU_CATEGORIES.map((x) => <option key={x}>{x}</option>)}
-              </select>
-            </label>
-            <button className="primary" onClick={() => onPredict(transitSign, category)}>கோச்சார ராகு பலன் உருவாக்கு</button>
-          </article>
-          <PredictionPanel prediction={prediction} hasChart onSave={onSaveReport} />
         </div>
       )}
     </section>
   )
 }
-
-const SECTIONS = [
-  ['sec-basic', ['விவரங்கள்', 'Details'], (c) => c.panchang],
-  ['sec-kelvi', ['கேள்வி', 'Question'], () => true],
-  ['sec-rahu', ['கோச்சார ராகு', 'Transit Rahu'], (c) => Number.isInteger(c.ascSign)],
-  ['sec-charts', ['கட்டங்கள்', 'Charts'], () => true],
-  ['sec-dosha', ['தோஷம்', 'Doshas'], () => true],
-  ['sec-planets', ['கிரகங்கள்', 'Planets'], () => true],
-  ['sec-dasa', ['தசா புத்தி', 'Dasa'], (c) => c.dasa],
-  ['sec-karaka', ['காரகத்துவம்', 'Karakas'], () => true],
-  ['sec-palan', ['பலன்', 'Palan'], (c) => c.panchang],
-  ['sec-karma', ['கர்மா', 'Karma'], (c) => c.panchang],
-]
 
 /** Summary at the top of the results: name, birth line, key facts and section links. */
 function ResultHero({ chart, name, lang, onSave }) {
@@ -141,49 +150,21 @@ function ResultHero({ chart, name, lang, onSave }) {
   )
 }
 
-/** Sticky section links under the app bar; highlights the section being read. */
-function SectionDock({ chart, lang }) {
+/** Tiles for the result sections; each opens its section in a popup. */
+function SectionTiles({ chart, lang, onOpen }) {
   const en = lang === 'en'
-  const items = SECTIONS.filter(([, , show]) => show(chart))
-  const [active, setActive] = useState(items[0]?.[0])
-  const ids = items.map(([id]) => id).join(',')
-
-  useEffect(() => {
-    const els = ids.split(',').map((id) => document.getElementById(id)).filter(Boolean)
-    if (!els.length || typeof IntersectionObserver === 'undefined') return
-    const seen = new Map()
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) seen.set(e.target.id, e.isIntersecting)
-      const first = els.find((el) => seen.get(el.id))
-      if (first) setActive(first.id)
-    }, { rootMargin: '-35% 0px -55% 0px' })
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [ids])
-
-  useEffect(() => {
-    const link = document.querySelector(`.section-dock a[href="#${active}"]`)
-    const bar = link?.parentElement
-    if (link && bar) bar.scrollTo({ left: link.offsetLeft - bar.clientWidth / 2 + link.clientWidth / 2, behavior: 'smooth' })
-  }, [active])
-
-  const jump = (id) => (e) => {
-    e.preventDefault()
-    setActive(id)
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
   return (
-    <nav className="section-dock" aria-label={t(lang, 'charts')}>
-      <div className="dock-scroll">
-        {items.map(([id, label]) => (
-          <a key={id} href={`#${id}`} onClick={jump(id)} className={active === id ? 'active' : ''} aria-current={active === id ? 'true' : undefined}>{label[en ? 1 : 0]}</a>
-        ))}
-      </div>
-    </nav>
+    <div className="sec-tiles">
+      {sectionsFor(chart).map(([id, label, , icon, note]) => (
+        <button key={id} type="button" className="sec-tile" onClick={() => onOpen(id)}>
+          <span className="sec-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></span>
+          <span><b>{label[en ? 1 : 0]}</b><small>{note}</small></span>
+        </button>
+      ))}
+    </div>
   )
 }
 
-const ZODIAC = ['மேஷம்', 'ரிஷபம்', 'மிதுனம்', 'கடகம்', 'சிம்மம்', 'கன்னி', 'துலாம்', 'விருச்சிகம்', 'தனுசு', 'மகரம்', 'கும்பம்', 'மீனம்']
 const FEATURES = [
   ['M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z', 'Swiss Ephemeris துல்லியம்', 'லஹிரி / திருக்கணிதம் அயனாம்சம்'],
   ['M4 19V5m0 14h16M8 15l3-4 3 2 5-6', '9 × 9 தசா புத்தி பலன்', 'நடப்பு தசை, புத்தி உடனே'],
@@ -197,29 +178,9 @@ const FEATURES = [
 function IntroPanel() {
   return (
     <aside className="intro-panel" aria-label="அம்சங்கள்">
-      <div className="wheel-wrap" aria-hidden="true">
-        <svg className="wheel" viewBox="0 0 200 200">
-          <defs>
-            <radialGradient id="wheel-core" cx="50%" cy="50%" r="50%">
-              <stop offset="0" stopColor="#ffd77a" /><stop offset=".55" stopColor="#f2b544" /><stop offset="1" stopColor="#f2b54400" />
-            </radialGradient>
-          </defs>
-          <circle cx="100" cy="100" r="96" className="ring" />
-          <circle cx="100" cy="100" r="70" className="ring" />
-          <circle cx="100" cy="100" r="44" className="ring faint" />
-          {ZODIAC.map((name, i) => {
-            const a = (i * 30 - 90) * Math.PI / 180
-            const b = ((i * 30) + 15 - 90) * Math.PI / 180
-            return (
-              <g key={name}>
-                <line x1={100 + 70 * Math.cos(a)} y1={100 + 70 * Math.sin(a)} x2={100 + 96 * Math.cos(a)} y2={100 + 96 * Math.sin(a)} className="spoke" />
-                <text x={100 + 83 * Math.cos(b)} y={100 + 83 * Math.sin(b)} transform={`rotate(${i * 30 + 15} ${100 + 83 * Math.cos(b)} ${100 + 83 * Math.sin(b)})`}>{name}</text>
-              </g>
-            )
-          })}
-        </svg>
-        <AgathiyarEmblem className="wheel-sage" />
-      </div>
+      <figure className="sage-frame">
+        <AgathiyarPortrait className="sage-photo" />
+      </figure>
       <div className="thunai">
         <SivaLingaEmblem className="thunai-linga" />
         <span>அண்ணாமலையார் துணை</span>

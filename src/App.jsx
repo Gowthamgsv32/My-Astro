@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChartTab from './components/ChartTab.jsx'
 import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
-import { AgathiyarEmblem } from './components/Emblems.jsx'
+import { AgathiyarEmblem, SivaLingaEmblem } from './components/Emblems.jsx'
+import { sectionsFor } from './lib/sections.js'
 import KarakaTab from './components/KarakaTab.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
@@ -13,7 +14,7 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.18'
+const VERSION = 'V1.19'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
@@ -38,6 +39,34 @@ export default function App() {
   const [toast, setToast] = useState(null)
   const [showTop, setShowTop] = useState(false)
   const appbarRef = useRef(null)
+  const [drawer, setDrawer] = useState(false)
+  const [openSec, setOpenSec] = useState(null)
+  const [view, setViewState] = useState(() => {
+    try { return localStorage.getItem('astro.view') === 'scroll' ? 'scroll' : 'popup' } catch { return 'popup' }
+  })
+  const setView = (v) => {
+    setViewState(v)
+    setOpenSec(null)
+    try { localStorage.setItem('astro.view', v) } catch { /* private mode */ }
+  }
+  const goTab = (id) => { setTab(id); setOpenSec(null); setDrawer(false); window.scrollTo({ top: 0 }) }
+  // A result section opens as a popup, or (in the full-page view) scrolls into place.
+  const openSection = (id) => {
+    setTab('chart')
+    setDrawer(false)
+    if (view === 'popup') return setOpenSec(id)
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30)
+  }
+
+  // Esc closes the popup or the drawer; the page behind does not scroll while one is open.
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') { setOpenSec(null); setDrawer(false) } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  useEffect(() => {
+    document.body.classList.toggle('no-scroll', Boolean(openSec || drawer))
+  }, [openSec, drawer])
 
   // Keep the app-bar height in a CSS variable for sticky offsets, and show the back-to-top button after scrolling.
   useEffect(() => {
@@ -78,7 +107,7 @@ export default function App() {
   }
 
   // Any new chart clears the previous prediction preview.
-  const setChart = (c) => { setChartState(c); setPrediction(null) }
+  const setChart = (c) => { setChartState(c); setPrediction(null); setOpenSec(null) }
 
   const generate = async (f = form) => {
     const bt = birthDateTime(f)
@@ -176,32 +205,54 @@ export default function App() {
 
   return (
     <>
-      <div className="appbar" ref={appbarRef}>
-        <header>
-          <div className="brand">
-            <AgathiyarEmblem className="logo" />
-            <div>
-              <h1>My Astrology AI <small>{VERSION}</small></h1>
-              <p>உங்கள் சொந்த விதிகளின் அடிப்படையில் ஜாதக ஆய்வு</p>
-            </div>
+      <aside className={`sidebar${drawer ? ' open' : ''}`} aria-label="பக்க மெனு">
+        <div className="side-brand">
+          <AgathiyarEmblem className="logo" />
+          <div>
+            <h1>My Astrology AI <small>{VERSION}</small></h1>
+            <p>உங்கள் சொந்த விதிகளின் அடிப்படையில் ஜாதக ஆய்வு</p>
           </div>
-          <div className="topactions">
-            <button className="ghost" onClick={() => exportBackup(db)}>⬇ Backup</button>
-            <label className="button ghost">⬆ Restore <input type="file" accept="application/json" hidden onChange={restore} /></label>
-          </div>
-        </header>
-        <nav aria-label="Sections">
+        </div>
+        <div className="side-thunai"><SivaLingaEmblem className="side-linga" /><span>அண்ணாமலையார் துணை</span></div>
+        <nav aria-label="Sections" className="side-nav">
           {TABS.map(([id, label, icon]) => (
-            <button key={id} className={tab === id ? 'selected' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}
-            </button>
+            <div key={id} className="side-group">
+              <button className={tab === id ? 'selected' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTab(id)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}
+              </button>
+              {id === 'chart' && chart && (
+                <div className="side-sub">
+                  {sectionsFor(chart).map(([sid, sl]) => (
+                    <a key={sid} href={`#${sid}`} className={openSec === sid ? 'active' : ''} onClick={(e) => { e.preventDefault(); openSection(sid) }}>{sl[0]}</a>
+                  ))}
+                  <div className="view-switch" role="group" aria-label="காட்சி முறை">
+                    <button type="button" className={view === 'popup' ? 'on' : ''} onClick={() => setView('popup')}>Popup</button>
+                    <button type="button" className={view === 'scroll' ? 'on' : ''} onClick={() => setView('scroll')}>முழு பக்கம்</button>
+                  </div>
+                </div>
+              )}
+            </div>
           ))}
         </nav>
+        <div className="side-foot">
+          <button className="ghost" onClick={() => exportBackup(db)}>⬇ Backup</button>
+          <label className="button ghost">⬆ Restore <input type="file" accept="application/json" hidden onChange={restore} /></label>
+        </div>
+      </aside>
+      <div className={`side-backdrop${drawer ? ' show' : ''}`} onClick={() => setDrawer(false)} aria-hidden="true" />
+      <div className="main-col">
+      <div className="topbar" ref={appbarRef}>
+        <button type="button" className="menu-btn" aria-label="மெனு" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <AgathiyarEmblem className="logo" />
+        <div className="topbar-title"><b>My Astrology AI</b><small>{TABS.find(([id]) => id === tab)?.[1]}</small></div>
       </div>
       <main>
         <ChartTab
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
+          view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)}
         />
         <PoruthamTab hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
         <KarakaTab hidden={tab !== 'karaka'} />
@@ -216,6 +267,7 @@ export default function App() {
       <button type="button" className={`to-top${showTop ? ' show' : ''}`} aria-label="மேலே செல்" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
       <div id="toast" role="status" className={toast?.error ? 'error' : ''}>{toast?.text}</div>
       <footer>{VERSION} • Browser local storage • ஜோதிட விளக்கங்கள் உங்கள் சொந்த விதிகளிலிருந்து மட்டுமே உருவாகும். இது அறிவியல் ரீதியாக உறுதிப்படுத்தப்பட்ட கணிப்பு அல்ல.</footer>
+      </div>
     </>
   )
 }
