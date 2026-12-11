@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChartTab from './components/ChartTab.jsx'
 import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
+import { AgathiyarEmblem } from './components/Emblems.jsx'
 import KarakaTab from './components/KarakaTab.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
@@ -12,7 +13,7 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.17'
+const VERSION = 'V1.18'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
@@ -178,11 +179,7 @@ export default function App() {
       <div className="appbar" ref={appbarRef}>
         <header>
           <div className="brand">
-            <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="20" cy="20" r="19" fill="currentColor" opacity=".14" />
-              <circle cx="20" cy="20" r="7" fill="currentColor" />
-              <path d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M31.3 8.7l-4.2 4.2M12.9 27.1l-4.2 4.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-            </svg>
+            <AgathiyarEmblem className="logo" />
             <div>
               <h1>My Astrology AI <small>{VERSION}</small></h1>
               <p>உங்கள் சொந்த விதிகளின் அடிப்படையில் ஜாதக ஆய்வு</p>

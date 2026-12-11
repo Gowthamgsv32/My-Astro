@@ -4,11 +4,16 @@
 //   கிரக_காரகத்துவங்கள்_02.pdf  – the longer lesson per planet (with bhava notes).
 //   27_நட்சத்திர_காரகத்துவங்கள்.pdf – what each of the 27 stars signifies.
 // The last two are loaded on demand from public/karaka_extra.json.
+//   பாவ_காரகத்துவங்கள்.pdf – what each of the 12 houses signifies; bundled here.
 // Text was read from the PDFs with OCR, so a few words may carry small errors.
 
 import PLANETS from './karakaPlanets.json' with { type: 'json' }
+import BHAVAS from './bhavaKaraka.json' with { type: 'json' }
 
 export const KARAKA = PLANETS
+export const SRC_BHAVA = 'பாவ_காரகத்துவங்கள்.pdf'
+/** BHAVA_KARAKA[h - 1] = { page, items } for houses 1–12. */
+export const BHAVA_KARAKA = BHAVAS
 export const SRC_PLANET = 'கிரக_காரகத்துவங்கள்_01.pdf'
 export const SRC_LESSON = 'கிரக_காரகத்துவங்கள்_02.pdf'
 export const SRC_STAR = '27_நட்சத்திர_காரகத்துவங்கள்.pdf'
@@ -42,7 +47,7 @@ export const KARAKA_KEY = {
 }
 
 // Lines left out of customer-facing palan (kept in the reference lists).
-const SENSITIVE = /தற்கொலை|கொலை|மரண|எய்ட்ஸ்|ஓரினச்|பாலியல்|புற்றுநோய்|மலட்டு|பைத்திய|குலம்|கீழ்மக்கள்|முஸ்லிம்|கிறிஸ்தவ|பிராமண|இழிதொழில்|நீச|அடிமை|பிணம்|சிறை|திருடர்|கெட்டவர்|தீயவர்|விதவை|ஊனம்|ஊனமுற்ற/
+const SENSITIVE = /தற்கொலை|கொலை|மரண|எய்ட்ஸ்|ஓரினச்|பாலியல்|புற்றுநோய்|மலட்டு|பைத்திய|குலம்|கீழ்மக்கள்|முஸ்லிம்|கிறிஸ்தவ|பிராமண|இழிதொழில்|நீச|அடிமை|பிணம்|சிறை|திருடர்|கெட்டவர்|தீயவர்|விதவை|ஊனம்|ஊனமுற்ற|தீவிபத்து|தீக்காயம்|கசாப்பு|விபத்து|இறுதிக்|காணாமல்|திருட|கற்பு|போகஸ்தானம்|பள்ளியறை|இன்பம்|ஆபரேஷன்/
 export const safe = (items) => items.filter((x) => !SENSITIVE.test(x))
 
 /** Items of one kind for a planet (empty list when the PDF has none). */
@@ -59,6 +64,10 @@ export const topOf = (planet, cat, n = 6) => safe(itemsOf(planet, cat)).slice(0,
 
 let extraPromise = null
 /** Star list (27) and the per-planet lesson, loaded once from public/karaka_extra.json. */
+/** Short, customer-safe karakas of house h (1–12). */
+export const bhavaTop = (h, n = 10) => safe(BHAVAS[h - 1]?.items || []).filter((x) => x.length <= 30).slice(0, n)
+export const bhavaSource = (h) => `${SRC_BHAVA} • பக்கம் ${BHAVAS[h - 1]?.page}`
+
 export function loadKarakaExtra() {
   extraPromise ??= fetch(`${import.meta.env.BASE_URL}karaka_extra.json`).then((r) => {
     if (!r.ok) throw new Error('karaka_extra.json ' + r.status)
@@ -69,13 +78,14 @@ export function loadKarakaExtra() {
 
 /**
  * Search the karakathuvam memory for a word. Returns
- * { planets: [{planet, cat, item}], stars: [{star, item}], lesson: [{planet, item}] }.
+ * { planets: [{planet, cat, item}], bhavas: [{house, item, page}], stars: [{star, item}], lesson: [{planet, item}] }.
  */
 export function searchKaraka(query, extra) {
   const q = query.trim().toLocaleLowerCase()
-  const res = { planets: [], stars: [], lesson: [] }
+  const res = { planets: [], bhavas: [], stars: [], lesson: [] }
   if (!q) return res
   for (const p of KARAKA_PLANETS) for (const [cat] of KARAKA_CATS) for (const item of itemsOf(p, cat)) if (item.toLocaleLowerCase().includes(q)) res.planets.push({ planet: p, cat, item })
+  BHAVAS.forEach((b, i) => b.items.forEach((item) => { if (item.toLocaleLowerCase().includes(q)) res.bhavas.push({ house: i + 1, item, page: b.page }) }))
   if (extra) {
     extra.stars.forEach((s, i) => s.items.forEach((item) => { if (item.toLocaleLowerCase().includes(q)) res.stars.push({ star: i, item, page: s.page }) }))
     for (const p of KARAKA_PLANETS) for (const item of extra.lesson[p]?.items || []) if (item.toLocaleLowerCase().includes(q)) res.lesson.push({ planet: p, item, page: extra.lesson[p].page })

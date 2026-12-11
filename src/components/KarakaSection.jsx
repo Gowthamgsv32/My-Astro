@@ -3,7 +3,8 @@ import { nakshatras } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { planetName, signName } from '../lib/i18n.js'
 import {
-  CAT_LABEL, KARAKA_CATS, KARAKA_KEY, KARAKA_PLANETS, SRC_LESSON, SRC_PLANET, SRC_STAR,
+  bhavaTop,
+  CAT_LABEL, KARAKA_CATS, KARAKA_KEY, KARAKA_PLANETS, SRC_BHAVA, SRC_LESSON, SRC_PLANET, SRC_STAR,
   itemsOf, loadKarakaExtra, safe, sourceOf, topOf,
 } from '../lib/karakathuvam.js'
 
@@ -66,7 +67,7 @@ export default function KarakaSection({ chart, lang }) {
             <div key={p} className="karaka-card">
               <h4>{P(p)}{at && <small> · {signName(lang, at.sign)} · {at.house}-ம் பாவம்{at.nakshatra ? ` · ${at.nakshatra}` : ''}</small>}</h4>
               <div className="karaka-chips">{KARAKA_KEY[p].map((k) => <span key={k}>{k}</span>)}</div>
-              {at && <p className="karaka-house">{at.house}-ம் பாவம்: {BHAVA[at.house]}</p>}
+              {at && <p className="karaka-house"><b>{at.house}-ம் பாவம்:</b> {BHAVA[at.house]}<br /><small>பாவ காரகம்: {bhavaTop(at.house, 8).join(', ')}</small></p>}
               {starItems(p, 10).length > 0 && <p className="karaka-star"><b>{at.nakshatra}:</b> {starItems(p, 10).join(', ')}</p>}
               <details>
                 <summary>முழு காரகத்துவம்</summary>
@@ -81,7 +82,7 @@ export default function KarakaSection({ chart, lang }) {
           )
         })}
       </div>
-      <p className="muted">ஆதாரம்: {SRC_PLANET}, {SRC_LESSON}, {SRC_STAR}. PDF-ஐ OCR மூலம் படித்ததால் சில சொற்களில் சிறு பிழை இருக்கலாம்.</p>
+      <p className="muted">ஆதாரம்: {SRC_PLANET}, {SRC_LESSON}, {SRC_BHAVA}, {SRC_STAR}. PDF-ஐ OCR மூலம் படித்ததால் சில சொற்களில் சிறு பிழை இருக்கலாம்.</p>
     </section>
   )
 }

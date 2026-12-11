@@ -9,7 +9,7 @@ import {
 } from './rahuGochara.js'
 import SOURCES from './rahuSources.json' with { type: 'json' }
 import { SIGN_LORDS } from './tables.js'
-import { KARAKA_KEY, sourceOf as karakaSource, topOf } from './karakathuvam.js'
+import { KARAKA_KEY, bhavaSource, bhavaTop, sourceOf as karakaSource, topOf } from './karakathuvam.js'
 
 export const RAHU_CATEGORIES = [
   'திருமணம்', 'தொழில்', 'பணம்', 'வீடு / வாகனம்', 'குடும்பம்', 'ஆரோக்கியம்', 'கல்வி', 'பயணம்',
@@ -73,6 +73,16 @@ export function rahuPredictions(chart, transitSign) {
   // 1. The house Rahu transits (from Lagna).
   list('H' + g.house, HOUSE_EVENTS[g.house], `KR-H${g.house}`,
     `கோச்சார ராகு – ${g.house}-ம் இடம் (${signs[sign]})`, `லக்னத்திலிருந்து ${g.house}-ம் இடத்தில் ராகு`)
+
+  // 1b. Bhava karakathuvam of the houses Rahu and Ketu transit (பாவ காரகத்துவங்கள் PDF).
+  const ketuHouse = ((g.house + 5) % 12) + 1
+  for (const [h, who, tail] of [[g.house, 'ராகு', 'இந்த விஷயங்களில் திடீர் மாற்றம், ஆசை, புதிய தொடர்பு'], [ketuHouse, 'கேது', 'இந்த விஷயங்களில் விலகல், தடை, மன நிறைவின்மை – பொறுமை தேவை']]) {
+    const top = bhavaTop(h, 10)
+    if (top.length) push({
+      id: `KB-${who === 'ராகு' ? 'R' : 'K'}${h}`, title: `பாவ காரகத்துவம் – கோச்சார ${who} ${h}-ம் பாவத்தில்`,
+      text: `${top.join(', ')} – ${tail}`, why: `லக்னத்திலிருந்து ${h}-ம் பாவம் கோச்சார ${who}வால் தூண்டப்படுகிறது`, category: 'பொதுப்பலன்', source: bhavaSource(h),
+    })
+  }
 
   // 2. Natal planets in Rahu's sign: full result, remedies, and the success test.
   for (const x of g.planets.filter((p) => p.offset === 0)) {

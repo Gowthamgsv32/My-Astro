@@ -706,3 +706,11 @@ footer{margin-top:10px;border-top:1px solid var(--line)}
 .karaka-lesson summary{cursor:pointer;color:var(--brand);font-weight:700}
 .karaka-lesson ul{columns:2;column-gap:28px;font-size:13.5px;line-height:1.7}
 @media(max-width:720px){.karaka-lesson ul{columns:1}}
+
+/* V1.18 அகத்தியர் logo, அண்ணாமலையார் துணை */
+.logo{animation:none;filter:drop-shadow(0 0 8px #f2b5447a);border-radius:50%}
+.wheel-sage{position:absolute;inset:27%;width:46%;height:46%;border-radius:50%;filter:drop-shadow(0 0 22px #f2b5446b)}
+.thunai{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 0 12px}
+.thunai-linga{width:52px;height:39px;filter:drop-shadow(0 0 6px #ffd77a66)}
+.thunai span{font-size:14px;font-weight:800;letter-spacing:.02em;color:#ffe3a3}
+@media(max-width:1000px){.intro-panel .wheel-wrap{grid-row:span 3}.thunai{align-items:center;flex-direction:row;gap:6px;margin:0}.thunai-linga{width:30px;height:23px}.thunai span{font-size:clamp(11.5px,3.2vw,12.5px);white-space:nowrap}}

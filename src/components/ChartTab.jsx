@@ -3,6 +3,7 @@ import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
+import { AgathiyarEmblem, SivaLingaEmblem } from './Emblems.jsx'
 import KarakaSection from './KarakaSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import KelviSection from './KelviSection.jsx'
@@ -217,7 +218,11 @@ function IntroPanel() {
             )
           })}
         </svg>
-        <div className="wheel-sun" />
+        <AgathiyarEmblem className="wheel-sage" />
+      </div>
+      <div className="thunai">
+        <SivaLingaEmblem className="thunai-linga" />
+        <span>அண்ணாமலையார் துணை</span>
       </div>
       <p className="intro-eyebrow">தமிழ் ஜோதிட கணிப்பு</p>
       <h2 className="intro-title">துல்லியமான ஜாதகம், <span>ஒரே இடத்தில்</span></h2>

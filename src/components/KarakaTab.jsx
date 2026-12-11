@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { names, nakshatras } from '../lib/astro.js'
 import {
-  CAT_LABEL, KARAKA_CATS, KARAKA_KEY, KARAKA_PLANETS, SRC_LESSON, SRC_STAR, itemsOf, loadKarakaExtra, searchKaraka, sourceOf,
+  BHAVA_KARAKA, SRC_BHAVA, CAT_LABEL, KARAKA_CATS, KARAKA_KEY, KARAKA_PLANETS, SRC_LESSON, SRC_STAR, itemsOf, loadKarakaExtra, searchKaraka, sourceOf,
 } from '../lib/karakathuvam.js'
 
 const SAMPLES = ['தந்தை', 'அரசு', 'மேலதிகாரி', 'வாகனம்', 'திருமணம்', 'வெளிநாடு', 'கண்', 'வங்கி']
@@ -13,6 +13,7 @@ export default function KarakaTab({ hidden }) {
   const [query, setQuery] = useState('')
   const [planet, setPlanet] = useState('Sun')
   const [star, setStar] = useState(0)
+  const [house, setHouse] = useState(1)
   const q = useDeferredValue(query)
 
   useEffect(() => {
@@ -23,13 +24,13 @@ export default function KarakaTab({ hidden }) {
   }, [hidden, extra])
 
   const found = useMemo(() => searchKaraka(q, extra), [q, extra])
-  const total = found.planets.length + found.stars.length + found.lesson.length
+  const total = found.planets.length + found.bhavas.length + found.stars.length + found.lesson.length
 
   return (
     <section id="karaka" className={`tab${hidden ? ' hidden' : ''}`}>
       <article className="karaka-search">
         <h2>காரகத்துவம் – Memory</h2>
-        <p className="hint">கிரக காரகத்துவங்கள் (01, 02) மற்றும் 27 நட்சத்திர காரகத்துவங்கள் PDF-களில் உள்ளவை. ஒரு சொல்லைத் தேடினால் அது எந்த கிரகம் / நட்சத்திரத்தைக் குறிக்கும் என்று காட்டும்.</p>
+        <p className="hint">கிரக காரகத்துவங்கள் (01, 02), பாவ காரகத்துவங்கள், 27 நட்சத்திர காரகத்துவங்கள் PDF-களில் உள்ளவை. ஒரு சொல்லைத் தேடினால் அது எந்த கிரகம் / பாவம் / நட்சத்திரத்தைக் குறிக்கும் என்று காட்டும்.</p>
         <label>சொல்லைத் தேடவும்
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="தந்தை / அரசு / வாகனம் / வெளிநாடு ..." />
         </label>
@@ -43,6 +44,12 @@ export default function KarakaTab({ hidden }) {
                 <h3>கிரக காரகம்</h3>
                 <SummaryByPlanet rows={found.planets} />
                 <ul>{found.planets.slice(0, 60).map((r, i) => <li key={i}><b>{names[r.planet]}</b> · {CAT_LABEL[r.cat]} · {r.item} <small>({sourceOf(r.planet, r.cat)})</small></li>)}</ul>
+              </>
+            )}
+            {found.bhavas.length > 0 && (
+              <>
+                <h3>பாவ காரகம்</h3>
+                <ul>{found.bhavas.slice(0, 40).map((r, i) => <li key={i}><b>{r.house}-ம் பாவம்</b> · {r.item} <small>({SRC_BHAVA} • பக்கம் {r.page})</small></li>)}</ul>
               </>
             )}
             {found.stars.length > 0 && (
@@ -81,6 +88,15 @@ export default function KarakaTab({ hidden }) {
             <small>{SRC_LESSON} • பக்கம் {extra.lesson[planet].page} முதல்</small>
           </details>
         )}
+      </article>
+
+      <article>
+        <h2>பாவம் வாரியாக</h2>
+        <div className="karaka-tabs">{BHAVA_KARAKA.map((_, i) => <button key={i} type="button" className={house === i + 1 ? 'selected' : ''} onClick={() => setHouse(i + 1)}>{i + 1}</button>)}</div>
+        <div className="karaka-box">
+          <h4>{house}-ம் பாவம் <small>{SRC_BHAVA} • பக்கம் {BHAVA_KARAKA[house - 1].page}</small></h4>
+          <p>{BHAVA_KARAKA[house - 1].items.join(' • ')}</p>
+        </div>
       </article>
 
       <article>
