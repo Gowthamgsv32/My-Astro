@@ -389,16 +389,3 @@ export function karmaAnalysis(chart) {
     },
   }
 }
-
-/**
- * YouTube video with the திதி நித்ய தேவி / அதிதேவதை photos and mantras (given by the user).
- * `starts`: seconds where each tithi begins, keyed by tithi index 0..29 (0–14 வளர்பிறை incl. பௌர்ணமி,
- * 15–29 தேய்பிறை incl. அமாவாசை). Empty means the video plays from the beginning.
- */
-export const TITHI_VIDEO = { id: 'QESf-_kbwJo', starts: {} }
-export const tithiVideoUrl = (tithi, embed = true) => {
-  const start = TITHI_VIDEO.starts[tithi] ?? 0
-  return embed
-    ? `https://www.youtube-nocookie.com/embed/${TITHI_VIDEO.id}?rel=0${start ? '&start=' + start : ''}`
-    : `https://youtu.be/${TITHI_VIDEO.id}${start ? '?t=' + start : ''}`
-}

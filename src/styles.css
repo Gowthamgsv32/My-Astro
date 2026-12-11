@@ -413,9 +413,3 @@ select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='htt
 .karma .pill{font-size:11px;padding:2px 8px}
 @media(max-width:720px){.karma-facts{grid-template-columns:1fr 1fr}}
 @media print{.karma .palan-card{break-inside:avoid}}
-.tithi-video{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px}
-.tithi-video summary{cursor:pointer;font-weight:700;color:var(--brand);font-size:14px}
-.tithi-video .video-frame{position:relative;aspect-ratio:16/9;max-width:640px;margin:10px 0;border-radius:10px;overflow:hidden;background:#000}
-.tithi-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.tithi-video a{font-size:13px}
-@media print{.tithi-video{display:none}}

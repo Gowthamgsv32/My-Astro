@@ -3,7 +3,7 @@ import { tithiLabel } from './BasicDetails.jsx'
 import { panchangOnDate } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
-import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_TIPS, karmaAnalysis, tithiGuide, tithiVideoUrl } from '../lib/karma.js'
+import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
 import { DASA_ORDER, SIGN_LORDS, TAMIL_MONTHS, TITHIS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -96,7 +96,6 @@ export default function KarmaSection({ chart, lang }) {
       <div className="palan-card bad">
         <h3>{en ? 'Tithi Soonyam' : 'திதி சூன்யம்'}: {tithiLabel(lang, s.tithi)} {pg(PG.soonya)}</h3>
         <p>நித்ய தேவி: <b>{s.nithya}</b> {pg(32)}</p>
-        <TithiVideo tithi={s.tithi} lang={lang} />
         <div className="table-scroll">
           <table className="karma-table">
             <thead><tr><th>சூன்ய ராசி</th><th>கால புருஷ பாவம்</th><th>லக்னத்திலிருந்து</th><th>அதிபதி</th></tr></thead>
@@ -184,23 +183,6 @@ export default function KarmaSection({ chart, lang }) {
   )
 }
 
-/** Tithi devatha photo & mantra video; the player loads only when opened. */
-function TithiVideo({ tithi, lang }) {
-  const en = lang === 'en'
-  const [open, setOpen] = useState(false)
-  return (
-    <details className="tithi-video" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>▶ {en ? 'Tithi devatha photo & mantra (video)' : 'திதி அதிதேவதை படம் & மந்திரம் (வீடியோ)'} – {tithiLabel(lang, tithi)}</summary>
-      {open && (
-        <div className="video-frame">
-          <iframe src={tithiVideoUrl(tithi)} title="திதி அதிதேவதை மந்திரம்" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-        </div>
-      )}
-      <a href={tithiVideoUrl(tithi, false)} target="_blank" rel="noreferrer">{en ? 'Open in YouTube' : 'YouTube-ல் திறக்க'} ↗</a>
-    </details>
-  )
-}
-
 function Fact({ k, v, tone }) {
   return <div className={`karma-fact${tone ? ' ' + tone : ''}`}><span>{k}</span><b>{v}</b></div>
 }
@@ -241,7 +223,6 @@ function TithiGuide({ chart, lang }) {
             {g.groupDayMatch && <span className="pill uttamam">{g.group} திதி + {pick(lang, WEEKDAYS[g.groupDay])} – சுபம்</span>}
             {g.tharpanam.length > 0 && <span className="pill madhyamam">தர்ப்பண நாள்: {g.tharpanam.join(', ')}</span>}
           </div>
-          <TithiVideo key={day.tithi} tithi={day.tithi} lang={lang} />
           <ul>
             <li>அதிதேவதை: <b>{g.day[0]}</b> – {g.day[1]} <span className="page">(பக்கம் 18–20)</span></li>
             <li>{g.shukla ? 'வளர்பிறை' : 'தேய்பிறை'} – கடவுள் {g.paksha[0]}{g.paksha[1] && <>; செய்யக் கூடியவை: <b>{g.paksha[1]}</b></>}{g.paksha[2] && <>; கூடாதவை: <b>{g.paksha[2]}</b></>} <span className="page">(பக்கம் 38–39)</span></li>
