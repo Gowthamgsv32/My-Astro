@@ -8,12 +8,8 @@ import {
   itemsOf, loadKarakaExtra, safe, sourceOf, topOf,
 } from '../lib/karakathuvam.js'
 
-// Short meaning of each house, used to join a planet's karakas with the house it stands in.
-export const BHAVA = [
-  null, 'உடல், தோற்றம், சுயம்', 'பணம், குடும்பம், வாக்கு', 'இளைய சகோதரம், தைரியம், ஆவணம்', 'தாய், வீடு, வாகனம், படிப்பு',
-  'குழந்தை, பூர்வ புண்ணியம், குலதெய்வம்', 'கடன், நோய், எதிரி, வேலை', 'கணவன் / மனைவி, கூட்டாளி', 'ஆயுள், மறைமுக விஷயங்கள், விபத்து',
-  'தந்தை, பாக்கியம், ஆன்மீகம்', 'தொழில், பதவி, கர்மம்', 'லாபம், மூத்த சகோதரம், நண்பர்கள்', 'செலவு, வெளிநாடு, தூக்கம்',
-]
+export { BHAVA } from '../lib/bhavaLords.js'
+import { BHAVA } from '../lib/bhavaLords.js'
 
 const starIndex = (pos) => (pos ? nakshatras.indexOf(pos.nakshatra) : -1)
 

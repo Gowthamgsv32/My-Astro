@@ -1,7 +1,7 @@
 import { planetName, signName } from '../lib/i18n.js'
 import { BHAVA_KARAKA, KARAKA_PLANETS, SRC_BHAVA, bhavaSource, bhavaTop } from '../lib/karakathuvam.js'
 import { SIGN_LORDS } from '../lib/tables.js'
-import { BHAVA } from './KarakaSection.jsx'
+import { BHAVA, lordPalan } from '../lib/bhavaLords.js'
 
 /** பாவ காரகத்துவம்: the 12 houses of this chart – sign, lord, planets in it, and what the house signifies. */
 export default function BhavaSection({ chart, lang }) {
@@ -34,6 +34,16 @@ export default function BhavaSection({ chart, lang }) {
             <p className="bhava-mean">{BHAVA[h]}</p>
             {planets.length > 0 && <p className="bhava-planets">கிரகங்கள்: <b>{planets.map((p) => planetName(lang, p)).join(', ')}</b></p>}
             <div className="karaka-chips">{bhavaTop(h, 10).map((x) => <span key={x}>{x}</span>)}</div>
+            {lordHouse && (
+              <div className="lord-palan">
+                <h5>{h}-ம் அதிபதி {planetName(lang, lord)} {lordHouse}-ம் இடத்தில் – பலன்</h5>
+                <ul>
+                  {lordPalan(h, lordHouse, KARAKA_PLANETS.filter((p) => p !== lord && pos[p]?.house === lordHouse)).map((r, i) => (
+                    <li key={i} className={r.source.startsWith('பொது') ? 'general' : ''}>{r.text} <small>({r.source})</small></li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <details>
               <summary>முழு பாவ காரகம் ({BHAVA_KARAKA[h - 1].items.length})</summary>
               <p className="karaka-list">{BHAVA_KARAKA[h - 1].items.join(' • ')}</p>
