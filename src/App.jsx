@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChartTab from './components/ChartTab.jsx'
 import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
+import KarakaTab from './components/KarakaTab.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
 import PoruthamTab from './components/PoruthamTab.jsx'
@@ -11,10 +12,11 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.16'
+const VERSION = 'V1.17'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+  ['karaka', 'காரகத்துவம்', 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8zM5 21h14'],
   ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
   ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
   ['customers', 'Customers', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6'],
@@ -205,6 +207,7 @@ export default function App() {
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
         />
         <PoruthamTab hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
+        <KarakaTab hidden={tab !== 'karaka'} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
         <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} />

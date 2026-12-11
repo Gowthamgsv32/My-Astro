@@ -3,6 +3,7 @@ import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
+import KarakaSection from './KarakaSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import KelviSection from './KelviSection.jsx'
 import ManualEntry from './ManualEntry.jsx'
@@ -59,6 +60,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             <RahuGocharaSection chart={chart} lang={lang} />
             <HoroscopeView chart={chart} lang={lang} />
             <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
+            <KarakaSection chart={chart} lang={lang} />
             <PanchangaPalanSection chart={chart} lang={lang} />
             <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
           </article>
@@ -92,6 +94,7 @@ const SECTIONS = [
   ['sec-dosha', ['தோஷம்', 'Doshas'], () => true],
   ['sec-planets', ['கிரகங்கள்', 'Planets'], () => true],
   ['sec-dasa', ['தசா புத்தி', 'Dasa'], (c) => c.dasa],
+  ['sec-karaka', ['காரகத்துவம்', 'Karakas'], () => true],
   ['sec-palan', ['பலன்', 'Palan'], (c) => c.panchang],
   ['sec-karma', ['கர்மா', 'Karma'], (c) => c.panchang],
 ]

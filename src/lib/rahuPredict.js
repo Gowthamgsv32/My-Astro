@@ -9,6 +9,7 @@ import {
 } from './rahuGochara.js'
 import SOURCES from './rahuSources.json' with { type: 'json' }
 import { SIGN_LORDS } from './tables.js'
+import { KARAKA_KEY, sourceOf as karakaSource, topOf } from './karakathuvam.js'
 
 export const RAHU_CATEGORIES = [
   'திருமணம்', 'தொழில்', 'பணம்', 'வீடு / வாகனம்', 'குடும்பம்', 'ஆரோக்கியம்', 'கல்வி', 'பயணம்',
@@ -89,6 +90,22 @@ export function rahuPredictions(chart, transitSign) {
       text: SUCCESS_TEXT[s.kind][0] + (s.planets.length ? ` (திரிகோணத்தில்: ${s.planets.map((q) => names[q]).join(', ')})` : ' (திரிகோணத்தில் கிரகம் இல்லை)'),
       why: `${P}க்கு 5, 9-ம் இடங்களில் உள்ள கிரகங்களை வைத்து`,
     })
+  }
+
+  // 2b. Karakathuvam of every planet Rahu works on (கிரக காரகத்துவங்கள் PDF).
+  for (const x of g.planets) {
+    const P = names[x.planet], code = PLANET_CODE[x.planet]
+    const where = x.offset === 0 ? 'ராகு மேல்' : `ராகுவுக்கு ${x.offset + 1}-ம் இடம்`
+    const title = `காரகத்துவம் – ${P} (${where})`
+    const why = `${P} காரகம்: ${KARAKA_KEY[x.planet].slice(0, 5).join(', ')}`
+    const add = (cat, n, tail, category, tag) => {
+      const list = topOf(x.planet, cat, n)
+      if (list.length) push({ id: `KK-${code}${x.offset + 1}-${tag}`, title, text: `${list.join(', ')} – ${tail}`, why, category, source: karakaSource(x.planet, cat) })
+    }
+    add('relation', 6, 'இவர்கள் பற்றிய கேள்வி / மாற்றம் / நிகழ்வு', 'குடும்பம்', 'R')
+    add('job', 6, 'இவை சம்பந்தமான தொழில் / வேலை விஷயம்', 'தொழில்', 'J')
+    if (x.offset === 0) add('disease', 4, 'உடல்நலத்தில் கவனம்', 'ஆரோக்கியம்', 'D')
+    if (x.offset === 0) add('place', 5, 'இந்த இடங்கள் சம்பந்தமான மாற்றம் / பயணம்', 'வீடு / வாகனம்', 'P')
   }
 
   // 3. House lords sitting in Rahu's sign.
