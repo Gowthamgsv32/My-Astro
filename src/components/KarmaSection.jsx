@@ -6,6 +6,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
 import { NITHYA_DEVIS, deviForTithi, deviPhoto } from '../lib/nithya.js'
+import { tithiToday, trSource } from '../lib/tithiRules.js'
 import { DASA_ORDER, SIGN_LORDS, TAMIL_MONTHS, TITHIS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -207,6 +208,7 @@ function TithiGuide({ chart, lang, onDevi }) {
     return () => { live = false }
   }, [date, chart.lat, chart.lon, chart.timeZone, chart.utcOffset])
   const g = day ? tithiGuide(day, chart.panchang?.tithi) : null
+  const td = day ? tithiToday(day, chart) : null
 
   return (
     <div className="palan-card tithi-guide">
@@ -226,6 +228,10 @@ function TithiGuide({ chart, lang, onDevi }) {
             {g.likeShukla && <span className="pill madhyamam">தேய்பிறை பஞ்சமி வரை – வளர்பிறை போல் பலன்</span>}
             {g.groupDayMatch && <span className="pill uttamam">{g.group} திதி + {pick(lang, WEEKDAYS[g.groupDay])} – சுபம்</span>}
             {g.tharpanam.length > 0 && <span className="pill madhyamam">தர்ப்பண நாள்: {g.tharpanam.join(', ')}</span>}
+            {td.cautionMoon && <span className="pill none">உங்கள் ராசிக்குக் கவனம் தேவையான திதி</span>}
+            {td.cautionLagna && <span className="pill none">உங்கள் லக்னத்திற்குக் கவனம் தேவையான திதி</span>}
+            {td.goodDay && <span className="pill uttamam">கிழமை + திதி – நற்பலன் தரும் நாள்</span>}
+            {td.badDay && <span className="pill none">கிழமை + திதி – சுப காரியத்திற்குக் கூடாது</span>}
           </div>
           <ul>
             <li className="tg-devi">
@@ -235,6 +241,7 @@ function TithiGuide({ chart, lang, onDevi }) {
             </li>
             <li>அதிதேவதை: <b>{g.day[0]}</b> – {g.day[1]} <span className="page">(பக்கம் 18–20)</span></li>
             <li>{g.shukla ? 'வளர்பிறை' : 'தேய்பிறை'} – கடவுள் {g.paksha[0]}{g.paksha[1] && <>; செய்யக் கூடியவை: <b>{g.paksha[1]}</b></>}{g.paksha[2] && <>; கூடாதவை: <b>{g.paksha[2]}</b></>} <span className="page">(பக்கம் 38–39)</span></li>
+            <li>திதி அதிபதி: <b>{td.info.lord}</b> · திதி தெய்வம்: <b>{td.god}</b> · வழிபாடு: {td.info.worship}; செய்யத் தக்கவை: {td.info.work} <span className="page">({trSource('tithi', td.info.page)})</span></li>
             <li>திதி வகை: {g.group} (ஏற்ற கிழமை {pick(lang, WEEKDAYS[g.groupDay])}) <span className="page">(பக்கம் 40)</span></li>
             <li>வைத்தியம் செய்ய: <b>{MEDICAL_TEXT[g.medical]}</b> <span className="page">(பக்கம் 41)</span></li>
             <li>விவசாயம்: {g.farming} <span className="page">(பக்கம் 36)</span></li>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { names, rahuTransit, signs } from '../lib/astro.js'
 import { TONE_LABEL, combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
 import { loadKarakaExtra } from '../lib/karakathuvam.js'
+import { soonyaBadhaka, soonyaBadhakaSummary } from '../lib/tithiRules.js'
 
 const N = (p) => names[p] || p
 const todayIso = () => {
@@ -32,6 +33,8 @@ export default function CombinedPalanSection({ chart }) {
     const age = chart.utc ? Math.floor((Date.now() - Date.parse(chart.utc)) / (365.2425 * 86400000)) : undefined
     return rahuLayer(chart, transit, { age })
   }, [chart, transit])
+  const sb = useMemo(() => soonyaBadhaka(chart), [chart])
+  const sbLines = soonyaBadhakaSummary(sb)
   if (!r) return null
   const onRahu = rahu ? Object.entries(rahu.byPlanet).filter(([, v]) => v.offset === 0).map(([p]) => p) : []
 
@@ -47,6 +50,10 @@ export default function CombinedPalanSection({ chart }) {
       L.push('', `கோச்சார ராகு (${signs[rahu.transit.sign]} – ${rahu.house.house}-ம் இடம்): ${rahu.house.headline}`)
       rahu.house.items.slice(0, 4).forEach((l) => L.push(`• ${l.text}`))
       onRahu.forEach((p) => { const v = rahu.byPlanet[p]; L.push(`• ${N(p)} மேல் ராகு – ${v.headline}; ${v.lines.slice(0, 3).map((l) => l.text).join(' ')}`) })
+    }
+    if (sb) {
+      L.push('', `திதி சூன்யம் & பாதகம் (பாதகாதிபதி ${N(sb.badhaka.lord)}, சூன்யாதிபதி ${sb.lords.map((l) => N(l.lord)).join(', ')}):`)
+      sbLines.forEach((l) => L.push(`• ${l.planet ? N(l.planet) + ': ' : ''}${l.text}`))
     }
     if (r.remedyFor.length) { L.push('', 'பரிகாரம்:'); r.remedyFor.forEach((x) => L.push(`• ${N(x.planet)}: ${x.remedies.map((m) => m.text).join(', ')}`)) }
     onRahu.forEach((p) => { const m = rahu.byPlanet[p].remedies; if (m.length) L.push(`• ${N(p)} மேல் ராகு: ${m.map((x) => x.text).join(', ')}`) })
@@ -91,6 +98,15 @@ export default function CombinedPalanSection({ chart }) {
             {Object.keys(rahu.byPlanet).length > 0 && <p><b>ராகு இயக்கும் கிரகங்கள்:</b> {Object.entries(rahu.byPlanet).map(([p, v]) => `${N(p)} (${v.offset === 0 ? 'ராகு மேல்' : `ராகுவுக்கு ${v.offset + 1}`})`).join(', ')}</p>}
           </div>
         )}
+        {sb && (
+          <div className="cp-box sb">
+            <h3>திதி சூன்யம் & பாதகாதிபதி</h3>
+            <p className="cp-sub">சூன்ய ராசி {sb.signs.map((x) => signs[x]).join(', ')} · பாதகாதிபதி {N(sb.badhaka.lord)} ({sb.badhaka.house}-ம் இடத்து அதிபதி)</p>
+            {sbLines.length ? <ul>{sbLines.map((l) => <li key={l.text}>{l.planet && <b>{N(l.planet)}: </b>}{l.text}</li>)}</ul>
+              : <p>சூன்யாதிபதிகளுக்குப் பாதகாதிபதி தொடர்பு இல்லை அல்லது விதிவிலக்கு உண்டு – பாதிப்பு குறைவு.</p>}
+            <p><a href="#sec-tithi">முழு விவரம் ↓</a></p>
+          </div>
+        )}
       </div>
 
       <div className="cp-list">
@@ -105,6 +121,8 @@ export default function CombinedPalanSection({ chart }) {
                   {x.starLord && <span>சாரம்: {N(x.starLord)}</span>}
                   {x.dignity && <span className={`dig ${x.dignity.key}`}>{x.dignity.label}</span>}
                   {r.now.some((n) => n.planet === x.planet) && <span className="dig now">நடப்பு தசா / புத்தி</span>}
+                  {sb?.lords.some((l) => l.lord === x.planet) && <span className="dig sb">திதி சூன்யாதிபதி</span>}
+                  {sb?.badhaka.lord === x.planet && <span className="dig sb">பாதகாதிபதி</span>}
                   {rahu?.byPlanet[x.planet] && <span className="dig rahu">கோச்சார ராகு: {rahu.byPlanet[x.planet].offset === 0 ? 'மேல்' : `${rahu.byPlanet[x.planet].offset + 1}-ம் இடம்`}</span>}
                 </span>
                 <span className={`cp-tone ${x.tone}`}>{TONE_LABEL[x.tone]}</span>

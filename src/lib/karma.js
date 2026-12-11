@@ -68,11 +68,11 @@ const ENEMIES = {
   Sun: ['Venus', 'Saturn'], Moon: [], Mars: ['Mercury'], Mercury: ['Moon'],
   Jupiter: ['Mercury', 'Venus'], Venus: ['Sun', 'Moon'], Saturn: ['Sun', 'Moon', 'Mars'],
 }
-const isEnemySign = (planet, sign) => (ENEMIES[planet] || []).includes(SIGN_LORDS[sign])
+export const isEnemySign = (planet, sign) => (ENEMIES[planet] || []).includes(SIGN_LORDS[sign])
 
 // Special aspects (houses counted from the planet); everyone aspects the 7th.
 const ASPECTS = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10], Rahu: [5, 7, 9], Ketu: [5, 7, 9] }
-const aspects = (planet, fromSign, toSign) => (ASPECTS[planet] || [7]).includes(houseFrom(fromSign, toSign))
+export const aspects = (planet, fromSign, toSign) => (ASPECTS[planet] || [7]).includes(houseFrom(fromSign, toSign))
 
 export const EXALT = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6, Rahu: 1, Ketu: 7 }
 

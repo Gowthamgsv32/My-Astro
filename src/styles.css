@@ -906,3 +906,16 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .cp-rahu-head{margin:0 0 6px;font-size:13.5px;color:#4a4f66}
 @media(max-width:720px){.cp-summary{grid-template-columns:1fr}.cp-box.rahu ul{columns:auto}}
 .sec-stack{grid-template-columns:minmax(0,1fr)}.sec-stack>*{min-width:0}#sec-planets{overflow-x:auto}
+
+/* V1.26 – திதி சூன்யம் & பாதகாதிபதி */
+.cp-box.sb{background:#fff8f2;border-color:#f1dcc7;grid-column:1/-1}.cp-box.sb::before{background:#c46a1d}.cp-box.sb h3{color:#9a4f12}
+.cp-box.sb ul{margin:4px 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.cp-meta .dig.sb{background:#fdebd9;color:#9a4f12}
+.tithi-sb .sb-houses{list-style:none;padding:0;margin:0}
+.tithi-sb .sb-houses>li{padding:8px 0;border-bottom:1px dashed #e6dccf;line-height:1.6}
+.tithi-sb .sb-houses>li:last-child{border-bottom:0}
+.tithi-sb .sb-houses .pill{margin-left:6px}
+.tithi-sb details summary{cursor:pointer;font-weight:600}
+.tithi-sb .sb-rules ul{line-height:1.6}
+.tithi-sb td small{color:#6b6157}
+.tithi-sb .page,.tithi-guide .page{white-space:normal}

@@ -10,6 +10,7 @@ import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
+import TithiSoonyaSection from './TithiSoonyaSection.jsx'
 import KelviSection from './KelviSection.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
@@ -106,6 +107,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
               <BhavaSection chart={chart} lang={lang} />
               <PanchangaPalanSection chart={chart} lang={lang} />
               <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
+              <TithiSoonyaSection chart={chart} lang={lang} />
             </div>
           </article>
         </div>
