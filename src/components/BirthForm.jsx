@@ -23,6 +23,7 @@ export default function BirthForm({ form, setForm, onGenerate, busy, notify }) {
   return (
     <form className="birth-card" onSubmit={submit}>
       <h2 className="birth-title"><span aria-hidden="true">☼</span> பிறப்பு விவரங்கள்</h2>
+      <p className="birth-sub">பிறந்த தேதி, நேரம், இடம் கொடுத்தால் முழு ஜாதகமும் உடனே.</p>
 
       <label className="field-label" htmlFor="bf-name">பெயர்</label>
       <ClearableInput id="bf-name" value={form.name} onChange={set('name')} onClear={() => setForm((f) => ({ ...f, name: '' }))} placeholder="பெயர்" />
@@ -42,18 +43,23 @@ export default function BirthForm({ form, setForm, onGenerate, busy, notify }) {
       <label className="field-label" htmlFor="bf-place">பிறந்த இடம்</label>
       <PlaceField id="bf-place" form={form} setForm={setForm} notify={notify} />
 
-      <label className="field-label" htmlFor="bf-lang">மொழி</label>
-      <select id="bf-lang" value={form.lang} onChange={set('lang')}>
-        {LANGS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-      </select>
-
-      <label className="field-label" htmlFor="bf-aya">அயனாம்சம்</label>
-      <select id="bf-aya" value={aya} onChange={changeAya}>
-        {Object.entries(AYANAMSAS).map(([k, a]) => <option key={k} value={k}>{a.ta}</option>)}
-      </select>
+      <div className="form-pair">
+        <div>
+          <label className="field-label" htmlFor="bf-lang">மொழி</label>
+          <select id="bf-lang" value={form.lang} onChange={set('lang')}>
+            {LANGS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="field-label" htmlFor="bf-aya">அயனாம்சம்</label>
+          <select id="bf-aya" value={aya} onChange={changeAya}>
+            {Object.entries(AYANAMSAS).map(([k, a]) => <option key={k} value={k}>{a.ta}</option>)}
+          </select>
+        </div>
+      </div>
 
       <div className="generate-row">
-        <button type="submit" className="generate" disabled={busy}>{busy ? 'கணக்கிடுகிறது…' : 'ஜாதகத்தை உருவாக்குங்கள்'}</button>
+        <button type="submit" className="generate" disabled={busy}>{busy ? <><span className="spinner" aria-hidden="true" />கணக்கிடுகிறது…</> : <>ஜாதகத்தை உருவாக்குங்கள் <span aria-hidden="true">→</span></>}</button>
       </div>
     </form>
   )

@@ -5,8 +5,8 @@ import SouthIndianChart from './SouthIndianChart.jsx'
 
 export function modeLabel(chart) {
   if (!chart) return ''
-  if (chart.method === 'manual') return '(Manual)'
-  return `(${chart.engine || 'Swiss Ephemeris – Lahiri'})`
+  if (chart.method === 'manual') return 'Manual Entry'
+  return chart.engine || 'Swiss Ephemeris · Lahiri'
 }
 
 export default function HoroscopeView({ chart, lang = 'ta' }) {

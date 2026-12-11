@@ -10,7 +10,7 @@ import { calculateChart } from './lib/astro.js'
 import { matchRule, reviewedTransitMatches } from './lib/rules.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.14'
+const VERSION = 'V1.15'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
@@ -32,6 +32,20 @@ export default function App() {
   const [reviewed, setReviewed] = useState([])
   const [reviewId, setReviewId] = useState(null)
   const [toast, setToast] = useState(null)
+  const [showTop, setShowTop] = useState(false)
+  const appbarRef = useRef(null)
+
+  // Keep the app-bar height in a CSS variable for sticky offsets, and show the back-to-top button after scrolling.
+  useEffect(() => {
+    const bar = appbarRef.current
+    const setH = () => document.documentElement.style.setProperty('--appbar-h', `${bar?.offsetHeight || 0}px`)
+    setH()
+    const ro = typeof ResizeObserver !== 'undefined' && bar ? new ResizeObserver(setH) : null
+    ro?.observe(bar)
+    const onScroll = () => setShowTop(window.scrollY > 900)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { ro?.disconnect(); window.removeEventListener('scroll', onScroll) }
+  }, [])
   const toastTimer = useRef()
 
   const notify = useCallback((text, error = false) => {
@@ -156,7 +170,7 @@ export default function App() {
 
   return (
     <>
-      <div className="appbar">
+      <div className="appbar" ref={appbarRef}>
         <header>
           <div className="brand">
             <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
@@ -196,6 +210,7 @@ export default function App() {
       {reviewBlock && (
         <ReviewModal key={reviewId} block={reviewBlock} existing={reviewExisting} onApprove={approveReview} onClose={() => setReviewId(null)} notify={notify} />
       )}
+      <button type="button" className={`to-top${showTop ? ' show' : ''}`} aria-label="மேலே செல்" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
       <div id="toast" role="status" className={toast?.error ? 'error' : ''}>{toast?.text}</div>
       <footer>{VERSION} • Browser local storage • ஜோதிட விளக்கங்கள் உங்கள் சொந்த விதிகளிலிருந்து மட்டுமே உருவாகும். இது அறிவியல் ரீதியாக உறுதிப்படுத்தப்பட்ட கணிப்பு அல்ல.</footer>
     </>

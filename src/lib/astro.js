@@ -136,7 +136,7 @@ export async function calculateChart(input) {
   return {
     asc, ascSign, ascDetails: position(asc), ayanamsa: aya, ayanamsaKey: ayaKey, utc: utc.toISOString(), positions, panchang, dasa,
     timeZone: typeof zone === 'string' ? zone : null, utcOffset: offset,
-    method: 'automatic', engine: `Swiss Ephemeris (${AYANAMSAS[ayaKey].en})`,
+    method: 'automatic', engine: `Swiss Ephemeris · ${AYANAMSAS[ayaKey].en}`,
     ephemerisSource: 'Swiss Ephemeris WebAssembly (Moshier) – calculated in your browser',
     houseSystem: 'Whole sign houses for rule matching; Placidus ascendant', nodeType: 'Mean Rahu / Ketu',
   }
