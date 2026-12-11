@@ -7,6 +7,7 @@ import KarmaSection from './KarmaSection.jsx'
 import KelviSection from './KelviSection.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
+import PhotoImport from './PhotoImport.jsx'
 import PredictionPanel from './PredictionPanel.jsx'
 import RahuGocharaSection from './RahuGocharaSection.jsx'
 import { SignOptions } from './options.jsx'
@@ -23,6 +24,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
     <section id="chart" className={`tab${hidden ? ' hidden' : ''}`}>
       <div className="form-column">
         <BirthForm form={form} setForm={setForm} onGenerate={onGenerate} busy={busy} notify={notify} />
+        <PhotoImport setForm={setForm} onChart={setChart} notify={notify} />
         <details className="manual-details">
           <summary>Manual Planet Entry (கிரக நிலைகளை நேரடியாக உள்ளிட)</summary>
           <ManualEntry onChart={setChart} notify={notify} />

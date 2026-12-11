@@ -456,3 +456,30 @@ select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='htt
 .rahu-tips summary{cursor:pointer;font-weight:600}
 @media(max-width:720px){.rahu-facts{grid-template-columns:1fr 1fr}}
 @media print{.rahu-card{break-inside:avoid}.rahu-prasna,.rahu-summary button{display:none}}
+
+/* V1.12 ஜாதக Photo மூலம் */
+.photo-body{padding:0 16px 16px}
+.photo-pick{display:inline-flex;margin:4px 0 10px;cursor:pointer}
+.photo-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.photo-pick span{border:1px dashed var(--accent);background:var(--accent-soft);color:var(--brand-ink);border-radius:10px;padding:10px 16px;font-weight:600}
+.photo-pick:focus-within span{outline:2px solid var(--accent)}
+.photo-stage{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none;cursor:crosshair;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.photo-stage img{display:block;max-width:100%;max-height:520px}
+.photo-sel{position:absolute;border:2px solid var(--accent);background:#d98a1c1a;pointer-events:none}
+.photo-sel i{position:absolute;top:0;bottom:0;border-left:1px dashed #d98a1c99}
+.photo-sel i.h{left:0;right:0;bottom:auto;border-left:0;border-top:1px dashed #d98a1c99}
+.photo-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.photo-result{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.photo-result h3{font-size:16px;margin:6px 0 10px}
+.photo-table{min-width:0;margin-bottom:10px}
+.photo-chart{margin-top:16px}
+.photo-chart h4{margin:0 0 8px}
+.photo-selects select.missing{border-color:var(--bad);background:var(--bad-soft)}
+.warn-text{color:var(--bad);font-size:13px}
+.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,58px);border:1px solid #aa8556;max-width:340px;margin:6px 0 10px;background:#fffaf0}
+.mini-cell{border:1px solid #e0cfae;padding:3px 5px;display:flex;flex-direction:column;overflow:hidden}
+.mini-cell small{font-size:10px;color:#705a3b}
+.mini-cell span{font-size:13px;font-weight:600;color:#172d50;text-align:center;margin-top:2px}
+.mini-mid{display:flex;align-items:center;justify-content:center;background:#f4e6ca;color:#805b2e;font-weight:700}
+.photo-raw summary{cursor:pointer;font-size:13px;color:var(--muted);margin-top:12px}
+.photo-raw pre{white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;background:#faf9ff;padding:8px;border-radius:6px}

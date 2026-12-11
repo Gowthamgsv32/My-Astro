@@ -17,6 +17,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - Panchanga palan from the book "பஞ்ச அங்கங்கள் ஓர் ஆய்வு" (ஜோதிடவாணி, 2018): birth-star palan (nature, pada, career, health, family, remedies; women's traits for female charts), birth tithi, yoga (auspicious or not), karana, ruthu and the Monday siddha/amirtha/marana yoga, each with its page number
 - Results in Tamil or English
 - South Indian D1 (Rasi) and D9 (Navamsa) charts, nakshatra/pada, Moon sign and Lagna
+- Read a horoscope photo (ஜாதக Photo மூலம்): upload or take a photo of a printed / computer horoscope or birth certificate; it is read in the browser (Tamil + English OCR, nothing is uploaded) to find name, gender, date, time, place, lagna, rasi and star, and the planets in a South Indian Rasi chart (drag over the chart for best results). Check the values, then fill the birth form or use the chart directly
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
@@ -49,6 +50,7 @@ npm run dev
 - `src/lib/karma.js`: முடக்கு, திதி சூன்யம், யோகி and tithi-guide rules from the பூர்வ ஜென்ம கர்மா notes
 - `src/lib/rahuGochara.js`: transit-Rahu rules from the கோச்சார ராகு lessons (houses, house lords, natal planets, positions from Rahu)
 - `src/lib/nithya.js`, `public/nithya/`: the 15 Nithya Devis, their mantras and photos
+- `src/lib/photoRead.js`, `src/components/PhotoImport.jsx`: horoscope photo reading (OCR engine and language data are copied into `public/ocr` by `scripts/copy-ocr.mjs` before dev/build)
 - `src/lib/tables.js`: Tamil/English lookup tables
 - `src/lib/time.js`: time zones (historical offsets, DST)
 - `src/lib/rules.js`: rule matching and validation
