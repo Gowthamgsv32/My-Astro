@@ -1,5 +1,6 @@
 // Result sections of a horoscope: [id, [Tamil, English], shown-for-chart, icon path, short note].
 export const SECTIONS = [
+  ['sec-combined', ['ஒருங்கிணைந்த பலன்', 'Combined Palan'], (c) => Number.isInteger(c.ascSign), 'M12 3l2.4 5 5.6.6-4.2 3.8 1.2 5.5L12 15.2 6.9 17.9l1.2-5.5L3.9 8.6 9.6 8z', 'கிரகம் + பாவம் + நட்சத்திரம் → பலன், பரிகாரம்'],
   ['sec-basic', ['விவரங்கள்', 'Details'], (c) => c.panchang, 'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'பஞ்சாங்கம், தமிழ் தேதி'],
   ['sec-kelvi', ['கேள்வி', 'Question'], () => true, 'M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V15M12 18h.01', 'வாடிக்கையாளர் வந்த காரணம்'],
   ['sec-rahu', ['கோச்சார ராகு', 'Transit Rahu'], (c) => Number.isInteger(c.ascSign), 'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0m6-3l6 6m0-6l-6 6', 'இன்றைய ராகு நிலை'],

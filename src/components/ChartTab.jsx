@@ -6,6 +6,7 @@ import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
 import { sectionsFor } from '../lib/sections.js'
+import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
@@ -78,6 +79,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
                   <button type="button" className="pop-close" onClick={onClose} aria-label="மூடு">✕ மூடு</button>
                 </div>
               )}
+              <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
               <BasicDetails chart={chart} lang={lang} />
               <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
               <RahuGocharaSection chart={chart} lang={lang} />
@@ -174,7 +176,7 @@ function SectionTiles({ chart, lang, onOpen }) {
   return (
     <div className="sec-tiles">
       {sectionsFor(chart).map(([id, label, , icon, note]) => (
-        <button key={id} type="button" className="sec-tile" onClick={() => onOpen(id)}>
+        <button key={id} type="button" className={`sec-tile${id === 'sec-combined' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
           <span className="sec-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></span>
           <span><b>{label[en ? 1 : 0]}</b><small>{note}</small></span>
         </button>
