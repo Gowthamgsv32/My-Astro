@@ -1,4 +1,4 @@
-import { CalculationFlag, HouseSystem, LunarPoint, Planet, SiderealMode, SwissEphemeris } from '@swisseph/browser'
+import { CalculationFlag, HouseSystem, LunarPoint, Planet, RiseTransitFlag, SiderealMode, SwissEphemeris } from '@swisseph/browser'
 import { computeDasa } from './dasa.js'
 import { computePanchang } from './panchang.js'
 import { formatOffset, localToUtc, localToUtcWithOffset, offsetMinutesAt, parseOffset } from './time.js'
@@ -130,5 +130,31 @@ export function manualChart(ascSign, manual) {
       if (!Number.isInteger(sign) || sign < 0 || sign > 11) throw Error('Choose a sign for ' + p)
       return [p, { longitude: sign * 30, sign, house: mod(sign - a, 12) + 1 }]
     })),
+  }
+}
+
+/**
+ * Tithi, yoga, star and weekday at sunrise of a local date (YYYY-MM-DD) at a place.
+ * `monthStart` is true when the Sun changed sign since the previous sunrise (தமிழ் மாதப் பிறப்பு, approx.).
+ */
+export async function panchangOnDate(dateStr, { lat = 13.0827, lon = 80.2707, timeZone, utcOffset } = {}) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const zone = timeZone || (parseOffset(utcOffset || '+05:30') ?? 330)
+  const mid = typeof zone === 'number' ? localToUtcWithOffset(dateStr, '00:00', zone) : localToUtc(dateStr, '00:00', zone)
+  const jd = swe.dateToJulianDay(mid)
+  let rise = jd + 0.25
+  try {
+    rise = swe.calculateRiseTransitSet(jd, Planet.Sun, RiseTransitFlag.Rise, lon, lat, 0).time
+  } catch { /* polar day/night: use 6 am */ }
+  const sun = sidereal(rise, Planet.Sun).longitude
+  const moon = sidereal(rise, Planet.Moon).longitude
+  const prevSun = sidereal(rise - 1, Planet.Sun).longitude
+  return {
+    date: dateStr, weekday: new Date(dateStr + 'T00:00:00Z').getUTCDay(),
+    tithi: Math.floor(mod(moon - sun) / 12), yoga: Math.floor(mod(sun + moon) / (360 / 27)),
+    nakshatra: Math.floor(moon / (360 / 27)) % 27, sunSign: Math.floor(sun / 30),
+    monthStart: Math.floor(prevSun / 30) !== Math.floor(sun / 30),
+    sunrise: new Date((rise - 2440587.5) * 86400000).toISOString(),
   }
 }

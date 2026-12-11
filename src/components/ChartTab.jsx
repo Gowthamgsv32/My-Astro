@@ -3,6 +3,7 @@ import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
+import KarmaSection from './KarmaSection.jsx'
 import KelviSection from './KelviSection.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
@@ -36,6 +37,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             <HoroscopeView chart={chart} lang={lang} />
             <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
             <PanchangaPalanSection chart={chart} lang={lang} />
+            <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
           </article>
 
           <article>
@@ -66,6 +68,7 @@ const SECTIONS = [
   ['sec-planets', ['கிரகங்கள்', 'Planets'], () => true],
   ['sec-dasa', ['தசா புத்தி', 'Dasa'], (c) => c.dasa],
   ['sec-palan', ['பலன்', 'Palan'], (c) => c.panchang],
+  ['sec-karma', ['கர்மா', 'Karma'], (c) => c.panchang],
 ]
 
 /** Summary at the top of the results: name, birth line, key facts and section links. */

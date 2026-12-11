@@ -393,3 +393,23 @@ select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='htt
 @media(max-width:720px){.grade-summary{grid-template-columns:1fr 1fr 1fr;gap:6px}.grade-box{padding:10px}.grade-box b{font-size:20px}.kelvi-answer{padding:14px}.kelvi-answer h3{font-size:18px}.kelvi-controls label{min-width:0;flex:1}}
 @media print{.kelvi-controls input{border:0}.house-card,.kelvi-answer{break-inside:avoid}}
 .house-head .tone{white-space:nowrap}
+/* V1.9 past-birth karma (முடக்கு, திதி சூன்யம்) */
+.karma-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.karma-fact{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#faf9ff}
+.karma-fact span{display:block;font-size:12px;color:var(--muted)}
+.karma-fact b{font-size:15px;color:var(--brand-ink)}
+.karma-fact.bad{background:var(--bad-soft);border-color:#f1d0cd}.karma-fact.bad b{color:var(--bad)}
+.karma-steps{margin:0 0 6px;padding-left:22px}.karma-steps li{font-size:14px;line-height:1.7}
+.karma .table-scroll{overflow-x:auto;margin:8px 0}
+.karma-table{min-width:0;font-size:14px}.karma-table td,.karma-table th{padding:7px 10px}
+.karma-table tr.hi td{background:var(--bad-soft);font-weight:600}
+.karma-dasas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.karma-dasas span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px}
+.karma-dasas span.now{background:var(--warn-soft);border-color:#f2deb5;font-weight:700}
+.karma .palan-grid{margin-bottom:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.tithi-guide label.inline{display:flex;align-items:center;gap:10px;max-width:280px}
+.tithi-guide label.inline input{margin:0}
+.tg-head{font-size:15px}.tg-badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.karma .pill{font-size:11px;padding:2px 8px}
+@media(max-width:720px){.karma-facts{grid-template-columns:1fr 1fr}}
+@media print{.karma .palan-card{break-inside:avoid}}
