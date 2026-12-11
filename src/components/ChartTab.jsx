@@ -4,6 +4,7 @@ import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, SivaLingaEmblem } from './Emblems.jsx'
+import { karmaAnalysis } from '../lib/karma.js'
 import { sectionsFor } from '../lib/sections.js'
 import KarakaSection from './KarakaSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
@@ -121,6 +122,16 @@ function ResultHero({ chart, name, lang, onSave }) {
     [en ? 'Lagna' : 'லக்னம்', Number.isInteger(chart.ascSign) ? signName(lang, chart.ascSign) : '—'],
     [en ? 'Current Dasa / Bhukti' : 'நடப்பு தசை / புத்தி', now ? `${planetName(lang, now.dasa)} / ${planetName(lang, now.bhukti)}` : '—'],
   ]
+  const k = karmaAnalysis(chart)
+  const S = (x) => signName(lang, x)
+  const karmaFacts = k ? [
+    [en ? 'Mudakku rasi' : 'முடக்கு ராசி', `${S(k.mudakku.sign)} · ${k.mudakku.house}${en ? 'th house' : 'ம் பாவம்'}`, 'bad'],
+    [en ? 'Mudakku lord' : 'முடக்கு அதிபதி', `${planetName(lang, k.mudakku.lord)}${k.mudakku.strength.pct ? ` · ${k.mudakku.strength.pct}%` : ''}`],
+    [en ? 'Tithi soonya rasi' : 'திதி சூன்ய ராசி', k.soonya.signs.map(S).join(', '), 'bad'],
+    [en ? 'Yogi / Avayogi' : 'யோகி / அவயோகி', `${planetName(lang, k.yogi.yogi)} (${nakName(lang, k.yogi.nak)}) / ${planetName(lang, k.yogi.avayogi)} (${nakName(lang, k.yogi.avayogiNak)})`],
+    [en ? 'Vainasika star' : 'வைநாசிக நட்சத்திரம்', nakName(lang, k.yogi.vainasika)],
+    [en ? "Sun's star" : 'சூரியன் நட்சத்திரம்', nakName(lang, k.mudakku.sunNak)],
+  ] : []
   return (
     <div className="result-hero">
       <div className="hero-top">
@@ -146,6 +157,11 @@ function ResultHero({ chart, name, lang, onSave }) {
       <div className="facts">
         {facts.map(([k, v]) => <div key={k} className="fact"><span>{k}</span><strong>{v}</strong></div>)}
       </div>
+      {karmaFacts.length > 0 && (
+        <div className="facts karma-row" aria-label={en ? 'Karma summary' : 'கர்மா சுருக்கம்'}>
+          {karmaFacts.map(([key, v, tone]) => <div key={key} className={`fact${tone ? ' ' + tone : ''}`}><span>{key}</span><strong>{v}</strong></div>)}
+        </div>
+      )}
     </div>
   )
 }

@@ -805,3 +805,9 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 @media(min-width:1001px){.intro-panel .thunai{display:none}}
 #results .sec-stack.pop-mode.open>.is-open{margin:0 auto;width:100%;max-width:1080px}
 .side-foot>*{flex:1;display:flex;align-items:center;justify-content:center;margin:0;line-height:1.2}
+/* V1.20 karma summary in the result hero */
+.facts.karma-row{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.karma-row .fact strong{font-size:16px;line-height:1.35}
+.karma-row .fact.bad{background:#ff6b6b1f;border-color:#ff8f8f55}
+.karma-row .fact.bad strong{color:#ffb4ab}
+@media(max-width:720px){.facts.karma-row{grid-template-columns:1fr 1fr}.karma-row .fact strong{font-size:14.5px}}
