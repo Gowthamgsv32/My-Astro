@@ -1788,3 +1788,10 @@ body.customer-view #results .result-block{font-size:1.05em}
 .ts2-house summary{cursor:pointer}
 .ts2-conds{list-style:none;padding-left:0;background:#fff7ed;border-radius:8px;padding:.3rem .5rem}
 .ts2-remedy{list-style:none;padding-left:0;background:#f0fdf4;border-radius:8px;padding:.3rem .5rem}
+
+/* KP sub lords (V1.58) */
+.kp-table td,.kp-table th{white-space:nowrap}
+.kp-st.exalt{color:#166534;font-weight:600}
+.kp-st.debil{color:#9a3412;font-weight:600}
+.kp-st.own{color:#1d4ed8}
+.kp-all{max-height:480px;overflow:auto}
