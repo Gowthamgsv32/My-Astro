@@ -314,4 +314,7 @@ html[data-theme=dark] .q-card li.tone-bad{color:#e69b92}
 html[data-theme=dark] .s-antara{background:#160e31}
 html[data-theme=dark] .s-ant{color:#a199d9}
 html[data-theme=dark] .kelvi-peak{color:#a199d9}
+html[data-theme=dark] .upa-legend{color:#d29ee1}
+html[data-theme=dark] .upa-table .tone-bad{color:#e69b92}
+html[data-theme=dark] .upa-table .tone-good{color:#a3ebc3}
 }

@@ -4,6 +4,7 @@ import DoshaSection from './DoshaSection.jsx'
 import { useState } from 'react'
 import SouthIndianChart, { useLiveTransit } from './SouthIndianChart.jsx'
 import { MARK_STYLE, chartMarks } from '../lib/chartMarks.js'
+import { upagrahas } from '../lib/upagraha.js'
 
 export function modeLabel(chart) {
   if (!chart) return ''
@@ -13,6 +14,7 @@ export function modeLabel(chart) {
 
 const TR_KEY = 'astro.transitOn'
 const MK_KEY = 'astro.chartMarks'
+const UP_KEY = 'astro.upagraha'
 
 /** Colour key for the முடக்கு / சூன்ய / யோகி … highlights, with each one's value for this chart. */
 function MarksLegend({ marks, lang }) {
@@ -50,7 +52,11 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
   const [trOn, setTrOn] = useState(() => localStorage.getItem(TR_KEY) !== '0')
   const transit = useLiveTransit(trOn && !!chart)
   const [mkOn, setMkOn] = useState(() => localStorage.getItem(MK_KEY) !== '0')
+  const [upOn, setUpOn] = useState(() => localStorage.getItem(UP_KEY) !== '0')
   if (!chart) return null
+  const ups = chart.method === 'manual' ? [] : upagrahas(chart)
+  const toggleUp = () => { localStorage.setItem(UP_KEY, upOn ? '0' : '1'); setUpOn(!upOn) }
+  const extras = upOn && ups.length ? ups.map((u) => ({ sign: u.sign, short: u.short, title: `${u.ta} ${dms(u.degree)}` })) : null
   const toggleTr = () => { localStorage.setItem(TR_KEY, trOn ? '0' : '1'); setTrOn(!trOn) }
   const marks = mkOn ? chartMarks(chart) : null
   const toggleMk = () => { localStorage.setItem(MK_KEY, mkOn ? '0' : '1'); setMkOn(!mkOn) }
@@ -71,7 +77,7 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
       <div id="southCharts" className="south-charts">
         <div className="chart-panel">
           <h3>{en ? 'Rasi Chart (D1)' : 'ராசி கட்டம் (D1)'}</h3>
-          <SouthIndianChart chart={chart} kind="d1" transit={transit} marks={marks} />
+          <SouthIndianChart chart={chart} kind="d1" transit={transit} marks={marks} extras={extras} />
           <div className="transit-legend">
             {transit
               ? <span><i className="live-dot" /> <b className="transit-key">{en ? 'Green italic' : 'பச்சை சாய்வு எழுத்து'}</b> = {en ? 'live transit (outside the boxes)' : 'இப்போதைய கோச்சாரம் (கட்டத்துக்கு வெளியே)'} · {fmtNow(transit.at)} · (வ) = {en ? 'retrograde' : 'வக்ரம்'}</span>
@@ -82,6 +88,12 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
             <div className="mk-box">
               <button type="button" className="mk-toggle" aria-pressed={mkOn} onClick={toggleMk}>🎨 {mkOn ? (en ? 'Hide highlights' : 'வண்ணக் குறிப்பு மறை') : (en ? 'Show highlights (mudakku, soonya, yogi…)' : 'வண்ணக் குறிப்பு காட்டு (முடக்கு, சூன்யம், யோகி…)')}</button>
               {marks && <MarksLegend marks={marks} lang={lang} />}
+            </div>
+          )}
+          {ups.length > 0 && (
+            <div className="mk-box">
+              <button type="button" className="mk-toggle" aria-pressed={upOn} onClick={toggleUp}>🌑 {upOn ? (en ? 'Hide upagrahas' : 'உபகிரகங்கள் மறை') : (en ? 'Show upagrahas (Dhuma, Vyatipata…)' : 'உபகிரகங்கள் காட்டு (தூமன், வியதிபாதன்…)')}</button>
+              {upOn && <p className="upa-legend">{ups.map((u) => <span key={u.id}><b>{u.short}</b> = {u.ta}</span>)}</p>}
             </div>
           )}
         </div>
@@ -117,6 +129,23 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
             })}
           </tbody>
         </table>
+        {ups.length > 0 && (
+          <>
+            <h3 className="sub-title">{en ? 'Upagrahas (shadow planets)' : 'உபகிரகங்கள் (அப்ரகாச கிரகங்கள்)'}</h3>
+            <table className="upa-table">
+              <thead><tr><th>{en ? 'Upagraha' : 'உபகிரகம்'}</th><th>{en ? 'Sign' : 'ராசி'}</th><th>{en ? 'House' : 'பாவகம்'}</th><th>Degree</th><th>{en ? 'Nakshatra / Pada' : 'நட்சத்திரம் / பாதம்'}</th><th>{en ? 'Nature' : 'தன்மை'}</th></tr></thead>
+              <tbody>
+                {ups.map((u) => (
+                  <tr key={u.id}>
+                    <td><b>{u.ta}</b></td><td>{signName(lang, u.sign)}</td><td>{u.house}</td><td>{dms(u.degree)}</td>
+                    <td>{nakName(lang, u.nak)} {u.pada}</td><td className={`upa-nature tone-${u.tone}`}>{u.nature}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="hint">{en ? 'From the Sun: Dhuma = Sun + 133°20′, Vyatipata = 360° − Dhuma, Parivesha = Vyatipata + 180°, Indrachapa = 360° − Parivesha, Upaketu = Indrachapa + 16°40′.' : 'சூரியனிலிருந்து கணிப்பு: தூமன் = சூரியன் + 133°20′, வியதிபாதன் = 360° − தூமன், பரிவேடன் = வியதிபாதன் + 180°, இந்திரதனுசு = 360° − பரிவேடன், தூமகேது = இந்திரதனுசு + 16°40′. தன்மை பொது விதி மட்டும்.'}</p>
+          </>
+        )}
         <p className="hint">{[chart.ephemerisSource, chart.nodeType, chart.houseSystem].filter(Boolean).join(' • ')}</p>
       </div>
     </section>

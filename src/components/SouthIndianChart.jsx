@@ -57,7 +57,7 @@ function TransitMarks({ sign, r, col, transit }) {
   ))
 }
 
-export default function SouthIndianChart({ chart, kind, transit, pad = false, marks = null }) {
+export default function SouthIndianChart({ chart, kind, transit, pad = false, marks = null, extras = null }) {
   const isD9 = kind === 'd9'
   const signOf = (p) => (isD9 ? chart.positions[p]?.navamsaSign : chart.positions[p]?.sign)
   const lagna = isD9 ? chart.ascDetails?.navamsaSign : chart.ascSign
@@ -114,6 +114,16 @@ export default function SouthIndianChart({ chart, kind, transit, pad = false, ma
               )
             }))}
             {sRoles.length > 0 && <text x={x + CELL - 8} y={y + CELL - 9} textAnchor="end" fontSize="10.5" fontWeight="800" className="mk-tag" fill={MARK_STYLE[sRoles[0]].color}>{sRoles.map((r) => MARK_STYLE[r].tag).join(' + ')}</text>}
+            {!isD9 && extras && (() => {
+              const ex = extras.filter((e) => e.sign === sign)
+              if (!ex.length) return null
+              return (
+                <text x={x + 5} y={y + CELL - (sRoles.length ? 22 : 8)} fontSize="10.5" fontWeight="700" fill="#7a2f8f" className="upa-mark">
+                  <title>{ex.map((e) => e.title).join('\n')}</title>
+                  {ex.map((e) => e.short).join(' ')}
+                </text>
+              )
+            })()}
             {showT && <TransitMarks sign={sign} r={r} col={col} transit={transit} />}
           </g>
         )
