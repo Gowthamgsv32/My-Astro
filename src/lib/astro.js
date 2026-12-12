@@ -377,3 +377,15 @@ export async function sunriseDays(startDate, days, { lat = 13.0827, lon = 80.270
   }
   return out
 }
+
+/** Moon's star at an instant, with when that star began and ends (ISO strings). */
+export async function moonStarAt(when) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd = swe.dateToJulianDay(when)
+  const nak = (j) => Math.floor(sidereal(j, Planet.Moon).longitude / NAK_SPAN) % 27
+  const back = (j) => -nak(-j) // run nextChange backwards in time
+  const end = nextChange(nak, jd, 1 / 24, 3)
+  const start = nextChange(back, -jd, 1 / 24, 3)
+  return { nakshatra: nak(jd), start: start == null ? null : jdToIso(-start), end: end == null ? null : jdToIso(end) }
+}
