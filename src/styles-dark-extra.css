@@ -22,4 +22,11 @@
   html[data-theme=dark] .chart-panel{--ink:#1d1747;--muted:#6b6290;--line:#e6e1f5;--brand:#5b3fd6;--brand-ink:#2a1f6e;--brand-soft:#efeaff;color:#1d1747}
   html[data-theme=dark] .chart-panel .transit-key{color:#0b7d5e}
   html[data-theme=dark] .chart-panel .transit-toggle{color:#0b7d5e;background:#ecf8f3;border-color:#0b7d5e55}
+  html[data-theme=dark] .hora-now[class*=k-]{background:linear-gradient(120deg,color-mix(in srgb,var(--k) 22%,#120f24),#120f24)}
+  html[data-theme=dark] .hora-list li.k-dbad .hora-tag{color:#e8d84a}
+  html[data-theme=dark] .antara-list li{background:#15301f}
+  html[data-theme=dark] .antara-list li.no{background:#3a1715}
+  html[data-theme=dark] .gowri-now{background:linear-gradient(120deg,color-mix(in srgb,var(--g) 22%,#120f24),#120f24)}
+  html[data-theme=dark] .gowri-list li{background:#120f24}
+  html[data-theme=dark] .gowri-list li.now{background:#32260f}
 }

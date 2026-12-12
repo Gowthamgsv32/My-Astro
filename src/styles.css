@@ -1445,3 +1445,56 @@ html[data-theme=dark]{
   background:#0c0a1f;color:var(--ink)}
 html[data-theme=dark] body{color:var(--ink)}
 html[data-theme=dark] body::before{opacity:.28}
+
+/* V1.35 ஓரை அட்டவணை colours (அதிகார / சுப / அன்று ஆகாத / ஆகாத), அந்தரம், கௌரி நல்ல நேரம் */
+.pt-col{display:grid;gap:20px;min-width:0}
+.pt-col .today-card{margin-top:0}
+.k-adhi{--k:#14a44d;--k2:#36c46b;--kt:#fff;--ks:#e3f7ea}
+.k-subha{--k:#e08e0b;--k2:#f4b13a;--kt:#fff;--ks:#fff3dd}
+.k-dbad{--k:#d9c200;--k2:#f2df3a;--kt:#3d3400;--ks:#fffbd6}
+.k-bad{--k:#d2352b;--k2:#ea5a4c;--kt:#fff;--ks:#fde9e7}
+.hora-now[class*=k-]{background:linear-gradient(120deg,var(--ks),#fff);border:1px solid var(--k)}
+.hora-now[class*=k-] .hora-planet.big{background:linear-gradient(140deg,var(--k),var(--k2));color:var(--kt)}
+.hora-now .hora-kind{color:var(--k);font-weight:700}
+.hora-now b.ok{color:var(--good)}
+.hora-now b.no{color:var(--bad)}
+.hora-legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;padding:0;font-size:12px;color:var(--muted)}
+.hora-legend li{display:flex;align-items:center;gap:6px}
+.hora-legend i{width:12px;height:12px;border-radius:4px;background:linear-gradient(140deg,var(--k),var(--k2))}
+.hora-list li{display:block;padding:0;border-left:4px solid var(--k)}
+.hora-list li[class*=k-] .hora-planet{background:linear-gradient(140deg,var(--k),var(--k2));color:var(--kt)}
+.hora-list li[class*=k-] .hora-tag{color:var(--k)}
+.hora-list li.k-dbad .hora-tag{color:#8a7a00}
+.hora-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;cursor:pointer;border-radius:10px}
+.hora-row:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hora-caret{color:var(--muted);font-size:12px}
+.antara-list{list-style:none;margin:0 10px 8px;padding:6px 0 0;border-top:1px dashed var(--line);display:grid;gap:3px}
+.antara-list li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;border:0;font-size:12.5px;background:#f7fbf8}
+.antara-list li.no{background:#fdecea}
+.antara-list li.no b,.antara-list li.no em{color:var(--bad)}
+.antara-list li.ok em{color:var(--good)}
+.antara-list li.now{outline:2px solid var(--gold)}
+.antara-list span{font-variant-numeric:tabular-nums;color:var(--muted)}
+.antara-list em{font-style:normal;font-weight:700;font-size:11.5px}
+
+.g-udhyogam{--g:#19b84a;--gt:#fff}
+.g-amirtham{--g:#13a6e0;--gt:#fff}
+.g-rogam{--g:#f0a018;--gt:#3a2600}
+.g-laabam{--g:#eef0f4;--gt:#1d1747}
+.g-dhanam{--g:#0f9b57;--gt:#fff}
+.g-sugam{--g:#cfe7f3;--gt:#123047}
+.g-soram{--g:#1765b5;--gt:#fff}
+.g-visham{--g:#e2261c;--gt:#fff}
+.gowri-name{flex:none;display:inline-grid;place-items:center;min-width:86px;padding:4px 10px;border-radius:999px;font-weight:800;font-size:12.5px;background:var(--g);color:var(--gt);box-shadow:inset 0 0 0 1px #0000001a}
+.gowri-name.big{min-width:92px;height:44px;border-radius:14px;font-size:14px}
+.gowri-now{display:flex;gap:12px;align-items:center;margin:14px 0 10px;padding:12px 14px;border-radius:16px;border:1px solid var(--g);background:linear-gradient(120deg,#f4f8ff,#fff)}
+.gowri-now b{color:var(--brand-ink)}
+.gowri-now small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.gowri-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gowri-list li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--g);font-size:13px}
+.gowri-list li.now{border-color:var(--gold);border-left-color:var(--g);box-shadow:0 0 0 3px #f2b54433;background:#fffaf0}
+.gowri-key{margin-top:10px;font-size:13px}
+.gowri-key summary{cursor:pointer;font-weight:700;color:var(--brand)}
+.gowri-key ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.gowri-key li{display:flex;align-items:center;gap:10px;color:var(--ink);line-height:1.45}
+@media(max-width:560px){.gowri-name{min-width:76px}.antara-list li{grid-template-columns:minmax(0,1fr) auto;}.antara-list li span{grid-column:1/-1}}
