@@ -264,4 +264,8 @@ html[data-theme=dark] .veedu-table li.on{background:#35270f}
 html[data-theme=dark] .tarpanam li{background:#120f24b3}
 html[data-theme=dark] .tarpanam li.tp-amavasai span{color:#b699d9}
 html[data-theme=dark] .tarpanam li.tp-month span{color:#ffcc84}
+html[data-theme=dark] .age-band{background:#0f2033;border:1px solid #224266}
+html[data-theme=dark] .age-band.off{background:#1a112f}
+html[data-theme=dark] .age-band small{color:var(--muted,#b6b4c5)}
+html[data-theme=dark] .age-hidden{color:#aca2c1}
 }

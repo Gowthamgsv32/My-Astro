@@ -11,7 +11,7 @@ const SLOW = ['Saturn', 'Jupiter', 'Rahu', 'Ketu']
 /** இன்றைய கோச்சார பலன்: live transit from the janma rasi, Saturn / Jupiter status, சந்திராஷ்டமம். */
 export default function GocharaSection({ chart, lang = 'ta' }) {
   const transit = useLiveTransit(true)
-  const rep = useMemo(() => gocharaReport(chart, transit), [chart, transit])
+  const rep = useMemo(() => gocharaReport(chart, transit, { age: chart.utc ? Math.floor((Date.now() - Date.parse(chart.utc)) / 31557600000) : null }), [chart, transit])
   const [changes, setChanges] = useState(null)
   const [ashtama, setAshtama] = useState(null)
   const cs = rep?.chandrashtamaSign

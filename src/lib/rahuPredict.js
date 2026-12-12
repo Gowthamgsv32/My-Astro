@@ -10,6 +10,7 @@ import {
 import SOURCES from './rahuSources.json' with { type: 'json' }
 import { SIGN_LORDS } from './tables.js'
 import { conditionalRules, extraRules } from './rahuExtra.js'
+import { suitsAge } from './ageFilter.js'
 import { KARAKA_KEY, bhavaSource, bhavaTop, sourceOf as karakaSource, topOf } from './karakathuvam.js'
 
 export const RAHU_CATEGORIES = [
@@ -166,5 +167,7 @@ export function rahuPredictions(chart, transitSign) {
 
   const order = (c) => { const i = RAHU_CATEGORIES.indexOf(c); return i < 0 ? 99 : i }
   items.sort((a, b) => order(a.category) - order(b.category))
-  return { house: g.house, items }
+  // Only the results that suit the person's age (no marriage / job lines for a child).
+  const age2 = ageOf(chart)
+  return { house: g.house, items: items.filter((it) => suitsAge(it.text, age2)) }
 }

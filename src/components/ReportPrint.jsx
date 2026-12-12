@@ -39,7 +39,7 @@ export default function ReportPrint({ chart, name, onDone }) {
   }, [ready, onDone])
 
   const cp = useMemo(() => (extra === undefined ? null : combinedPalan(chart, extra || undefined)), [chart, extra])
-  const go = useMemo(() => (transit ? gocharaReport(chart, transit) : null), [chart, transit])
+  const go = useMemo(() => (transit ? gocharaReport(chart, transit, { age: chart.utc ? Math.floor((Date.now() - Date.parse(chart.utc)) / 31557600000) : null }) : null), [chart, transit])
   const P = chart.panchang
   const k = karmaAnalysis(chart)
   const now = chart.dasa ? currentPeriod(chart.dasa) : null

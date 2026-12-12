@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { rahuTransit } from '../lib/astro.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
 import {
-  GOCHARA_TIPS, HOUSE_EVENTS, HOUSE_HEADLINE, LORD_NOTES, PLANET_EVENTS, POSITION_EVENTS, POSITION_LABEL,
+  DASA_NOTES, GOCHARA_TIPS, HOUSE_EVENTS, MARS8_PAGE, MARS_8TH, HOUSE_HEADLINE, LORD_NOTES, PLANET_EVENTS, POSITION_EVENTS, POSITION_LABEL,
   RAHU_SOURCE, SUCCESS_TEXT, prasnaHouse, rahuGochara,
 } from '../lib/rahuGochara.js'
 import { conditionalRules, extraRules } from '../lib/rahuExtra.js'
+import { currentPeriod } from '../lib/dasa.js'
+import { ageStage, byAge, headlineFor, suitsAge } from '../lib/ageFilter.js'
 
 const today = () => {
   const d = new Date()
@@ -21,6 +23,7 @@ export default function RahuGocharaSection({ chart, lang }) {
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [number, setNumber] = useState('')
+  const [allAges, setAllAges] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -35,15 +38,23 @@ export default function RahuGocharaSection({ chart, lang }) {
   const at = new Date(date + 'T12:00:00')
   const age = chart.utc ? Math.floor((at - new Date(chart.utc)) / (365.2425 * 86400000)) : null
   const g = transit ? rahuGochara(chart, transit, { age }) : null
+  const stage = ageStage(age)
+  const A = allAges ? null : age // age used to pick the results shown
+  const H = (text, key) => pick(lang, headlineFor(text, A, key))
+  const notes = g ? g.notes.filter((t) => suitsAge(t, A)) : []
+  const marsSign = chart.positions?.Mars?.sign
+  const mars8 = Number.isInteger(marsSign) ? ((marsSign - chart.ascSign + 12 + 7) % 12) + 1 : null
+  const period = chart.dasa ? currentPeriod(chart.dasa, at) : null
+  const dasaNotes = period && DASA_NOTES[period.dasa] ? byAge(DASA_NOTES[period.dasa], A).shown : []
   const P = (p) => planetName(lang, p)
   const S = (s) => signName(lang, s)
   const ord = (n) => (en ? `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}` : `${n}-ம்`)
 
   const summaryLine = (x) => {
-    if (x.kind === 'house') return `${en ? `Rahu in the ${ord(x.house)} house` : `ராகு ${x.house}-ம் இடத்தில்`} – ${pick(lang, x.text)}`
-    if (x.kind === 'planet') return `${en ? `Rahu over natal ${P(x.planet)}` : `ஜனன ${P(x.planet)} மேல் ராகு`} – ${pick(lang, x.text)}`
-    if (x.kind === 'lord') return `${en ? `Rahu over the ${ord(x.house)} lord` : `${x.house}-ம் அதிபதி மேல் ராகு`} – ${pick(lang, x.text)}`
-    return `${P(x.planet)} ${en ? `(${ord(x.offset + 1)} from Rahu)` : `(ராகுவுக்கு ${x.offset + 1}-ம் இடம்)`} – ${pick(lang, x.text)}`
+    if (x.kind === 'house') return `${en ? `Rahu in the ${ord(x.house)} house` : `ராகு ${x.house}-ம் இடத்தில்`} – ${H(x.text, { house: x.house })}`
+    if (x.kind === 'planet') return `${en ? `Rahu over natal ${P(x.planet)}` : `ஜனன ${P(x.planet)} மேல் ராகு`} – ${H(x.text, { planet: x.planet })}`
+    if (x.kind === 'lord') return `${en ? `Rahu over the ${ord(x.house)} lord` : `${x.house}-ம் அதிபதி மேல் ராகு`} – ${H(x.text, { house: x.house })}`
+    return `${P(x.planet)} ${en ? `(${ord(x.offset + 1)} from Rahu)` : `(ராகுவுக்கு ${x.offset + 1}-ம் இடம்)`} – ${H(x.text, { planet: x.planet })}`
   }
 
   const copySummary = async () => {
@@ -54,7 +65,7 @@ export default function RahuGocharaSection({ chart, lang }) {
       '',
       'இப்போதைய கேள்வி / திட்டம்:',
       ...g.summary.map((x, i) => `${i + 1}. ${summaryLine({ ...x, text: x.text })}`),
-      ...(g.notes.length ? ['', 'குறிப்பு:', ...g.notes.map((n) => `• ${n}`)] : []),
+      ...(notes.length ? ['', 'குறிப்பு:', ...notes.map((n) => `• ${n}`)] : []),
     ]
     try {
       await navigator.clipboard.writeText(lines.join('\n'))
@@ -77,6 +88,14 @@ export default function RahuGocharaSection({ chart, lang }) {
         {age != null && age >= 0 && <div className="kelvi-age"><span>{en ? 'Age' : 'வயது'}</span><b>{age}</b></div>}
       </div>
 
+      {stage && (
+        <div className={`age-band${allAges ? ' off' : ''}`}>
+          <span>👤 {age} வயது – <b>{stage.label}</b></span>
+          <small>{allAges ? 'எல்லா வயதுக்குமான பலன்களும் காட்டப்படுகின்றன.' : `வயதுக்கு ஏற்ற பலன்கள் மட்டும்: ${stage.hint}.`}</small>
+          <label><input type="checkbox" checked={allAges} onChange={(e) => setAllAges(e.target.checked)} /> எல்லா பலன்களும் காட்டு</label>
+        </div>
+      )}
+
       {error && <p className="error-text">{error}</p>}
       {!g && !error && <p className="muted">{en ? 'Calculating…' : 'கணக்கிடுகிறது…'}</p>}
 
@@ -94,16 +113,16 @@ export default function RahuGocharaSection({ chart, lang }) {
             <ol className="kelvi-steps">
               {g.summary.map((x, i) => <li key={i}>{summaryLine(x)}</li>)}
             </ol>
-            {g.notes.length > 0 && (
+            {notes.length > 0 && (
               <ul className="rahu-notes">
-                {g.notes.map((t) => <li key={t}>{t}</li>)}
+                {notes.map((t) => <li key={t}>{t}</li>)}
               </ul>
             )}
             <button type="button" className="secondary" onClick={copySummary}>{copied ? (en ? 'Copied ✓' : 'Copy ஆனது ✓') : (en ? 'Copy summary' : 'சுருக்கம் Copy')}</button>
           </div>
 
           <div className="rahu-cards">
-            <RahuCard title={`${en ? `Rahu in the ${ord(g.house)} house` : `ராகு ${g.house}-ம் இடத்தில்`} (${S(g.transit.sign)})`} sub={pick(lang, HOUSE_HEADLINE[g.house])} items={HOUSE_EVENTS[g.house]} more={extraRules('H' + g.house, chart, { age })} open />
+            <RahuCard title={`${en ? `Rahu in the ${ord(g.house)} house` : `ராகு ${g.house}-ம் இடத்தில்`} (${S(g.transit.sign)})`} sub={H(HOUSE_HEADLINE[g.house], { house: g.house })} items={HOUSE_EVENTS[g.house]} more={extraRules('H' + g.house, chart, { age })} age={A} lang={lang} open />
 
             {g.planets.map((x) => {
               const ev = PLANET_EVENTS[x.planet]
@@ -123,6 +142,7 @@ export default function RahuGocharaSection({ chart, lang }) {
                   lordNotes={x.offset === 0 ? x.rules.filter((h) => LORD_NOTES[h]).map((h) => `${h}-ம் அதிபதி: ${LORD_NOTES[h]}`) : []}
                   more={x.offset === 0 ? extraRules(x.planet, chart, { age }) : []}
                   conds={x.offset === 0 ? conditionalRules(chart, x.planet) : []}
+                  age={A}
                   lang={lang}
                   open={x.offset === 0}
                 />
@@ -130,9 +150,16 @@ export default function RahuGocharaSection({ chart, lang }) {
             })}
 
             {g.lordHouses.map((h) => (
-              <RahuCard key={'lord' + h} title={`${en ? `Rahu over the ${ord(h)} lord` : `${h}-ம் அதிபதி மேல் ராகு`}`} sub={pick(lang, HOUSE_HEADLINE[h])} items={HOUSE_EVENTS[h]} more={extraRules('H' + h, chart, { age })} />
+              <RahuCard key={'lord' + h} title={`${en ? `Rahu over the ${ord(h)} lord` : `${h}-ம் அதிபதி மேல் ராகு`}`} sub={H(HOUSE_HEADLINE[h], { house: h })} items={HOUSE_EVENTS[h]} more={extraRules('H' + h, chart, { age })} age={A} lang={lang} />
             ))}
           </div>
+
+          {(mars8 || dasaNotes.length > 0) && (
+            <div className="rahu-cards">
+              {dasaNotes.length > 0 && <RahuCard title={`நடப்பு ${P(period.dasa)} திசை – கவனிக்க வேண்டியவை`} sub="கோச்சார ராகு பாடம் • பக்கம் 50" items={dasaNotes} age={A} lang={lang} />}
+              {mars8 && <RahuCard title={`ஜனன செவ்வாயின் 8-ம் பார்வை – ${mars8}-ம் பாவம்`} sub={`அந்த பாவத்தின் மறைந்த விஷயம் / கடந்தகால அனுபவம் • பக்கம் ${MARS8_PAGE}`} items={MARS_8TH[mars8]} age={A} lang={lang} />}
+            </div>
+          )}
 
           <div className="rahu-prasna">
             <h3>{en ? 'No horoscope? Ask a number 1–12' : 'ஜாதகம் இல்லையா? 1 முதல் 12-க்குள் ஒரு எண் கேளுங்கள்'}</h3>
@@ -162,8 +189,12 @@ export default function RahuGocharaSection({ chart, lang }) {
   )
 }
 
-function RahuCard({ title, sub, items, extra, success, remedy, note, lordNotes = [], more = [], conds = [], lang = 'ta', open = false }) {
+function RahuCard({ title, sub, items: allItems, extra: allExtra, success, remedy, note, lordNotes: allLord = [], more: allMore = [], conds: allConds = [], age = null, lang = 'ta', open = false }) {
   const en = lang === 'en'
+  const f = (list, get) => byAge(list, age, get)
+  const I = f(allItems), X = f(allExtra), L = f(allLord), M = f(allMore, (l) => l.text), C = f(allConds, (c) => c.text)
+  const items = I.shown, extra = X.shown?.length ? X.shown : null, lordNotes = L.shown, more = M.shown, conds = C.shown
+  const hidden = I.hidden + X.hidden + L.hidden + M.hidden + C.hidden
   return (
     <details className="rahu-card" open={open}>
       <summary><b>{title}</b>{sub && <small>{sub}</small>}</summary>
@@ -187,7 +218,8 @@ function RahuCard({ title, sub, items, extra, success, remedy, note, lordNotes =
           <ul>{conds.map((c) => <li key={c.text}>{c.text} <small>({c.why}; {c.source})</small></li>)}</ul>
         </div>
       )}
-      {note && <p className="muted">{note}</p>}
+      {note && suitsAge(note, age) && <p className="muted">{note}</p>}
+      {hidden > 0 && <p className="age-hidden">வயதுக்குப் பொருந்தாத {hidden} பலன்கள் மறைக்கப்பட்டுள்ளன.</p>}
       {more.length > 0 && (
         <details className="rahu-more">
           <summary>{en ? `${more.length} more rules from the PDFs` : `PDF-லிருந்து மேலும் ${more.length} விதிகள்`}</summary>

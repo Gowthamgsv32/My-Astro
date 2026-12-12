@@ -1620,3 +1620,10 @@ html[data-theme=dark] .dosha-remedy{background:#2c230d;border-color:#7a5d22;colo
 .tarpanam li.tp-amavasai span{color:#6b3fa0}
 .tarpanam li.tp-month span{color:#b56a00}
 @media(max-width:520px){.tarpanam li{grid-template-columns:1fr 1fr}.tarpanam li small{grid-column:1/-1}}
+
+/* வயதுக்கு ஏற்ற பலன் */
+.age-band{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0;padding:10px 14px;border-radius:14px;background:#eef6ff;border:1px solid #c6dcf5}
+.age-band.off{background:#f6f4fb;border-color:var(--line-2)}
+.age-band small{flex:1 1 260px;color:var(--muted,#5d5a73)}
+.age-band label{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+.age-hidden{margin:6px 0 0;font-size:12.5px;color:#7a6a9a;font-style:italic}
