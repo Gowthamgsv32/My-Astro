@@ -49,7 +49,7 @@ export default function CombinedPalanSection({ chart }) {
   const copy = async () => {
     const L = []
     L.push(`${chart.name || 'ஜாதகர்'} – ஜாதக பலன்`)
-    if (r.period) L.push(`நடப்பு: ${N(r.period.dasa)} தசை / ${N(r.period.bhukti)} புத்தி`)
+    if (r.period) L.push(`நடப்பு: ${N(r.period.dasa)} தசை / ${N(r.period.bhukti)} புத்தி${r.period.antara ? ` / ${N(r.period.antara)} அந்தரம்` : ''}`)
     if (r.now.length) { L.push('', 'இப்போது நடப்பது:'); r.now.forEach((x) => L.push(`• ${N(x.planet)}: ${headline(x)}`)) }
     if (r.problems.length) { L.push('', 'கவனிக்க வேண்டியவை:'); r.problems.forEach((x) => x.problems.slice(0, 2).forEach((t) => L.push(`• ${t}`))) }
     if (r.goods.length) { L.push('', 'சாதகமான அம்சங்கள்:'); r.goods.slice(0, 4).forEach((x) => L.push(`• ${N(x.planet)}: ${headline(x)}`)) }
@@ -82,7 +82,7 @@ export default function CombinedPalanSection({ chart }) {
       <div className="cp-summary">
         <div className="cp-box now">
           <h3>இப்போது நடப்பது</h3>
-          {r.period && <p className="cp-sub">{N(r.period.dasa)} தசை · {N(r.period.bhukti)} புத்தி</p>}
+          {r.period && <p className="cp-sub">{N(r.period.dasa)} தசை · {N(r.period.bhukti)} புத்தி{r.period.antara && <> · {N(r.period.antara)} அந்தரம்</>}</p>}
           {r.now.length ? r.now.map((x) => <p key={x.planet}><b>{N(x.planet)}:</b> {headline(x)}</p>) : <p className="muted">தசா விவரம் இல்லை.</p>}
         </div>
         <div className="cp-box bad">

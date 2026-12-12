@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { currentPeriod, subPeriods } from '../lib/dasa.js'
 import { fmtDate, pick, planetName, signName, t } from '../lib/i18n.js'
+import { antaraPalan } from '../lib/antaraPalan.js'
 import { BHUKTI_THEME, DASA_PALAN, DIGNITY_TEXT, dignity } from '../lib/palan.js'
 
 /** Vimshottari mahadasa / bhukti tables (one collapsible panel per mahadasa) with palan. */
@@ -72,6 +73,7 @@ export default function DasaSection({ chart, lang }) {
                             const aCur = Date.parse(a.start) <= nowMs && nowMs < Date.parse(a.end)
                             const ka = `${k}-${a.lord}`
                             const aOpen = subOpen.has(ka)
+                            const ap = en ? null : antaraPalan(chart, b.lord, a.lord)
                             return (
                               <Fragment key={ka}>
                                 <tr className={`antara-row${aCur ? ' current' : ''}`}>
@@ -79,11 +81,18 @@ export default function DasaSection({ chart, lang }) {
                                   <td>
                                     <button type="button" className="sub-toggle" aria-expanded={aOpen} onClick={() => flip(ka)} title={en ? 'Sookshma dasa' : 'சூட்சும தசை'}>{aOpen ? '▾' : '▸'}</button>
                                     {en ? 'Antara' : 'அந்தரம்'}: {planetName(lang, a.lord)}{aCur && <em className="badge">{t(lang, 'current')}</em>}
+                                    {ap && <span className={`ap-tag tone-${ap.tone}`}>{ap.word}</span>}
                                   </td>
                                   <td>{fmtDate(a.start, chart)}</td>
                                   <td>{fmtDate(a.end, chart)}</td>
-                                  <td className="theme">{pick(lang, BHUKTI_THEME[a.lord])}</td>
+                                  <td className="theme">{ap ? ap.short : pick(lang, BHUKTI_THEME[a.lord])}</td>
                                 </tr>
+                                {aOpen && ap && (
+                                  <tr className="antara-palan">
+                                    <td></td>
+                                    <td colSpan="4"><b>அந்தர பலன்:</b> {ap.theme}. <ul>{ap.parts.map((x) => <li key={x}>{x}</li>)}</ul></td>
+                                  </tr>
+                                )}
                                 {aOpen && subPeriods(a.lord, a.start, a.end).map((x) => {
                                   const xCur = Date.parse(x.start) <= nowMs && nowMs < Date.parse(x.end)
                                   return (
@@ -118,7 +127,7 @@ export default function DasaSection({ chart, lang }) {
           </div>
         )
       })}
-      <p className="hint">{en ? '▸ on a bhukti opens its Antara (pratyantar) dasa; ▸ on an antara opens Sookshma dasa.' : 'புத்தியின் அருகில் உள்ள ▸ அழுத்தினால் அந்தரம் (பிரத்யந்தர தசை), அந்தரத்தின் ▸ அழுத்தினால் சூட்சும தசை வரும்.'}</p>
+      <p className="hint">{en ? '▸ on a bhukti opens its Antara (pratyantar) dasa; ▸ on an antara opens Sookshma dasa.' : 'புத்தியின் அருகில் உள்ள ▸ அழுத்தினால் அந்தரம் (பிரத்யந்தர தசை) பலனுடன் வரும்; அந்தரத்தின் ▸ அழுத்தினால் அதன் விரிவான பலனும் சூட்சும தசையும் வரும். சாதகம் / கலவை / கவனம் = அந்த அந்தரம் புத்தி நாதனுக்கும் ஜாதகத்துக்கும் எப்படி அமைகிறது.'}</p>
       <p className="hint">{t(lang, 'palanNote')}</p>
     </section>
   )

@@ -36,12 +36,13 @@ export function computeDasa(moonLon, birthUtc) {
   return { balance: { lord: firstLord, remainingYears: (1 - elapsed) * DASA_YEARS[firstLord] }, dasas }
 }
 
-/** The mahadasa and bhukti running on a date (default: now). */
+/** The mahadasa, bhukti and அந்தரம் running on a date (default: now). */
 export function currentPeriod(dasa, at = new Date()) {
   const t = +at
   const d = dasa?.dasas.find((x) => Date.parse(x.start) <= t && t < Date.parse(x.end))
   const b = d?.bhuktis.find((x) => Date.parse(x.start) <= t && t < Date.parse(x.end))
-  return d ? { dasa: d.lord, bhukti: b?.lord } : null
+  const a = b ? subPeriods(b.lord, b.start, b.end).find((x) => Date.parse(x.start) <= t && t < Date.parse(x.end)) : null
+  return d ? { dasa: d.lord, bhukti: b?.lord, antara: a?.lord, antaraStart: a?.start, antaraEnd: a?.end } : null
 }
 
 /**
@@ -59,6 +60,23 @@ export function subPeriods(lord, startIso, endIso) {
     const len = (span * DASA_YEARS[sub]) / 120
     out.push({ lord: sub, start: new Date(b).toISOString(), end: new Date(b + len).toISOString() })
     b += len
+  }
+  return out
+}
+
+/** அந்தரங்கள் from a date on (the running one first), across bhuktis and dasas. */
+export function antarasFrom(dasa, at = new Date(), count = 6) {
+  const t = +at
+  const out = []
+  for (const d of dasa?.dasas || []) {
+    for (const b of d.bhuktis) {
+      if (Date.parse(b.end) <= t) continue
+      for (const a of subPeriods(b.lord, b.start, b.end)) {
+        if (Date.parse(a.end) <= t) continue
+        out.push({ ...a, dasa: d.lord, bhukti: b.lord })
+        if (out.length >= count) return out
+      }
+    }
   }
   return out
 }

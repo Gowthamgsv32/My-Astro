@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { currentPeriod } from '../lib/dasa.js'
+import { currentPeriod, subPeriods } from '../lib/dasa.js'
 import { fmtDate, planetName, signName } from '../lib/i18n.js'
 import { GRADE_TEXT, HOUSE_HEADLINE, HOUSE_MATTERS, KELVI_SOURCE, ageNote, customerQuestion, grade, houseSummary } from '../lib/kelvi.js'
 import { planets } from '../lib/astro.js'
@@ -85,6 +85,17 @@ export default function KelviSection({ chart, lang }) {
                   ? `It surely comes up in ${P(q.main.lord)} bhukti: ${fmtDate(q.trigger.start, chart)} – ${fmtDate(q.trigger.end, chart)}`
                   : `${P(q.main.lord)} புத்தியில் (${fmtDate(q.trigger.start, chart)} – ${fmtDate(q.trigger.end, chart)}) இந்த இடத்தின் பாதிப்பு கண்டிப்பாக வரும்; அதற்கு முன்பே தெரியத் தொடங்கும்.`}
                 {triggerNow && <em className="badge">{en ? 'Now' : 'இப்போது'}</em>}
+                {(() => {
+                  // Peak inside that bhukti: the antaram of the dasa lord (it is the dasa lord that points at this house).
+                  const pk = subPeriods(q.trigger.lord, q.trigger.start, q.trigger.end).find((x) => x.lord === dasaLord)
+                  return pk && (
+                    <div className="kelvi-peak">
+                      {en
+                        ? `Peak: ${P(dasaLord)} antara in it, ${fmtDate(pk.start, chart)} – ${fmtDate(pk.end, chart)}`
+                        : `உச்சக்கட்டம்: அந்த புத்தியில் ${P(dasaLord)} அந்தரம் (${fmtDate(pk.start, chart)} – ${fmtDate(pk.end, chart)}) – தசா நாதனே இந்த இடத்தைத் தொடுவதால் இந்த மாதங்களில் விஷயம் தெளிவாக வெளிப்படும்.`}
+                    </div>
+                  )
+                })()}
               </li>
             )}
             {q.sub && q.sub.house !== q.main.house && (

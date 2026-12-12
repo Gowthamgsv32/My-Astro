@@ -3,7 +3,7 @@ import { gocharaReport } from '../lib/gochara.js'
 import { nakName, signName } from '../lib/i18n.js'
 import { karakaPalan } from '../lib/karakaPalan.js'
 import { loadKarakaExtra } from '../lib/karakathuvam.js'
-import { PN, quickReading, quickReadingText } from '../lib/quickReading.js'
+import { PN, quickReading, quickReadingText, ym } from '../lib/quickReading.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 
 const CV_KEY = 'astro.customerView'
@@ -107,9 +107,16 @@ export default function QuickReadingSection({ chart, name, lang }) {
             </ul>
           </div>
         )}
-        {q.next.length > 0 && (
+        {(q.next.length > 0 || q.soon.length > 0) && (
           <div className="q-card q-next">
             <h3>🔮 அடுத்து வருவது</h3>
+            {q.soon.length > 0 && (
+              <>
+                <h4 className="q-sub">அடுத்த மாதங்கள் (அந்தரம்)</h4>
+                <ul>{q.soon.map((x) => <li key={x.from} className={`tone-${x.tone}`}><b>{ym(x.from)} – {ym(x.to)}:</b> {x.text}</li>)}</ul>
+              </>
+            )}
+            {q.next.length > 0 && <h4 className="q-sub">அடுத்த புத்திகள்</h4>}
             <ul>{q.next.map((x) => <li key={x.when + x.lord}>{x.text}</li>)}</ul>
           </div>
         )}

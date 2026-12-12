@@ -6,7 +6,9 @@
 //      (with page numbers) and one worship for the planet that needs strength.
 // The wording is always hopeful: a weak placement means delay and effort, never "it will not happen".
 
+import { antaraPalan } from './antaraPalan.js'
 import { BHAVA } from './bhavaLords.js'
+import { antarasFrom, subPeriods } from './dasa.js'
 import { computeDoshas } from './dosha.js'
 import { BHUKTI_THEME } from './palan.js'
 import { PALICH_REMEDIES, PB_SOURCE } from './palichRemedies.js'
@@ -283,10 +285,21 @@ export function solveProblem(chart, id, { now = new Date(), jupiter = null } = {
   const best = windows.reduce((m, x) => (x.score > (m?.score ?? -99) ? x : m), null)
   const shown = windows.slice(0, 2)
   if (best && !shown.includes(best)) shown.push(best)
+  // Inside a bhukti, the antarams whose lord also activates the matter (and is not against the bhukti lord).
+  const keyAntaras = (x, from) => subPeriods(x.bhukti, x.start, x.end)
+    .filter((y) => Date.parse(y.end) > from)
+    .map((y) => ({ ...y, r: rel(y.lord), ap: antaraPalan(chart, x.bhukti, y.lord) }))
+    .filter((y) => y.r >= FAIR && y.ap.tone !== 'bad')
+    .sort((p, q) => q.r - p.r)
+    .slice(0, 2)
+    .sort((p, q) => Date.parse(p.start) - Date.parse(q.start))
+  const antaraText = (ys) => ys.map((y) => `${PN[y.lord]} அந்தரம் (${ym(Math.max(Date.parse(y.start), t0))} – ${ym(y.end)})`).join(', ')
   windows = shown.map((x) => {
     const a = Math.max(Date.parse(x.start), t0)
     const g = prob.guru ? guruIn(a, Date.parse(x.end)) : null
+    const ka = keyAntaras(x, a)
     return {
+      antara: ka.length ? `குறிப்பாக: ${antaraText(ka)}` : null,
       ...x, from: new Date(a).toISOString(), current: x === cur, best: x === best && shown.length > 1, strong: x.score >= GOOD,
       text: `${PN[x.dasa]} தசை – ${PN[x.bhukti]} புத்தி: ${BHUKTI_THEME[x.bhukti][0]}`,
       guru: g && `குரு பலமும் சேரும் காலம்: ${ym(g[0])} – ${ym(g[1] + 2592000000)}`,
@@ -306,7 +319,23 @@ export function solveProblem(chart, id, { now = new Date(), jupiter = null } = {
   const worship = [{ planet: weak, text: `${PN[weak]} பலம் பெற (${weak === L ? `${main}-ம் அதிபதி` : 'காரக கிரகம்'}): ${WORSHIP[weak]}` }]
   if (cur && cur.score < FAIR && cur.bhukti !== weak) worship.push({ planet: cur.bhukti, text: `நடப்பு புத்தி நாதன் ${PN[cur.bhukti]} சாந்தி: ${WORSHIP[cur.bhukti]}` })
 
-  return { id, prob, house: main, lord: L, verdict, reasons, now: nowLine, windows, practical: prob.practical, books, worship, caution: prob.caution }
+  // The running antaram, or the next supportive one within a year.
+  let antaraNow = null
+  const ants = antarasFrom(chart.dasa, now, 14)
+  const ca = ants[0]
+  if (ca) {
+    const r = rel(ca.lord)
+    const ap = antaraPalan(chart, ca.bhukti, ca.lord)
+    if (r >= FAIR && ap.tone !== 'bad') antaraNow = { tone: 'good', text: `இப்போது ${PN[ca.lord]} அந்தரம் (${ym(ca.end)} வரை) இந்த விஷயத்தைத் தூண்டுகிறது – இந்த மாதங்களில் முயற்சி செய்வது நல்லது.` }
+    else {
+      const nx = ants.slice(1).find((y) => Date.parse(y.start) < t0 + 31557600000 && rel(y.lord) >= FAIR && antaraPalan(chart, y.bhukti, y.lord).tone !== 'bad')
+      antaraNow = nx
+        ? { tone: 'mid', text: `அருகில் உகந்த சிறு காலம்: ${PN[nx.lord]} அந்தரம் (${ym(nx.start)} – ${ym(nx.end)}) – அப்போது முயற்சியைத் தீவிரப்படுத்தலாம்.` }
+        : { tone: ap.tone === 'bad' ? 'hard' : 'mid', text: `இப்போது ${PN[ca.lord]} அந்தரம் (${ym(ca.end)} வரை): ${ap.parts[1] || ap.theme}.` }
+    }
+  }
+
+  return { id, prob, house: main, lord: L, verdict, reasons, now: nowLine, antaraNow, windows, practical: prob.practical, books, worship, caution: prob.caution }
 }
 
 /** Plain text of one solution, for Copy / WhatsApp / the customer register. */
@@ -314,7 +343,8 @@ export function solveText(s, { name } = {}) {
   if (!s) return ''
   const L = [`🔱 ${name ? `${name} – ` : ''}${s.prob.icon} ${s.prob.label}`, '', `📌 ${s.verdict.text}`, '', '🔍 ஜாதகத்தில் காரணம்', ...s.reasons.map((r) => `• ${r.text}`)]
   if (s.now) L.push('', `⏳ ${s.now.text}`)
-  if (s.windows.length) L.push('', '📅 நல்ல காலம்', ...s.windows.map((w) => `• ${ym(w.from)} – ${ym(w.end)}${w.best ? ' ⭐ சிறந்த காலம்' : ''}: ${w.text}${w.guru ? ` (${w.guru})` : ''}`))
+  if (s.antaraNow) L.push(`• ${s.antaraNow.text}`)
+  if (s.windows.length) L.push('', '📅 நல்ல காலம்', ...s.windows.map((w) => `• ${ym(w.from)} – ${ym(w.end)}${w.best ? ' ⭐ சிறந்த காலம்' : ''}: ${w.text}${w.antara ? ` – ${w.antara}` : ''}${w.guru ? ` (${w.guru})` : ''}`))
   L.push('', '✅ தீர்வு', '1️⃣ செய்ய வேண்டியவை', ...s.practical.map((x) => `• ${x}`))
   if (s.books.length) L.push('2️⃣ எளிய பரிகாரம்', ...s.books.map((b) => `• ${b.title}: ${b.text}`))
   L.push('3️⃣ வழிபாடு', ...s.worship.map((w) => `• ${w.text}`))

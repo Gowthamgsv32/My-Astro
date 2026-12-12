@@ -88,11 +88,13 @@ export default function ProblemSolverSection({ chart, name, customer, onAddNote 
             <div className="q-card s-when">
               <h3>📅 எப்போது சரியாகும்?</h3>
               {s.now && <p className={`s-now tone-${s.now.tone}`}>{s.now.text}</p>}
+              {s.antaraNow && <p className={`s-antara tone-${s.antaraNow.tone}`}>🗓 {s.antaraNow.text}</p>}
               {s.windows.length > 0 && (
                 <ul>
                   {s.windows.map((w) => (
                     <li key={w.start}>
                       <b>{ym(w.from)} – {ym(w.end)}{w.current ? ' (இப்போது)' : ''}:</b> {w.best && <span className="s-best">⭐ சிறந்த காலம்</span>} {w.text}
+                      {w.antara && <div className="s-ant">🗓 {w.antara}</div>}
                       {w.guru && <div className="s-guru">🌟 {w.guru}</div>}
                     </li>
                   ))}

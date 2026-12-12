@@ -56,7 +56,7 @@ export default function ReportPrint({ chart, name, onDone }) {
     ['திதி', P ? tithiLabel('ta', P.tithi) : '—'],
     ['யோகம்', P ? pick('ta', YOGAS[P.yoga]) : '—'],
     ['கரணம்', P ? karanaLabel('ta', P.karana) : '—'],
-    ['நடப்பு தசை / புத்தி', now ? `${names[now.dasa]} / ${names[now.bhukti] || '—'}` : '—'],
+    ['நடப்பு தசை / புத்தி / அந்தரம்', now ? `${names[now.dasa]} / ${names[now.bhukti] || '—'}${now.antara ? ` / ${names[now.antara]}` : ''}` : '—'],
     ...(k ? [['யோகி / அவயோகி', `${names[k.yogi.yogi]} / ${names[k.yogi.avayogi]}`], ['முடக்கு ராசி', `${signs[k.mudakku.sign]} (${k.mudakku.house}ம் பாவம்)`]] : []),
   ]
 

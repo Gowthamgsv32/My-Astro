@@ -305,4 +305,13 @@ html[data-theme=dark] .tl-follow.due{color:#e69b92}
 html[data-theme=dark] .s-best{background:#524518;color:#f5d69f}
 html[data-theme=dark] .dasa-table tr.antara-row td{background:#120d2c}
 html[data-theme=dark] .dasa-table tr.sookshma-row td{color:#b7b2d5;background:#2e290d}
+html[data-theme=dark] .ap-tag.tone-good{background:#183e28;color:#adf0ce}
+html[data-theme=dark] .ap-tag.tone-mid{background:#413313;color:#f5d69f}
+html[data-theme=dark] .ap-tag.tone-bad{background:#3f1b12;color:#e69b92}
+html[data-theme=dark] .dasa-table tr.antara-palan td{background:#2e280d}
+html[data-theme=dark] .q-card li.tone-good{color:#a3ebc3}
+html[data-theme=dark] .q-card li.tone-bad{color:#e69b92}
+html[data-theme=dark] .s-antara{background:#160e31}
+html[data-theme=dark] .s-ant{color:#a199d9}
+html[data-theme=dark] .kelvi-peak{color:#a199d9}
 }

@@ -3,7 +3,9 @@
 //   transit), கடந்த காலம் சரிபார்ப்பு (recent bhuktis, to confirm past events with the customer),
 //   அடுத்து வருவது (next bhukti), அதிர்ஷ்டம் and one simple worship.
 
+import { antaraLine } from './antaraPalan.js'
 import { BHAVA } from './bhavaLords.js'
+import { antarasFrom } from './dasa.js'
 import { suitsAge } from './ageFilter.js'
 import { BHUKTI_THEME } from './palan.js'
 import { NAKSHATRA_PALAN } from './panchangaPalan.js'
@@ -71,7 +73,7 @@ export function quickReading(chart, { kp, gochara, now = new Date() } = {}) {
   if (!chart?.positions) return null
   const age = ageOf(chart, +now)
   const keep = (t) => suitsAge(t, age)
-  const out = { age, nature: [], family: [], now: [], past: [], next: [], luck: null, worship: null }
+  const out = { age, nature: [], family: [], now: [], past: [], next: [], soon: [], luck: null, worship: null }
 
   // குணம்
   const P = chart.panchang
@@ -111,6 +113,13 @@ export function quickReading(chart, { kp, gochara, now = new Date() } = {}) {
     out.now.push({ tone: 'mid', text: `${PN[d.lord]} தசை (${year(d.start)}–${year(d.end)}) / ${PN[b.lord]} புத்தி (${ym(b.end)} வரை): ${lordTheme(chart, b.lord)}.` })
     const rel = kp?.planets.find((y) => y.planet === b.lord)?.items.find((i) => i.kind === 'rel' && i.short)
     if (rel && keep(rel.short)) out.now.push({ tone: 'mid', text: `புத்தி நாதன் ${PN[b.lord]} – ${rel.short}` })
+    // அந்தரம்: the running one now, and the next few months ahead
+    const [curA, ...nextA] = antarasFrom(chart.dasa, now, 4)
+    if (curA) {
+      const l = antaraLine(chart, curA)
+      out.now.push({ tone: l.tone, text: `இப்போது ${l.text.replace(/\.$/, '')} (${ym(curA.end)} வரை).` })
+    }
+    out.soon = nextA.map((x) => ({ ...antaraLine(chart, x), from: x.start, to: x.end, lord: x.lord, bhukti: x.bhukti }))
     out.worship = { lord: d.lord, text: WORSHIP[d.lord] }
   }
   if (gochara) gochara.alerts.forEach((a) => { if (keep(a.text)) out.now.push({ tone: a.tone, text: a.text }) })
@@ -144,6 +153,7 @@ export function quickReadingText(q, { name, star, rasi, lagna } = {}) {
   if (q.nature.length) L.push('', '👤 குணம்', ...q.nature.map((x) => `• ${x}`))
   if (q.family.length) L.push('', '👨‍👩‍👧 உறவுகள்', ...q.family.map((x) => `• ${PN[x.planet]}: ${x.text}`))
   if (q.now.length) L.push('', '⏳ இப்போது', ...q.now.map((x) => `• ${x.text}`))
+  if (q.soon?.length) L.push('', '🗓 அடுத்த மாதங்கள் (அந்தரம்)', ...q.soon.map((x) => `• ${ym(x.from)} – ${ym(x.to)}: ${x.text}`))
   if (q.next.length) L.push('', '🔮 அடுத்து', ...q.next.map((x) => `• ${x.text}`))
   if (q.worship) L.push('', '🙏 வழிபாடு', `• ${q.worship.text}`)
   if (q.luck) L.push('', `🍀 அதிர்ஷ்ட எண் ${q.luck.num} · நிறம் ${q.luck.colour} · கிழமை ${q.luck.day}`)
