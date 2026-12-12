@@ -231,3 +231,96 @@ export async function transitAt(when = new Date()) {
   out.Ketu = { longitude: k, sign: Math.floor(k / 30), degree: k % 30, retro: true }
   return { at: when.toISOString(), positions: out }
 }
+
+const NAK_SPAN = 360 / 27
+const jdToIso = (jd) => new Date((jd - 2440587.5) * 86400000).toISOString()
+// day-part (1..8 from sunrise) of ராகு காலம், எமகண்டம், குளிகை for Sun..Sat
+const KALAM = { rahu: [8, 2, 7, 5, 6, 4, 3], yama: [5, 4, 3, 2, 1, 7, 6], kuligai: [7, 6, 5, 4, 3, 2, 1] }
+
+/** First Julian day after jd0 where index(jd) changes (scan by `step` days, then bisect). */
+function nextChange(index, jd0, step, maxDays) {
+  const start = index(jd0)
+  let a = jd0, b = jd0
+  do { a = b; b += step } while (index(b) === start && b - jd0 < maxDays)
+  if (index(b) === start) return null
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (index(m) === start) a = m; else b = m }
+  return b
+}
+
+/**
+ * Today's panchangam at a place, as the Hindu day (sunrise to sunrise) in that time zone:
+ * Tamil date, weekday, tithi / star / yoga / karana now with their end times, sunrise,
+ * sunset and ராகு காலம், எமகண்டம், குளிகை.
+ */
+export async function panchangNow({ lat = 13.0827, lon = 80.2707, timeZone } = {}, when = new Date()) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  let zone = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (!zone) zone = -when.getTimezoneOffset()
+  const jd = swe.dateToJulianDay(when)
+  const sun = (j) => sidereal(j, Planet.Sun).longitude
+  const moon = (j) => sidereal(j, Planet.Moon).longitude
+  const P = computePanchang(swe, sidereal, { utc: when, lat, lon, zone, sunLon: sun(jd), moonLon: moon(jd) })
+  const mid = typeof zone === 'number' ? localToUtcWithOffset(P.hinduDate, '00:00', zone) : localToUtc(P.hinduDate, '00:00', zone)
+  const jm = swe.dateToJulianDay(mid)
+  const ev = (start, flag) => { try { return swe.calculateRiseTransitSet(start, Planet.Sun, flag, lon, lat, 0).time } catch { return null } }
+  const rise = ev(jm, RiseTransitFlag.Rise) ?? jm + 0.25
+  const set = ev(rise, RiseTransitFlag.Set) ?? rise + 0.5
+  const part = (set - rise) / 8
+  const kalam = (k) => { const s = rise + (k - 1) * part; return [jdToIso(s), jdToIso(s + part), jd >= s && jd < s + part] }
+  const idx = {
+    tithi: (j) => Math.floor(mod(moon(j) - sun(j)) / 12),
+    nakshatra: (j) => Math.floor(moon(j) / NAK_SPAN) % 27,
+    yoga: (j) => Math.floor(mod(sun(j) + moon(j)) / NAK_SPAN),
+    karana: (j) => Math.floor(mod(moon(j) - sun(j)) / 6),
+  }
+  const ends = Object.fromEntries(Object.entries(idx).map(([k, f]) => [k, (() => { const e = nextChange(f, jd, 1 / 24, 3); return e ? jdToIso(e) : null })()]))
+  return {
+    ...P, zone, at: when.toISOString(), lat, lon,
+    tithi: idx.tithi(jd), nakshatra: idx.nakshatra(jd), yoga: idx.yoga(jd), karana: idx.karana(jd),
+    sunrise: jdToIso(rise), sunset: jdToIso(set), ends,
+    rahu: kalam(KALAM.rahu[P.weekday]), yama: kalam(KALAM.yama[P.weekday]), kuligai: kalam(KALAM.kuligai[P.weekday]),
+  }
+}
+
+/** When each graha next changes sign after `when` (Moon within days, Saturn within years). */
+export async function nextSignChanges(when = new Date()) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd = swe.dateToJulianDay(when)
+  const steps = { Sun: [1, 40], Moon: [1 / 12, 4], Mars: [2, 300], Mercury: [1, 120], Jupiter: [5, 800], Venus: [1, 200], Saturn: [10, 1500], Rahu: [10, 800] }
+  const out = {}
+  for (const [name, [step, max]] of Object.entries(steps)) {
+    const lon = (j) => sidereal(j, BODIES[name]).longitude
+    const e = nextChange((j) => Math.floor(lon(j) / 30), jd, step, max)
+    if (e) out[name] = { at: jdToIso(e), to: Math.floor(lon(e + 1e-4) / 30) }
+  }
+  if (out.Rahu) out.Ketu = { at: out.Rahu.at, to: (out.Rahu.to + 6) % 12 }
+  return out
+}
+
+/** Periods in the next `days` when the Moon is in `sign` (for சந்திராஷ்டமம்). */
+export async function moonInSign(sign, when = new Date(), days = 60) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd0 = swe.dateToJulianDay(when)
+  const signAt = (j) => Math.floor(sidereal(j, Planet.Moon).longitude / 30)
+  const out = []
+  let j = jd0
+  if (signAt(j) === sign) {
+    const end = nextChange(signAt, j, 1 / 12, 4)
+    let a = j - 1 / 12, b = j
+    for (let i = 0; i < 40 && signAt(a) === sign; i++) { b = a; a -= 1 / 12 }
+    for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (signAt(m) === sign) b = m; else a = m }
+    out.push({ start: jdToIso(b), end: jdToIso(end), now: true })
+    j = end + 0.01
+  }
+  while (j < jd0 + days) {
+    const st = nextChange((x) => signAt(x) === sign, j, 1 / 12, jd0 + days - j)
+    if (!st) break
+    const end = nextChange(signAt, st + 1e-4, 1 / 12, 4)
+    out.push({ start: jdToIso(st), end: jdToIso(end), now: false })
+    j = end + 0.01
+  }
+  return out
+}

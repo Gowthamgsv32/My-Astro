@@ -29,6 +29,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - பரிகார சீட்டு (V1.30): choose remedies like a doctor writes tablets – a cabinet of suggested, planet, birth-star, tithi and book remedies (search, one-tap add, custom lines, "+ சீட்டு" buttons in the remedy and star sections, a floating ℞ badge), then a prescription pad with the astrologer's name, the native's star / sign / lagna / dasa, a dose for each line (which day, how many times, what time, the next star date), notes, a review date and signature; print / PDF only the slip, share on WhatsApp or copy; saved per chart
 - Ultra Pro Max theme (V1.31): living aurora background, star-dust night sidebar with gold edge, glass cards with gradient hairline edges, gradient section titles, shimmering result hero, scroll reveal and a reading-progress bar, shine buttons, glowing focus rings, refined tables and scrollbars (visual layer only; respects reduced motion and print)
 - Live கோச்சாரம் on the Rasi chart (V1.32): today's transit positions of the nine grahas, refreshed every minute, written outside the D1 grid beside each sign in green italic (வ = retrograde, hover for degree), with a legend showing the time and a show / hide switch
+- V1.33: இன்றைய கோச்சார பலன் – the nine grahas' live transit counted from the janma rasi with classical favourable houses, a 9-point score, ஏழரை / அஷ்டம / கண்டகச் சனி and குரு பலம் alerts, each planet's next sign change, and the சந்திராஷ்டமம் windows for the next two months; இன்றைய பஞ்சாங்கம் card on the home page (Tamil date, tithi / star / yoga / karana with end times, sunrise, sunset, ராகு காலம், எமகண்டம், குளிகை, live, Chennai or your location); installable app (PWA) that also opens offline
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
@@ -62,6 +63,7 @@ npm run dev
 - `src/lib/simpleRemedies.js`, `src/components/SimpleRemediesSection.jsx`: the 100 simple remedies
 - `src/lib/nakshatraWorship.js`, `src/lib/nakshatraTara.data.js` (lazy-loaded), `src/components/NakshatraWorshipSection.jsx`: star worship; `src/lib/palichRemedies.js`: பளிச் பரிகாரங்கள்
 - `src/lib/rx.js`, `src/components/RxSection.jsx`: பரிகார சீட்டு (remedy prescription pad)
+- `src/lib/gochara.js`, `src/components/GocharaSection.jsx`: கோச்சார பலன்; `src/components/TodayPanchang.jsx`: today's panchangam; `src/lib/when.js`: time formatting; `public/manifest.webmanifest`, `public/sw.js`, `src/components/InstallButton.jsx`: installable app
 - `src/lib/tithiRules.js`, `src/components/TithiSoonyaSection.jsx`: திதி சூன்யம் + பாதகாதிபதி rules, birth tithi and temple tables
 - `src/lib/rahuGochara.js`: transit-Rahu rules from the கோச்சார ராகு lessons (houses, house lords, natal planets, positions from Rahu)
 - `src/lib/nithya.js`, `public/nithya/`: the 15 Nithya Devis, their mantras and photos

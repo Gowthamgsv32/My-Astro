@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react'
+import { panchangNow } from '../lib/astro.js'
+import { nakName, pick } from '../lib/i18n.js'
+import { TAMIL_MONTHS, TAMIL_YEARS, WEEKDAYS, YOGAS } from '../lib/tables.js'
+import { karanaLabel, tithiLabel } from './BasicDetails.jsx'
+import { fmtTime, fmtWhen } from '../lib/when.js'
+
+const LOC_KEY = 'astro.todayLoc'
+const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
+const readLoc = () => { try { return JSON.parse(localStorage.getItem(LOC_KEY)) || CHENNAI } catch { return CHENNAI } }
+
+/** Home-page card: today's panchangam with ராகு காலம், எமகண்டம், குளிகை, live every minute. */
+export default function TodayPanchang({ lang = 'ta' }) {
+  const [loc, setLoc] = useState(readLoc)
+  const [p, setP] = useState(null)
+  const [msg, setMsg] = useState('')
+
+  useEffect(() => {
+    let live = true
+    const tick = () => panchangNow(loc).then((r) => live && setP(r)).catch(() => {})
+    tick()
+    const id = setInterval(tick, 60000)
+    return () => { live = false; clearInterval(id) }
+  }, [loc])
+
+  const useMine = () => {
+    if (!navigator.geolocation) { setMsg('இந்த browser-ல் இடம் கண்டறிய முடியாது'); return }
+    setMsg('இடம் கண்டறிகிறது…')
+    navigator.geolocation.getCurrentPosition((g) => {
+      const l = { lat: +g.coords.latitude.toFixed(4), lon: +g.coords.longitude.toFixed(4), label: 'என் இடம்' }
+      localStorage.setItem(LOC_KEY, JSON.stringify(l)); setLoc(l); setMsg('')
+    }, () => setMsg('இட அனுமதி கிடைக்கவில்லை – சென்னை நேரம் காட்டப்படுகிறது'), { timeout: 10000 })
+  }
+  const reset = () => { localStorage.removeItem(LOC_KEY); setLoc(CHENNAI) }
+
+  const T = (iso) => fmtTime(iso, p?.zone)
+  const until = (iso) => (iso ? `${fmtWhen(iso, p?.zone)} வரை` : '')
+  const kalams = p ? [['ராகு காலம்', p.rahu, 'rahu'], ['எமகண்டம்', p.yama, 'yama'], ['குளிகை', p.kuligai, 'kuli']] : []
+  const nowBad = kalams.find(([, k]) => k[2])
+
+  return (
+    <section className="today-card" aria-label="இன்றைய பஞ்சாங்கம்">
+      <div className="today-head">
+        <div>
+          <p className="today-eyebrow"><i className="live-dot" /> இன்றைய பஞ்சாங்கம் · {loc.label}</p>
+          <h3>{p ? <>{pick(lang, WEEKDAYS[p.weekday])} <span>· {pick(lang, TAMIL_MONTHS[p.tamilMonth])} {p.tamilDay}, {pick(lang, TAMIL_YEARS[p.tamilYear])}</span></> : 'கணிக்கிறது…'}</h3>
+        </div>
+        <div className="today-loc">
+          <button type="button" onClick={useMine}>📍 என் இடம்</button>
+          {loc.label !== 'சென்னை' && <button type="button" onClick={reset}>சென்னை</button>}
+        </div>
+      </div>
+      {msg && <p className="today-msg">{msg}</p>}
+      {p && (
+        <>
+          {nowBad && <div className="today-now">⏳ இப்போது <b>{nowBad[0]}</b> – {T(nowBad[1][1])} வரை. சுப காரியங்களைத் தள்ளி வைக்கவும்.</div>}
+          <div className="today-grid">
+            <div><span>திதி</span><b>{tithiLabel(lang, p.tithi)}</b><small>{until(p.ends.tithi)}</small></div>
+            <div><span>நட்சத்திரம்</span><b>{nakName(lang, p.nakshatra)}</b><small>{until(p.ends.nakshatra)}</small></div>
+            <div><span>யோகம்</span><b>{pick(lang, YOGAS[p.yoga])}</b><small>{until(p.ends.yoga)}</small></div>
+            <div><span>கரணம்</span><b>{karanaLabel(lang, p.karana)}</b><small>{until(p.ends.karana)}</small></div>
+            <div className="sun"><span>🌅 சூரிய உதயம்</span><b>{T(p.sunrise)}</b></div>
+            <div className="sun"><span>🌇 அஸ்தமனம்</span><b>{T(p.sunset)}</b></div>
+          </div>
+          <div className="today-kalam">
+            {kalams.map(([name, k, cls]) => (
+              <div key={name} className={`${cls}${k[2] ? ' on' : ''}`}><span>{name}</span><b>{T(k[0])} – {T(k[1])}</b></div>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}

@@ -15,6 +15,8 @@ import SimpleRemediesSection from './SimpleRemediesSection.jsx'
 import NakshatraWorshipSection from './NakshatraWorshipSection.jsx'
 import RxSection, { RxFab } from './RxSection.jsx'
 import KelviSection from './KelviSection.jsx'
+import GocharaSection from './GocharaSection.jsx'
+import TodayPanchang from './TodayPanchang.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
 import PhotoImport from './PhotoImport.jsx'
@@ -64,6 +66,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <summary>Manual Planet Entry (கிரக நிலைகளை நேரடியாக உள்ளிட)</summary>
           <ManualEntry onChart={setChart} notify={notify} />
         </details>
+        <TodayPanchang lang={lang} />
         </div>
       </div>
 
@@ -85,6 +88,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
               )}
               <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
               <RxSection chart={chart} />
+              <GocharaSection chart={chart} lang={lang} />
               <BasicDetails chart={chart} lang={lang} />
               <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
               <RahuGocharaSection chart={chart} lang={lang} />
