@@ -53,8 +53,11 @@ export function computePanchang(swe, sidereal, { utc, lat, lon, zone, sunLon, mo
   const gMonth = +hinduDate.slice(5, 7)
   const tamilYear = mod((month >= 8 && gMonth <= 4 ? gYear - 1 : gYear) - 1987, 60)
 
+  // the Hindu day's sunrise, sunset and next sunrise (Julian days) – for மாந்தி / குளிகை
+  const dayJd = { rise: sunEvent(hinduDate, RiseTransitFlag.Rise), set: sunEvent(hinduDate, RiseTransitFlag.Set), next: sunEvent(addDays(hinduDate, 1), RiseTransitFlag.Rise), birth: jdBirth }
+
   return {
-    hinduDate, weekday, tithi, karana, yoga, nakshatra, pada,
+    dayJd, hinduDate, weekday, tithi, karana, yoga, nakshatra, pada,
     tamilMonth: month, tamilDay: day, tamilYear,
     sunrise: sunrise != null ? new Date((sunrise - 2440587.5) * 86400000).toISOString() : null,
     sankranti: new Date((s - 2440587.5) * 86400000).toISOString(),

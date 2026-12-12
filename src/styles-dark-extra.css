@@ -38,3 +38,9 @@ html[data-theme=dark] .baby-warn{background:#3a2a12;border-color:#7a5520;color:#
 html[data-theme=dark] .baby-fit li.good{background:#123a24;border-color:#2f7a4c;color:#b8f0cc}
 html[data-theme=dark] .baby-fit li.average{background:#3a3010;border-color:#7a6420;color:#f5e2a6}
 html[data-theme=dark] .baby-fit li.bad{background:#3d1820;border-color:#7a2f3c;color:#ffc4cc}
+/* V1.41 temple guide */
+html[data-theme=dark] .tg-kind{background:#4a3410;color:#ffd99a}
+html[data-theme=dark] .tg-map{background:#3a2c12;border-color:#6b5222}
+html[data-theme=dark] .tg-deity{color:#f0d49a}
+html[data-theme=dark] .today-temples li{background:#2c2312;border-color:#5a4520}
+html[data-theme=dark] .today-temples li>span{color:#ffd99a}

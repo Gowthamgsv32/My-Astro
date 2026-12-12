@@ -2,6 +2,7 @@ import TodayPanchang, { useTodayPanchang } from './TodayPanchang.jsx'
 import HoraTable from './HoraTable.jsx'
 import GowriTable from './GowriTable.jsx'
 import MuhurthamFinder from './MuhurthamFinder.jsx'
+import { TodayTemples } from './TempleGuideSection.jsx'
 
 /** பஞ்சாங்கம் tab: today's panchangam, கௌரி நேரம், ஓரை and the முகூர்த்தம் finder, for one location. */
 export default function PanchangTab({ hidden, chart, lang = 'ta' }) {
@@ -13,6 +14,7 @@ export default function PanchangTab({ hidden, chart, lang = 'ta' }) {
         <div className="pt-col">
           <TodayPanchang lang={lang} today={today} />
           <GowriTable p={today.p} />
+          <TodayTemples p={today.p} />
         </div>
         <HoraTable p={today.p} lang={lang} />
       </div>

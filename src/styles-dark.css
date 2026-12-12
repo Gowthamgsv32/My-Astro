@@ -247,4 +247,8 @@ html[data-theme=dark] .baby-warn{background:#3a2811;border:1px solid #7d582a;col
 html[data-theme=dark] .baby-fit li.good{background:#133a23;border-color:#31794b;color:#b3efcb}
 html[data-theme=dark] .baby-fit li.average{background:#392e11;border-color:#7d672a;color:#ffe2a1}
 html[data-theme=dark] .baby-fit li.bad{background:#361014;border-color:#6e2530;color:#ed9ba7}
+html[data-theme=dark] .tg-item::before{background:linear-gradient(135deg,#c59039,#c0762a)}
+html[data-theme=dark] .tg-kind{color:#ffcf95;background:#4f3d17}
+html[data-theme=dark] .tg-map{background:#3d2e12;border:1px solid #785c28}
+html[data-theme=dark] .tg-deity{color:#f2d6a7}
 }

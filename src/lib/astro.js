@@ -105,6 +105,24 @@ const BODIES = {
 }
 
 /**
+ * மாந்தி (குளிகன்): the ascendant at the start of Saturn's eighth of the day (birth by day) or of the
+ * night (birth by night). By day the eighths are ruled from the weekday lord on; by night from the
+ * 5th lord from it. Returns position() of that longitude, or null without sunrise / sunset.
+ */
+function mandhiAt(swe, panchang, lat, lon, aya) {
+  const { rise, set, next, birth } = panchang.dayJd || {}
+  if (rise == null || set == null || next == null) return null
+  const w = panchang.weekday
+  const day = birth < set
+  const start = day ? rise : set
+  const part = ((day ? set - rise : next - set) / 8)
+  const idx = day ? mod(6 - w, 7) : mod(6 - (w + 4), 7)
+  const jd = start + idx * part
+  const l = mod(swe.calculateHouses(jd, lat, lon, HouseSystem.Placidus).ascendant - aya)
+  return { ...position(l), jd, byDay: day }
+}
+
+/**
  * Automatic chart, calculated in the browser with Swiss Ephemeris (WebAssembly):
  * Lahiri sidereal (true positions − mean ayanamsa), Moshier ephemeris, mean
  * Rahu/Ketu, Placidus ascendant and whole-sign houses, plus panchang and dasa.
@@ -132,9 +150,11 @@ export async function calculateChart(input) {
 
   const panchang = computePanchang(swe, sidereal, { utc, lat, lon, zone, sunLon: positions.Sun.longitude, moonLon: positions.Moon.longitude })
   const dasa = computeDasa(positions.Moon.longitude, utc)
+  const mandhi = mandhiAt(swe, panchang, lat, lon, aya)
+  if (mandhi) mandhi.house = mod(mandhi.sign - ascSign, 12) + 1
 
   return {
-    asc, ascSign, ascDetails: position(asc), ayanamsa: aya, ayanamsaKey: ayaKey, utc: utc.toISOString(), positions, panchang, dasa,
+    asc, mandhi, ascSign, ascDetails: position(asc), ayanamsa: aya, ayanamsaKey: ayaKey, utc: utc.toISOString(), positions, panchang, dasa,
     timeZone: typeof zone === 'string' ? zone : null, utcOffset: offset,
     method: 'automatic', engine: `Swiss Ephemeris · ${AYANAMSAS[ayaKey].en}`,
     ephemerisSource: 'Swiss Ephemeris WebAssembly (Moshier) – calculated in your browser',
