@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { calculateChart, nakshatras, names, signs } from '../lib/astro.js'
 import { computeDoshas } from '../lib/dosha.js'
 import { AVERAGE, BAD, GOOD, computePorutham, rasiOf } from '../lib/porutham.js'
+import { starsForName } from '../lib/nameStar.js'
 import { ClearableInput, DateSelects, PlaceField, TimeSelects, birthDateTime, formFieldsFrom, placeFromItem } from './fields.jsx'
 
 const emptyPerson = {
@@ -20,7 +21,9 @@ const NAMES = {
   vasyam: ['வசிய பொருத்தம்', 'Vasyam'],
   rajju: ['ரஜ்ஜு பொருத்தம்', 'Rajju'],
   vedhai: ['வேதை பொருத்தம்', 'Vedhai'],
+  nadi: ['நாடி பொருத்தம்', 'Nadi'],
 }
+const NADI_TA = { a: 'ஆதி நாடி', m: 'மத்திய நாடி', n: 'அந்திய நாடி' }
 const STATUS = { [GOOD]: 'உத்தமம்', [AVERAGE]: 'மத்திமம்', [BAD]: 'இல்லை' }
 const GANA_TA = { d: 'தேவ கணம்', m: 'மனித கணம்', r: 'ராட்சச கணம்' }
 const YONI_TA = { horse: 'குதிரை', elephant: 'யானை', goat: 'ஆடு', serpent: 'பாம்பு', dog: 'நாய்', cat: 'பூனை', rat: 'எலி', cow: 'பசு', buffalo: 'எருமை', tiger: 'புலி', deer: 'மான்', monkey: 'குரங்கு', mongoose: 'கீரி', lion: 'சிங்கம்' }
@@ -29,14 +32,15 @@ const RAJJU_TA = { pada: 'பாத ரஜ்ஜு', kati: 'கடி (தொ�
 function explain(x, girl, boy) {
   const i = x.info
   switch (x.id) {
-    case 'dinam': return i.sameStar ? 'இருவருக்கும் ஒரே நட்சத்திரம்' : `பெண் நட்சத்திரத்திலிருந்து ஆண் நட்சத்திரம் ${i.n}-வது (9-ஆல் வகுத்த மீதி 2, 4, 6, 8, 0 எனில் பொருத்தம்)`
+    case 'dinam': return i.sameStar ? 'இருவருக்கும் ஒரே நட்சத்திரம் – தின பொருத்தம் இல்லை' : `பெண் நட்சத்திரத்திலிருந்து ஆண் நட்சத்திரம் ${i.n}-வது (9-ஆல் வகுத்த மீதி 2, 4, 6, 8, 0 எனில் பொருத்தம்)`
     case 'ganam': return `பெண்: ${GANA_TA[i.girl]} • ஆண்: ${GANA_TA[i.boy]}`
     case 'mahendram': return `எண்ணிக்கை ${i.n} (4, 7, 10, 13, 16, 19, 22, 25 எனில் பொருத்தம்)`
     case 'streeDeergham': return `எண்ணிக்கை ${i.n} (13-க்கு மேல் உத்தமம், 7-க்கு மேல் மத்திமம்)`
     case 'yoni': return `பெண்: ${YONI_TA[i.girl]} • ஆண்: ${YONI_TA[i.boy]}${x.status === BAD ? ' – பகை யோனி' : ''}`
-    case 'rasi': return `பெண் ராசியிலிருந்து ஆண் ராசி ${i.r}-வது (${signs[girl.rasi]} → ${signs[boy.rasi]})`
-    case 'rasiAdhipathi': return `பெண்: ${names[i.girl]} • ஆண்: ${names[i.boy]}${i.girl === i.boy ? ' (ஒரே அதிபதி)' : ''}`
-    case 'vasyam': return `${signs[girl.rasi]} – ${signs[boy.rasi]}`
+    case 'rasi': return `பெண் ராசியிலிருந்து ஆண் ராசி ${i.r}-வது (${signs[girl.rasi]} → ${signs[boy.rasi]}) – ஒரே ராசி அல்லது 7 முதல் 12 வரை பொருத்தம்; 2 முதல் 6 வரை இல்லை`
+    case 'rasiAdhipathi': return `பெண்: ${names[i.girl]} • ஆண்: ${names[i.boy]}${i.girl === i.boy ? ' (ஒரே அதிபதி)' : i.enemy ? ` – ${names[i.girl]}க்கு ${names[i.boy]} பகை` : ''}`
+    case 'vasyam': return `${signs[girl.rasi]} ராசிக்கு வசியம்: ${x.info.list.map((v) => signs[v]).join(', ')} • ஆண் ராசி: ${signs[boy.rasi]}`
+    case 'nadi': return `பெண்: ${NADI_TA[i.girl]} • ஆண்: ${NADI_TA[i.boy]}${x.status === BAD ? ' – ஒரே நாடி' : ''}`
     case 'rajju': return `பெண்: ${RAJJU_TA[i.girl]} • ஆண்: ${RAJJU_TA[i.boy]}${x.status === BAD ? ' – ஒரே ரஜ்ஜு' : ''}`
     case 'vedhai': return x.status === BAD ? `${nakshatras[girl.nakshatra]} – ${nakshatras[boy.nakshatra]} வேதை நட்சத்திரங்கள்` : 'வேதை இல்லை'
     default: return ''
@@ -71,9 +75,10 @@ function PersonCard({ title, person, setPerson, customers, notify, prefix }) {
       <div className="radios mode-switch" role="radiogroup">
         <label><input type="radio" name={`${prefix}mode`} value="birth" checked={person.mode === 'birth'} onChange={set('mode')} /> பிறப்பு விவரம்</label>
         <label><input type="radio" name={`${prefix}mode`} value="star" checked={person.mode === 'star'} onChange={set('mode')} /> நட்சத்திரம் மட்டும்</label>
+        <label><input type="radio" name={`${prefix}mode`} value="name" checked={person.mode === 'name'} onChange={set('mode')} /> பெயர் எழுத்து</label>
       </div>
 
-      {person.mode === 'birth' ? (
+      {person.mode === 'name' ? <NameStarPick person={person} setPerson={setPerson} prefix={prefix} /> : person.mode === 'birth' ? (
         <>
           <span className="field-label">பிறந்த தேதி</span>
           <DateSelects form={person} setForm={setPerson} idPrefix={prefix} />
@@ -102,8 +107,45 @@ function PersonCard({ title, person, setPerson, customers, notify, prefix }) {
   )
 }
 
+/** பெயர் நட்சத்திரம்: the padas that the first letter of the name points to; one is chosen. */
+function NameStarPick({ person, setPerson, prefix }) {
+  const { syl, exact, near } = starsForName(person.name)
+  const list = exact.length ? exact : near
+  const chosen = (p) => (person.nakshatra !== '' && +person.nakshatra === p.nak && +person.pada === p.pada) || (list.length === 1 && !list.some((q) => person.nakshatra !== '' && +person.nakshatra === q.nak && +person.pada === q.pada))
+  const pick = (p) => setPerson((x) => ({ ...x, nakshatra: String(p.nak), pada: String(p.pada) }))
+  return (
+    <div className="name-star">
+      {!person.name.trim() ? <p className="hint">மேலே பெயரைத் தமிழில் எழுதவும் – முதல் எழுத்தை வைத்து நட்சத்திரம் காட்டப்படும்.</p>
+        : !syl ? <p className="hint">பெயரின் முதல் எழுத்து தமிழில் இருக்க வேண்டும் (உதா: வள்ளி, தாமோதரன்).</p>
+          : !list.length ? <p className="hint">இந்த எழுத்துக்கு அட்டவணையில் நட்சத்திரம் இல்லை.</p>
+            : (
+              <>
+                <span className="field-label">பெயர் நட்சத்திரம் {list.length > 1 ? '– ஒன்றைத் தேர்வு செய்யவும்' : ''}</span>
+                <div className="ns-chips" role="radiogroup" aria-label={`${prefix}Name star`}>
+                  {list.map((p) => (
+                    <button key={`${p.nak}-${p.pada}`} type="button" role="radio" aria-checked={chosen(p)} className={chosen(p) ? 'on' : ''} onClick={() => pick(p)}>
+                      <b>{nakshatras[p.nak]} {p.pada + 1}</b><small>“{p.letter}” · {signs[rasiOf(p.nak, p.pada)]}</small>
+                    </button>
+                  ))}
+                </div>
+                {!exact.length && <p className="hint">சரியான ஒலி அட்டவணையில் இல்லை; அதே மெய்யெழுத்து உள்ள பாதங்கள் காட்டப்படுகின்றன.</p>}
+              </>
+            )}
+      <p className="hint">பிறப்பு விவரம் தெரியாதபோது பெயரின் முதல் எழுத்தை வைத்து நட்சத்திரம் எடுத்து பொருத்தம் பார்க்கும் முறை.</p>
+    </div>
+  )
+}
+
 /** Resolve a person to { name, nakshatra, rasi, chart? }. */
 async function resolve(person, label) {
+  if (person.mode === 'name') {
+    // the chosen pada must belong to the current name; a single match is taken as is
+    const { exact, near } = starsForName(person.name)
+    const list = exact.length ? exact : near
+    const hit = list.find((p) => person.nakshatra !== '' && p.nak === +person.nakshatra && p.pada === +person.pada) || (list.length === 1 ? list[0] : null)
+    if (!hit) throw Error(`${label}: ${list.length ? 'பெயர் நட்சத்திரத்தைத் தேர்வு செய்யவும்.' : 'பெயரைத் தமிழில் எழுதவும்.'}`)
+    return { name: person.name, nakshatra: hit.nak, pada: hit.pada, rasi: rasiOf(hit.nak, hit.pada), chart: null, byName: hit.letter }
+  }
   if (person.mode === 'star') {
     if (person.nakshatra === '') throw Error(`${label}: நட்சத்திரத்தைத் தேர்வு செய்யவும்.`)
     const nakshatra = +person.nakshatra
@@ -161,8 +203,8 @@ export default function PoruthamTab({ hidden, customers, notify }) {
   let verdict = null
   if (result) {
     if (!result.essentialOk) verdict = ['bad', 'ரஜ்ஜு / வேதை பொருத்தம் இல்லை – பொதுவாக இந்தப் பொருத்தம் பரிந்துரைக்கப்படுவதில்லை.']
-    else if (result.matched >= 7) verdict = ['good', 'நல்ல பொருத்தம் உள்ளது.']
-    else if (result.matched >= 5) verdict = ['average', 'மத்திமமான பொருத்தம்.']
+    else if (result.matched >= 8) verdict = ['good', 'நல்ல பொருத்தம் உள்ளது.']
+    else if (result.matched >= 6) verdict = ['average', 'மத்திமமான பொருத்தம்.']
     else verdict = ['bad', 'பொருத்தம் குறைவு.']
   }
   const who = (p, fallback) => p.name || fallback
@@ -183,14 +225,14 @@ export default function PoruthamTab({ hidden, customers, notify }) {
           <table className="details-table pair-table">
             <thead><tr><th></th><th>மணமகன்: {who(result.boy, '—')}</th><th>மணமகள்: {who(result.girl, '—')}</th></tr></thead>
             <tbody>
-              <tr><th>நட்சத்திரம்</th><td>{nakshatras[result.boy.nakshatra]} {result.boy.pada + 1}-ம் பாதம்</td><td>{nakshatras[result.girl.nakshatra]} {result.girl.pada + 1}-ம் பாதம்</td></tr>
+              <tr><th>நட்சத்திரம்</th><td>{nakshatras[result.boy.nakshatra]} {result.boy.pada + 1}-ம் பாதம்{result.boy.byName && <small className="by-name"> (பெயர் எழுத்து “{result.boy.byName}”)</small>}</td><td>{nakshatras[result.girl.nakshatra]} {result.girl.pada + 1}-ம் பாதம்{result.girl.byName && <small className="by-name"> (பெயர் எழுத்து “{result.girl.byName}”)</small>}</td></tr>
               <tr><th>ராசி</th><td>{signs[result.boy.rasi]}</td><td>{signs[result.girl.rasi]}</td></tr>
               {result.boy.chart && result.girl.chart && <tr><th>லக்கினம்</th><td>{signs[result.boy.chart.ascSign]}</td><td>{signs[result.girl.chart.ascSign]}</td></tr>}
             </tbody>
           </table>
 
           <div className={`porutham-score ${verdict[0]}`}>
-            <strong>{result.matched} / 10</strong>
+            <strong>{result.matched} / {result.results.length}</strong>
             <span>பொருத்தங்கள் • {verdict[1]}</span>
           </div>
 

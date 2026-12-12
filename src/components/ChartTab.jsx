@@ -18,6 +18,7 @@ import KelviSection from './KelviSection.jsx'
 import GocharaSection from './GocharaSection.jsx'
 import TodayPanchang from './TodayPanchang.jsx'
 import ReportPrint from './ReportPrint.jsx'
+import { lettersFor } from '../lib/nameStar.js'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
 import PhotoImport from './PhotoImport.jsx'
@@ -152,6 +153,8 @@ function ResultHero({ chart, name, lang, onSave }) {
     [en ? 'Vainasika star' : 'வைநாசிக நட்சத்திரம்', nakName(lang, k.yogi.vainasika)],
     [en ? "Sun's star" : 'சூரியன் நட்சத்திரம்', nakName(lang, k.mudakku.sunNak)],
   ] : []
+  const nameL = P ? lettersFor(P.nakshatra, P.pada) : null
+  if (nameL?.pada) karmaFacts.push([en ? 'Name letters (pada / star)' : 'பெயர் முதல் எழுத்து', `${nameL.pada} · (${nameL.star.join(', ')})`])
   return (
     <div className="result-hero">
       <div className="hero-top">
@@ -206,7 +209,7 @@ function SectionTiles({ chart, lang, onOpen }) {
 const FEATURES = [
   ['M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z', 'Swiss Ephemeris துல்லியம்', 'லஹிரி / திருக்கணிதம் அயனாம்சம்'],
   ['M4 19V5m0 14h16M8 15l3-4 3 2 5-6', '9 × 9 தசா புத்தி பலன்', 'நடப்பு தசை, புத்தி உடனே'],
-  ['M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z', 'தோஷம் & திருமணப் பொருத்தம்', '10 பொருத்தம் + தோஷ ஒப்பீடு'],
+  ['M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z', 'தோஷம் & திருமணப் பொருத்தம்', '11 பொருத்தம், பெயர் நட்சத்திரம், தோஷ ஒப்பீடு'],
   ['M12 3v3m0 12v3M3 12h3m12 0h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'கர்மா, யோகி – அவயோகி', 'முடக்கு, திதி சூன்யம், பரிகாரம்'],
   ['M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0m6-3l6 6m0-6l-6 6', 'கோச்சார ராகு & கேள்வி', 'வாடிக்கையாளர் வந்த காரணம்'],
   ['M12 3l8 4v5c0 5-3.4 8.5-8 9-4.6-.5-8-4-8-9V7z', '100% உங்கள் browser-ல்', 'தரவு எங்கும் அனுப்பப்படாது'],
