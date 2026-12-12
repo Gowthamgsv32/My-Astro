@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { planets, shortNames, signs, transitAt } from '../lib/astro.js'
+import { MARK_STYLE } from '../lib/chartMarks.js'
 
 // South Indian fixed-sign layout: Pisces at top-left, Aries/Taurus/Gemini follow clockwise.
 const chartCells = [[11, 0, 1, 2], [10, null, null, 3], [9, null, null, 4], [8, 7, 6, 5]]
@@ -56,7 +57,7 @@ function TransitMarks({ sign, r, col, transit }) {
   ))
 }
 
-export default function SouthIndianChart({ chart, kind, transit, pad = false }) {
+export default function SouthIndianChart({ chart, kind, transit, pad = false, marks = null }) {
   const isD9 = kind === 'd9'
   const signOf = (p) => (isD9 ? chart.positions[p]?.navamsaSign : chart.positions[p]?.sign)
   const lagna = isD9 ? chart.ascDetails?.navamsaSign : chart.ascSign
@@ -70,6 +71,13 @@ export default function SouthIndianChart({ chart, kind, transit, pad = false }) 
 
   return (
     <svg className="south-chart-svg" viewBox={box} role="img" aria-label={`${isD9 ? 'நவாம்ச' : 'ராசி'} கட்டம்${showT ? ' – வெளியே பச்சை எழுத்தில் இன்றைய கோச்சாரம்' : ''}`}>
+      {marks && !isD9 && (
+        <defs>
+          <linearGradient id="mk-both" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="50%" stopColor={MARK_STYLE.mudakkuSign.fill} /><stop offset="50%" stopColor={MARK_STYLE.soonyaSign.fill} />
+          </linearGradient>
+        </defs>
+      )}
       <rect x="96" y="96" width="192" height="192" fill="#f4e6ca" stroke="#aa8556" />
       <text x="192" y="181" textAnchor="middle" fontSize="22" fontWeight="700" fill="#805b2e">{isD9 ? 'நவாம்சம்' : 'ராசி'}</text>
       <text x="192" y="207" textAnchor="middle" fontSize="14" fill="#805b2e">{isD9 ? 'D9 Chart' : 'D1 Chart'}</text>
@@ -77,17 +85,35 @@ export default function SouthIndianChart({ chart, kind, transit, pad = false }) 
       {chartCells.flatMap((row, r) => row.map((sign, col) => {
         if (sign === null) return null
         const x = col * CELL, y = r * CELL
-        const occupants = planets.filter((p) => signOf(p) === sign).map((p) => shortNames[p])
-        if (lagna === sign) occupants.unshift('ல')
+        const occ = planets.filter((p) => signOf(p) === sign)
+        const items = (lagna === sign ? ['L'] : []).concat(occ)
+        const sRoles = (!isD9 && marks?.signRoles[sign]) || []
+        const pRoles = (p) => (!isD9 && marks?.planetRoles[p]) || []
+        const per = occ.some((p) => pRoles(p).length) ? 2 : 3
         const lines = []
-        for (let i = 0; i < occupants.length; i += 3) lines.push(occupants.slice(i, i + 3).join('  '))
+        for (let i = 0; i < items.length; i += per) lines.push(items.slice(i, i + per))
+        const fill = sRoles.length === 2 ? 'url(#mk-both)' : sRoles.length ? MARK_STYLE[sRoles[0]].fill : '#fffaf0'
         return (
           <g key={sign}>
-            <rect x={x} y={y} width={CELL} height={CELL} fill="#fffaf0" stroke="#aa8556" strokeWidth="1" />
+            <rect x={x} y={y} width={CELL} height={CELL} fill={fill} stroke="#aa8556" strokeWidth="1" />
+            {sRoles.length > 0 && <rect x={x + 2.5} y={y + 2.5} width={CELL - 5} height={CELL - 5} fill="none" stroke={MARK_STYLE[sRoles[0]].color} strokeWidth="2.5" strokeDasharray={sRoles.length === 2 ? '7 4' : undefined} rx="3" className="mk-cell" />}
             <text x={x + 6} y={y + 17} fontSize="12" fill="#705a3b">{signs[sign]}</text>
-            {lines.map((line, i) => (
-              <text key={i} x={x + CELL / 2} y={y + 43 + i * 18} textAnchor="middle" fontSize="14" fontWeight="600" fill={lagna === sign && i === 0 ? '#a34a12' : '#172d50'}>{line}</text>
-            ))}
+            {lines.map((line, i) => line.map((p, j) => {
+              const cx = x + CELL / 2 + (j - (line.length - 1) / 2) * (per === 2 ? 42 : 31), cy = y + 43 + i * 21
+              if (p === 'L') return <text key={p} x={cx} y={cy} textAnchor="middle" fontSize="14" fontWeight="600" fill="#a34a12">ல</text>
+              const roles = pRoles(p)
+              if (!roles.length) return <text key={p} x={cx} y={cy} textAnchor="middle" fontSize="14" fontWeight="600" fill="#172d50">{shortNames[p]}</text>
+              const tip = roles.map((r) => MARK_STYLE[r].ta).join(' · ')
+              return (
+                <g key={p} className="mk-planet">
+                  <title>{`${shortNames[p]}: ${tip}`}</title>
+                  <rect x={cx - 19} y={cy - 14.5} width="38" height="20" rx="10" fill={MARK_STYLE[roles[0]].color} />
+                  <text x={cx} y={cy} textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#fff" textLength={shortNames[p].length > 2 ? 30 : undefined} lengthAdjust="spacingAndGlyphs">{shortNames[p]}</text>
+                  {roles.slice(1).map((r, d) => <circle key={r} cx={cx - ((roles.length - 2) * 7) / 2 + d * 7} cy={cy + 9.5} r="3" fill={MARK_STYLE[r].color} stroke="#fff" strokeWidth="0.8" />)}
+                </g>
+              )
+            }))}
+            {sRoles.length > 0 && <text x={x + CELL - 8} y={y + CELL - 9} textAnchor="end" fontSize="10.5" fontWeight="800" className="mk-tag" fill={MARK_STYLE[sRoles[0]].color}>{sRoles.map((r) => MARK_STYLE[r].tag).join(' + ')}</text>}
             {showT && <TransitMarks sign={sign} r={r} col={col} transit={transit} />}
           </g>
         )

@@ -3,6 +3,7 @@ import { nakName, planetName, signName, t } from '../lib/i18n.js'
 import DoshaSection from './DoshaSection.jsx'
 import { useState } from 'react'
 import SouthIndianChart, { useLiveTransit } from './SouthIndianChart.jsx'
+import { MARK_STYLE, chartMarks } from '../lib/chartMarks.js'
 
 export function modeLabel(chart) {
   if (!chart) return ''
@@ -11,6 +12,35 @@ export function modeLabel(chart) {
 }
 
 const TR_KEY = 'astro.transitOn'
+const MK_KEY = 'astro.chartMarks'
+
+/** Colour key for the முடக்கு / சூன்ய / யோகி … highlights, with each one's value for this chart. */
+function MarksLegend({ marks, lang }) {
+  const en = lang === 'en'
+  const P = (ps) => (ps.length ? ps.map((p) => planetName(lang, p)).join(', ') : (en ? 'no planet' : 'கிரகம் இல்லை'))
+  const S = (ss) => ss.map((x) => signName(lang, x)).join(', ')
+  const f = marks.facts
+  const val = {
+    mudakkuSign: `${S(f.mudakkuSign.signs)} · ${f.mudakkuSign.house}${en ? 'th house' : 'ம் பாவம்'}`,
+    soonyaSign: S(f.soonyaSign.signs),
+    avayogi: `${P(f.avayogi.planets)} (${nakName(lang, f.avayogi.nak)})`,
+    mudakkuLord: P(f.mudakkuLord.planets),
+    soonyaLord: P(f.soonyaLord.planets),
+    yogi: `${P(f.yogi.planets)} (${nakName(lang, f.yogi.nak)})`,
+    vainasika: `${nakName(lang, f.vainasika.nak)} – ${P(f.vainasika.planets)}`,
+    mudakkuStar: `${nakName(lang, f.mudakkuStar.nak)} – ${P(f.mudakkuStar.planets)}`,
+  }
+  return (
+    <ul className="mk-legend" aria-label={en ? 'Chart highlights' : 'கட்ட வண்ணக் குறிப்பு'}>
+      {Object.entries(MARK_STYLE).map(([k, m]) => (
+        <li key={k} className={`mk-${m.kind}`} style={{ '--mk': m.color, '--mkf': m.fill || m.color }}>
+          <i aria-hidden="true" />
+          <span><b>{en ? m.en : m.ta}</b> {val[k]}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 const fmtNow = (iso) => {
   const d = new Date(iso), z = (n) => String(n).padStart(2, '0')
   return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`
@@ -19,8 +49,11 @@ const fmtNow = (iso) => {
 export default function HoroscopeView({ chart, lang = 'ta' }) {
   const [trOn, setTrOn] = useState(() => localStorage.getItem(TR_KEY) !== '0')
   const transit = useLiveTransit(trOn && !!chart)
+  const [mkOn, setMkOn] = useState(() => localStorage.getItem(MK_KEY) !== '0')
   if (!chart) return null
   const toggleTr = () => { localStorage.setItem(TR_KEY, trOn ? '0' : '1'); setTrOn(!trOn) }
+  const marks = mkOn ? chartMarks(chart) : null
+  const toggleMk = () => { localStorage.setItem(MK_KEY, mkOn ? '0' : '1'); setMkOn(!mkOn) }
 
   const moon = chart.positions.Moon?.sign
   const isManual = chart.method === 'manual'
@@ -38,13 +71,19 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
       <div id="southCharts" className="south-charts">
         <div className="chart-panel">
           <h3>{en ? 'Rasi Chart (D1)' : 'ராசி கட்டம் (D1)'}</h3>
-          <SouthIndianChart chart={chart} kind="d1" transit={transit} />
+          <SouthIndianChart chart={chart} kind="d1" transit={transit} marks={marks} />
           <div className="transit-legend">
             {transit
               ? <span><i className="live-dot" /> <b className="transit-key">{en ? 'Green italic' : 'பச்சை சாய்வு எழுத்து'}</b> = {en ? 'live transit (outside the boxes)' : 'இப்போதைய கோச்சாரம் (கட்டத்துக்கு வெளியே)'} · {fmtNow(transit.at)} · (வ) = {en ? 'retrograde' : 'வக்ரம்'}</span>
               : <span>{trOn ? (en ? 'Loading transit…' : 'கோச்சாரம் கணிக்கிறது…') : (en ? 'Transit hidden' : 'கோச்சாரம் மறைக்கப்பட்டுள்ளது')}</span>}
             <button type="button" className="transit-toggle" onClick={toggleTr}>{trOn ? (en ? 'Hide transit' : 'கோச்சாரம் மறை') : (en ? 'Show transit' : 'கோச்சாரம் காட்டு')}</button>
           </div>
+          {chart.panchang && (
+            <div className="mk-box">
+              <button type="button" className="mk-toggle" aria-pressed={mkOn} onClick={toggleMk}>🎨 {mkOn ? (en ? 'Hide highlights' : 'வண்ணக் குறிப்பு மறை') : (en ? 'Show highlights (mudakku, soonya, yogi…)' : 'வண்ணக் குறிப்பு காட்டு (முடக்கு, சூன்யம், யோகி…)')}</button>
+              {marks && <MarksLegend marks={marks} lang={lang} />}
+            </div>
+          )}
         </div>
         <div className="chart-panel"><h3>{en ? 'Navamsa Chart (D9)' : 'நவாம்ச கட்டம் (D9)'}</h3><SouthIndianChart chart={chart} kind="d9" pad={!!transit} /></div>
       </div>
