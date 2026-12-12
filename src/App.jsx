@@ -19,7 +19,7 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.49'
+const VERSION = 'V1.50'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
@@ -89,9 +89,17 @@ export default function App() {
     setH()
     const ro = typeof ResizeObserver !== 'undefined' && bar ? new ResizeObserver(setH) : null
     ro?.observe(bar)
-    const onScroll = () => setShowTop(window.scrollY > 900)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { ro?.disconnect(); window.removeEventListener('scroll', onScroll) }
+    // No scroll listener (reading scrollY on every scroll event forced a layout each time):
+    // the button shows once a marker 900px below the top of the page leaves the screen.
+    const mark = document.createElement('div')
+    mark.setAttribute('aria-hidden', 'true')
+    mark.style.cssText = 'position:absolute;top:900px;left:0;width:1px;height:1px;pointer-events:none'
+    document.body.appendChild(mark)
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([e]) => setShowTop(!e.isIntersecting && e.boundingClientRect.top < 0))
+      : null
+    io?.observe(mark)
+    return () => { ro?.disconnect(); io?.disconnect(); mark.remove() }
   }, [])
   const toastTimer = useRef()
 
