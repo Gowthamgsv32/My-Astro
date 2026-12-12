@@ -251,4 +251,10 @@ html[data-theme=dark] .tg-item::before{background:linear-gradient(135deg,#c59039
 html[data-theme=dark] .tg-kind{color:#ffcf95;background:#4f3d17}
 html[data-theme=dark] .tg-map{background:#3d2e12;border:1px solid #785c28}
 html[data-theme=dark] .tg-deity{color:#f2d6a7}
+html[data-theme=dark] .dob-col.refine{border-color:#35246b;background:#180e31}
+html[data-theme=dark] .dob-refine{color:#a18ee3}
+html[data-theme=dark] .dob-col{border:1px solid #745927;background:#362910}
+html[data-theme=dark] .dob-col b.ok{color:#9ef1bd}
+html[data-theme=dark] .dob-col b.near{color:#fdce8b}
+html[data-theme=dark] .dob-col b.off{color:#f08686}
 }

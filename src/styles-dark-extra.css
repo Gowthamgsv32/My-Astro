@@ -44,3 +44,7 @@ html[data-theme=dark] .tg-map{background:#3a2c12;border-color:#6b5222}
 html[data-theme=dark] .tg-deity{color:#f0d49a}
 html[data-theme=dark] .today-temples li{background:#2c2312;border-color:#5a4520}
 html[data-theme=dark] .today-temples li>span{color:#ffd99a}
+html[data-theme=dark] .dob-col{background:#2c2312;border-color:#5a4520}
+html[data-theme=dark] .dob-col.exact{background:transparent;border-color:#3a3a5a}
+html[data-theme=dark] .dob-col b.ok{color:#6ee7a0}html[data-theme=dark] .dob-col b.near{color:#fcd34d}html[data-theme=dark] .dob-col b.off{color:#fca5a5}
+html[data-theme=dark] .dob-col.refine{background:#231d3d;border-color:#4b3d8a}html[data-theme=dark] .dob-refine{color:#c4b5fd}

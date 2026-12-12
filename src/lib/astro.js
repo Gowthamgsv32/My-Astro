@@ -196,6 +196,7 @@ export async function panchangOnDate(dateStr, { lat = 13.0827, lon = 80.2707, ti
     date: dateStr, weekday: new Date(dateStr + 'T00:00:00Z').getUTCDay(),
     tithi: Math.floor(mod(moon - sun) / 12), yoga: Math.floor(mod(sun + moon) / (360 / 27)),
     nakshatra: Math.floor(moon / (360 / 27)) % 27, sunSign: Math.floor(sun / 30),
+    sunNak: Math.floor(sun / (360 / 27)) % 27, sunDeg: sun % 30, moonSign: Math.floor(moon / 30),
     monthStart: Math.floor(prevSun / 30) !== Math.floor(sun / 30),
     sunrise: new Date((rise - 2440587.5) * 86400000).toISOString(),
   }
