@@ -1658,3 +1658,33 @@ html[data-theme=dark] .dosha-remedy{background:#2c230d;border-color:#7a5d22;colo
 .age-band small{flex:1 1 260px;color:var(--muted,#5d5a73)}
 .age-band label{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
 .age-hidden{margin:6px 0 0;font-size:12.5px;color:#7a6a9a;font-style:italic}
+
+/* முதல் பார்வை பலன் */
+.quick-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.quick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.quick-actions button,.quick-actions .button{font-size:13.5px;padding:8px 12px;text-decoration:none}
+.quick-actions .wa{background:#1fa855;color:#fff;border-color:#1fa855}
+.cview-btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:6px}
+.q-card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;border-top:4px solid var(--brand)}
+.q-card h3{margin:0 0 8px;font-size:16.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q-card ul{margin:0;padding-left:18px;line-height:1.7;font-size:15px;display:grid;gap:6px}
+.q-card p{margin:6px 0;line-height:1.65}
+.q-nature{border-top-color:#7c5cff}.q-family{border-top-color:#e0699b}.q-now{border-top-color:#f2a516}
+.q-past{border-top-color:#1b9aaa}.q-next{border-top-color:#2f9e5b}.q-luck{border-top-color:#c9a227}
+.q-now .tone-bad{color:#a5372a}.q-now .tone-good{color:#1d7a46}
+.q-tip{font-size:12.5px;color:var(--muted)}
+.q-score{font-size:12px;background:#e6f7ee;color:#11704a;border-radius:999px;padding:2px 8px}
+.q-mark{display:inline-flex;gap:6px;margin-left:6px;vertical-align:middle}
+.q-mark button{font-size:12px;padding:2px 8px;border-radius:999px}
+.q-mark button.on.yes{background:#1d7a46;color:#fff;border-color:#1d7a46}
+.q-mark button.on.no{background:#a5372a;color:#fff;border-color:#a5372a}
+.luck-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.luck-row span{background:#faf6e8;border-radius:12px;padding:8px;text-align:center;display:grid;gap:2px}
+.luck-row small{color:var(--muted);font-size:11.5px}.luck-row b{font-size:14px}
+@media print{.quick-actions,.q-mark,.q-tip{display:none!important}.q-card{break-inside:avoid}}
+/* வாடிக்கையாளர் பார்வை: no sources, PDF names, rule IDs or working notes; slightly bigger text */
+body.customer-view #results li small,body.customer-view .kp-src,body.customer-view .rx-src,body.customer-view .source-text,
+body.customer-view #results .result-block>p.muted,body.customer-view #results .hint,body.customer-view .kp-chips,
+body.customer-view .q-tip{display:none!important}
+body.customer-view #results .result-block{font-size:1.05em}

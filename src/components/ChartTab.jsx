@@ -10,6 +10,7 @@ import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
 import KarakaPalanSection from './KarakaPalanSection.jsx'
+import QuickReadingSection from './QuickReadingSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import TithiSoonyaSection from './TithiSoonyaSection.jsx'
 import SimpleRemediesSection from './SimpleRemediesSection.jsx'
@@ -86,6 +87,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
               <button type="button" className="pop-close" onClick={call.onClose} aria-label="மூடு">✕ மூடு</button>
             </div>
           )}
+          <QuickReadingSection chart={chart} name={heroName} lang={lang} />
           <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
           <RxSection chart={chart} />
           <GocharaSection chart={chart} lang={lang} />

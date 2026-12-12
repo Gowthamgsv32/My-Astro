@@ -219,14 +219,14 @@ export function karakaPalan(chart, extra, { age = ageOf(chart) } = {}) {
     const A = plural(R) ? 'அவர்கள்' : 'அவர்'
     const dig = dignity(p, at.sign)
     const items = []
-    const add = (kind, text, source) => { if (text && keep(text)) items.push({ kind, text, source }) }
+    const add = (kind, text, source, more) => { if (text && keep(text)) items.push({ kind, text, source, ...more }) }
     const strength = dig === 'உச்சம்' || dig === 'ஆட்சி' ? ` (${PN[p]} ${dig} – இந்தப் பலன் வலுவாகக் கிடைக்கும்)` : dig === 'நீச்சம்' ? ` (${PN[p]} நீச்சம் – பலன் குறைவாக அல்லது தாமதமாக)` : ''
 
     // 1. the planet's people in this house
     const hr = HOUSE_REL[h]
     const same = hr && R.some((r) => sameRel(r, hr))
     if (same) add('rel', `${PN[p]} – ${R[0]} காரகன் – தன் காரக பாவமான ${h}-ம் பாவத்திலேயே: ${R[0]} விஷயம் வாழ்க்கையில் முக்கிய இடம் பெறும்${strength}.`, `${SRC_PLANET} + ${SRC_BHAVA}`)
-    else add('rel', `${PN[p]} (${Rs}) ${h}-ம் பாவத்தில் (${BHAVA[h]}): ${REL_IN_HOUSE[h](Rs, A)}${strength}.`, `${SRC_PLANET} + ${SRC_BHAVA}`)
+    else add('rel', `${PN[p]} (${Rs}) ${h}-ம் பாவத்தில் (${BHAVA[h]}): ${REL_IN_HOUSE[h](Rs, A)}${strength}.`, `${SRC_PLANET} + ${SRC_BHAVA}`, { short: `${REL_IN_HOUSE[h](Rs, A)}.` })
     if (h === 12 || h === 8 || h === 6) add('rel', `${PN[p]} மறைவு ஸ்தானத்தில் (${h}) – ${R[0]} வழி ஆதரவு தேவையான நேரத்தில் கிடைப்பது சற்று கடினம்; நேரடியாக அணுகி உறவைப் பேணவும்.`, 'பொது விதி (6 / 8 / 12 மறைவு)')
 
     // 2. the house's person coloured by the planet

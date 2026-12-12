@@ -276,4 +276,11 @@ html[data-theme=dark] .age-band{background:#0f2033;border:1px solid #224266}
 html[data-theme=dark] .age-band.off{background:#1a112f}
 html[data-theme=dark] .age-band small{color:var(--muted,#b6b4c5)}
 html[data-theme=dark] .age-hidden{color:#aca2c1}
+html[data-theme=dark] .q-card{background:#120f24}
+html[data-theme=dark] .q-now{border-top-color:#a98138}
+html[data-theme=dark] .q-luck{border-top-color:#b2953b}
+html[data-theme=dark] .q-now .tone-bad{color:#e69b92}
+html[data-theme=dark] .q-now .tone-good{color:#a3ebc3}
+html[data-theme=dark] .q-score{background:#143d27;color:#a4f3d4}
+html[data-theme=dark] .luck-row span{background:#3b3211}
 }

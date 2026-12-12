@@ -1,5 +1,6 @@
 // Result sections of a horoscope: [id, [Tamil, English], shown-for-chart, icon path, short note].
 export const SECTIONS = [
+  ['sec-quick', ['முதல் பார்வை பலன்', 'Quick Reading'], () => true, 'M13 2L4 14h7l-1 8 9-12h-7z', 'வாடிக்கையாளரிடம் முதலில் சொல்ல'],
   ['sec-combined', ['ஒருங்கிணைந்த பலன்', 'Combined Palan'], (c) => Number.isInteger(c.ascSign), 'M12 3l2.4 5 5.6.6-4.2 3.8 1.2 5.5L12 15.2 6.9 17.9l1.2-5.5L3.9 8.6 9.6 8z', 'கிரகம் + பாவம் + நட்சத்திரம் → பலன், பரிகாரம்'],
   ['sec-rx', ['பரிகார சீட்டு', 'Remedy Rx'], () => true, 'M6 3h7a4 4 0 0 1 0 8H6zM6 3v18M10 11l8 10M18 13l-6 8', 'மருந்துச் சீட்டு போல பரிகாரம் எழுது'],
   ['sec-gochara', ['கோச்சார பலன்', 'Transit Palan'], (c) => Number.isInteger(c.positions?.Moon?.sign), 'M12 3v2m0 14v2M5 12H3m18 0h-2M6.3 6.3l1.4 1.4m8.6 8.6 1.4 1.4M6.3 17.7l1.4-1.4m8.6-8.6 1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'இன்றைய கிரக சஞ்சாரம், சனி, குரு, சந்திராஷ்டமம்'],
