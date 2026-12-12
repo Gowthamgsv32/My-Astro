@@ -14,6 +14,7 @@ createRoot(document.getElementById('root')).render(
 )
 
 // Installable app + offline use (production build only).
+try { sessionStorage.removeItem('astro.retry') } catch { /* private mode */ }
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}))
 }

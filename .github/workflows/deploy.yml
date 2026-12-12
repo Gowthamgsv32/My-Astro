@@ -25,6 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Encrypt the site for the people listed in the SITE_USERS secret (one "email password" per line).
+      # Fails, and so publishes nothing, when the secret is missing.
+      - run: node scripts/encrypt-site.mjs
+        env:
+          SITE_USERS: ${{ secrets.SITE_USERS }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

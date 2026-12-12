@@ -741,7 +741,7 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .view-switch{display:flex;margin-top:8px;padding:3px;border-radius:999px;background:#ffffff10;gap:2px}
 .view-switch button{flex:1;border:0;border-radius:999px;background:none;color:#bdb5ea;padding:5px 8px;font-size:12px;font-weight:700}
 .view-switch button.on{background:#fff;color:var(--brand-ink)}
-.side-foot{margin-top:auto;display:flex;gap:8px;padding-top:10px;border-top:1px solid #ffffff14}
+.side-foot{margin-top:auto;display:flex;gap:8px;padding-top:10px;border-top:1px solid #ffffff14;flex-wrap:wrap}
 .side-foot .ghost{flex:1;text-align:center;background:#ffffff10;border:1px solid #ffffff26;color:#fff;border-radius:999px;padding:8px 10px;font-size:13px}
 .side-backdrop{display:none}
 .topbar{display:none}

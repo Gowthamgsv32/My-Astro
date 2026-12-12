@@ -1,0 +1,62 @@
+// Encrypts the built site (dist/) so only people on the access list can open it.
+//
+// SITE_USERS (a GitHub Actions secret, never committed): one person per line, "email password".
+// Every build makes a fresh random content key K; the app's code, data and images are AES-GCM
+// encrypted with K, and K is wrapped for each person with a key derived from their password
+// (PBKDF2-SHA256). dist/index.html becomes a login page; sw.js decrypts files in the browser.
+// Removing a line from SITE_USERS and redeploying shuts that person out.
+import { webcrypto as crypto } from 'node:crypto'
+import { copyFileSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+
+const DIST = new URL('../dist/', import.meta.url).pathname
+const ITER = 310000
+const users = (process.env.SITE_USERS || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+  .map((l) => { const m = l.match(/^(\S+?)[\s:]+(.+)$/); return m && { email: m[1].toLowerCase(), password: m[2].trim() } })
+if (!users.length || users.some((u) => !u || !u.email.includes('@') || u.password.length < 6)) {
+  console.error('SITE_USERS is missing or malformed (one "email password" per line, password ≥ 6 characters). Refusing to publish an unprotected site.')
+  process.exit(1)
+}
+
+const b64 = (u8) => Buffer.from(u8).toString('base64')
+const enc = new TextEncoder()
+const userId = async (email) => Buffer.from(await crypto.subtle.digest('SHA-256', enc.encode('my-astro:' + email))).toString('hex')
+const seal = async (key, data) => {
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data))
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out
+}
+
+const raw = crypto.getRandomValues(new Uint8Array(32))
+const K = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt'])
+
+// Files that hold the app or the PDF-derived data. Fonts, icons, the OCR engine and the
+// Swiss Ephemeris wasm are third-party / harmless and stay plain.
+const SKIP = /^(index\.html$|404\.html$|ocr\/|icon-|manifest\.webmanifest$|sw\.js$|agathiyar|.*\.woff2$|.*\.wasm$)/
+const ENCRYPT = /\.(js|css|json|html|jpe?g|png)$/
+writeFileSync(join(DIST, 'app.html'), readFileSync(join(DIST, 'index.html'), 'utf8')
+  .replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />\n    <script>window.__ASTRO_LOCKED__ = true</script>'))
+const files = []
+const walk = (dir) => readdirSync(dir).forEach((f) => {
+  const p = join(dir, f)
+  if (statSync(p).isDirectory()) return walk(p)
+  const rel = relative(DIST, p).split('\\').join('/')
+  if (SKIP.test(rel) || !ENCRYPT.test(rel)) return
+  files.push(rel)
+})
+walk(DIST)
+for (const rel of files) writeFileSync(join(DIST, rel), await seal(K, readFileSync(join(DIST, rel))))
+
+const list = []
+for (const u of users) {
+  // Salt fixed per email, so a person stays logged in across deploys while their password is unchanged.
+  const salt = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('my-astro-salt:' + u.email))).slice(0, 16)
+  const base = await crypto.subtle.importKey('raw', enc.encode(u.password), 'PBKDF2', false, ['deriveKey'])
+  const pk = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt'])
+  list.push({ id: await userId(u.email), s: b64(salt), i: ITER, w: b64(await seal(pk, raw)) })
+}
+list.sort((a, b) => a.id.localeCompare(b.id))
+writeFileSync(join(DIST, 'access.json'), JSON.stringify({ v: 1, build: Date.now(), files, users: list }))
+copyFileSync(new URL('./login.html', import.meta.url).pathname, join(DIST, 'index.html'))
+writeFileSync(join(DIST, '404.html'), readFileSync(join(DIST, 'index.html')))
+console.log(`Encrypted ${files.length} files for ${list.length} user(s).`)

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#1d1550" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>My Astrology AI – உள்நுழைவு</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, 'Noto Sans Tamil', sans-serif; background: linear-gradient(160deg, #1d1550, #3b2a86); color: #1d1550; padding: 16px }
+  form { width: 100%; max-width: 360px; background: #fff; border-radius: 20px; padding: 26px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.35) }
+  h1 { margin: 0 0 4px; font-size: 21px }
+  p { margin: 0 0 18px; color: #5d5a73; font-size: 14px }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px }
+  input { width: 100%; padding: 11px 12px; border: 1px solid #c9c4e0; border-radius: 10px; font-size: 16px }
+  button { margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #c9932e; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer }
+  button:disabled { opacity: .6 }
+  .msg { min-height: 20px; margin-top: 12px; font-size: 14px; color: #b3261e }
+  .ok { color: #1d7a3a }
+</style>
+</head>
+<body>
+<form id="f" autocomplete="on">
+  <h1>🔒 My Astrology AI</h1>
+  <p>அனுமதி பெற்றவர்கள் மட்டும் உள்நுழையலாம்.</p>
+  <label for="em">Email</label>
+  <input id="em" type="email" autocomplete="username" required />
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" required />
+  <button id="go" type="submit">உள்நுழை</button>
+  <div id="msg" class="msg" role="status"></div>
+</form>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id)
+  const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg' + (ok ? ' ok' : '') }
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+  const enc = new TextEncoder()
+  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+  const idb = (fn) => new Promise((res, rej) => {
+    const r = indexedDB.open('astro-lock', 1)
+    r.onupgradeneeded = () => r.result.createObjectStore('kv')
+    r.onerror = () => rej(r.error)
+    r.onsuccess = () => { const tx = r.result.transaction('kv', 'readwrite'); const q = fn(tx.objectStore('kv')); tx.oncomplete = () => res(q.result); tx.onerror = () => rej(tx.error) }
+  })
+  if (!('serviceWorker' in navigator) || !window.crypto?.subtle) { msg('இந்த browser-ல் திறக்க முடியாது. Chrome / Safari-ன் புதிய பதிப்பைப் பயன்படுத்தவும்.'); $('go').disabled = true; return }
+  const swReady = navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(() => navigator.serviceWorker.controller || new Promise((res) => {
+    navigator.serviceWorker.addEventListener('controllerchange', () => res(navigator.serviceWorker.controller), { once: true })
+    setTimeout(() => res(null), 4000)
+  }))
+  const enter = () => swReady.then((c) => { c?.postMessage('auth-changed'); location.replace('./' + location.search + location.hash) })
+
+  // Already logged in on this device (e.g. after a hard reload that skipped the service worker).
+  const params = new URLSearchParams(location.search)
+  idb((s) => s.get('auth')).then((a) => {
+    if (!a) return
+    if (params.has('locked')) { msg('உங்கள் அனுமதி நீக்கப்பட்டது அல்லது password மாற்றப்பட்டது. மீண்டும் உள்நுழையவும்.'); return }
+    if (!sessionStorage.getItem('astro.retry')) { sessionStorage.setItem('astro.retry', '1'); msg('திறக்கிறது…', true); enter() }
+    else { sessionStorage.removeItem('astro.retry'); msg('மீண்டும் உள்நுழையவும்.') }
+  }).catch(() => {})
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault()
+    $('go').disabled = true; msg('சரிபார்க்கிறது…', true)
+    try {
+      const email = $('em').value.trim().toLowerCase()
+      const id = hex(await crypto.subtle.digest('SHA-256', enc.encode('my-astro:' + email)))
+      const acc = await (await fetch('./access.json', { cache: 'no-store' })).json()
+      const u = acc.users.find((x) => x.id === id)
+      const base = await crypto.subtle.importKey('raw', enc.encode($('pw').value), 'PBKDF2', false, ['deriveKey'])
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: u ? b64(u.s) : new Uint8Array(16), iterations: u ? u.i : 310000 },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
+      if (!u) throw new Error('no user')
+      const w = b64(u.w)
+      await crypto.subtle.decrypt({ name: 'AES-GCM', iv: w.slice(0, 12) }, key, w.slice(12))
+      await idb((s) => s.put({ id, key }, 'auth'))
+      sessionStorage.removeItem('astro.retry')
+      msg('வரவேற்கிறோம்! திறக்கிறது…', true)
+      enter()
+    } catch {
+      msg('Email அல்லது password தவறு, அல்லது உங்களுக்கு அனுமதி இல்லை.')
+      $('go').disabled = false
+    }
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,25 +1,103 @@
-// Offline support: pages network-first (always the latest deploy when online),
-// other same-origin files served from cache and refreshed in the background.
-const CACHE = 'astro-ai-v1'
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html'])).catch(() => {}))
-  self.skipWaiting()
+// Service worker: offline cache + decryption of the protected build.
+// When access.json exists (deployed build, see scripts/encrypt-site.mjs) the listed files are
+// AES-GCM encrypted. After login the page stores the person's id and password-derived key
+// (non-extractable) in IndexedDB; here that key unwraps the build's content key and every
+// listed file is decrypted on the way to the page. Without a valid login only the login page loads.
+const CACHE = 'astro-ai-v2'
+const SCOPE = new URL('./', self.location.href).href
+const TYPES = { js: 'text/javascript', css: 'text/css', json: 'application/json', html: 'text/html; charset=utf-8', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' }
+
+const idbGet = (k) => new Promise((res) => {
+  const r = indexedDB.open('astro-lock', 1)
+  r.onupgradeneeded = () => r.result.createObjectStore('kv')
+  r.onerror = () => res(null)
+  r.onsuccess = () => { const q = r.result.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null) }
 })
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+const open = (key, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12))
+
+async function loadAccess() {
+  try {
+    const r = await fetch(SCOPE + 'access.json', { cache: 'no-store' })
+    if (r.status === 404) return null
+    if (r.ok) { (await caches.open(CACHE)).put(SCOPE + 'access.json', r.clone()); return r.json() }
+  } catch { /* offline */ }
+  const hit = await caches.match(SCOPE + 'access.json')
+  return hit ? hit.json() : undefined
+}
+
+// state: { open } (unencrypted build) | { files, key|null }
+let statePromise = null
+function getState(fresh) {
+  if (!statePromise || fresh) {
+    statePromise = (async () => {
+      const acc = await loadAccess()
+      if (acc === null) return { open: true }
+      if (!acc) return { files: new Set(), key: null }
+      const files = new Set(acc.files)
+      const auth = await idbGet('auth')
+      const u = auth && acc.users.find((x) => x.id === auth.id)
+      if (!u) return { files, key: null }
+      try {
+        const raw = await open(auth.key, b64(u.w))
+        return { files, key: await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']) }
+      } catch { return { files, key: null } }
+    })()
+  }
+  return statePromise
+}
+
+async function decrypted(st, rel) {
+  const url = SCOPE + rel
+  const c = await caches.open(CACHE)
+  const ext = rel.split('.').pop().toLowerCase()
+  const respond = (buf) => new Response(buf, { headers: { 'Content-Type': TYPES[ext] || 'application/octet-stream' } })
+  const hit = await c.match(url)
+  if (hit) {
+    try {
+      const out = respond(await open(st.key, new Uint8Array(await hit.arrayBuffer())))
+      fetch(url, { cache: 'no-cache' }).then((r) => r.ok && c.put(url, r)).catch(() => {})
+      return out
+    } catch { /* cached copy is from an older build */ }
+  }
+  const r = await fetch(url, { cache: 'no-cache' })
+  if (!r.ok) return r
+  c.put(url, r.clone())
+  return respond(await open(st.key, new Uint8Array(await r.arrayBuffer())))
+}
+
+const network = (req, key) => fetch(req).then((res) => {
+  if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key || req, copy)) }
+  return res
+}).catch(() => caches.match(key || req))
+
+self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
 })
+self.addEventListener('message', (e) => { if (e.data === 'auth-changed') statePromise = null })
+
 self.addEventListener('fetch', (e) => {
   const req = e.request
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
+  if (req.method !== 'GET' || !req.url.startsWith(SCOPE)) return
+  const rel = new URL(req.url).pathname.slice(new URL(SCOPE).pathname.length)
+  if (rel === 'access.json' || rel === 'sw.js') return
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((res) => {
-      const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res
-    }).catch(() => caches.match('./index.html')))
+    e.respondWith(getState(true).then((st) => {
+      if (st.open) return network(req, SCOPE + 'index.html')
+      if (st.key) return decrypted(st, 'app.html').catch(() => network(SCOPE + 'index.html'))
+      return network(SCOPE + 'index.html')
+    }))
     return
   }
-  e.respondWith(caches.open(CACHE).then(async (c) => {
-    const hit = await c.match(req)
-    const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res }).catch(() => hit)
-    return hit || net
+  e.respondWith(getState(false).then((st) => {
+    if (!st.open && st.files.has(rel)) {
+      return st.key ? decrypted(st, rel) : new Response('Locked', { status: 403 })
+    }
+    return caches.open(CACHE).then(async (c) => {
+      const hit = await c.match(req)
+      const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res }).catch(() => hit)
+      return hit || net
+    })
   }))
 })
