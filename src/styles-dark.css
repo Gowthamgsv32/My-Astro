@@ -127,6 +127,13 @@ html[data-theme=dark] .karaka-chips button{border-color:#2b1f5d}
 html[data-theme=dark] .karaka-now{background:linear-gradient(135deg,#32260f,#190e31);border:1px solid #655127}
 html[data-theme=dark] .karaka-now-card{background:#120f24}
 html[data-theme=dark] .karaka-now-card h4 span{color:#ffde9b;background:#483815}
+html[data-theme=dark] .kp-main{background:#1a0d2c}
+html[data-theme=dark] .kp-card{background:#120f24}
+html[data-theme=dark] .kp-tag{background:#1b1038;color:#9a8ce0}
+html[data-theme=dark] .kp-pdf .kp-tag{background:#443514;color:#ffda95}
+html[data-theme=dark] .kp-star .kp-tag{background:#112b3b;color:#96d5f9}
+html[data-theme=dark] .kp-join .kp-tag{background:#143d27;color:#a4f3d4}
+html[data-theme=dark] .kp-thing .kp-tag{background:#191534;color:#b7b2d5}
 html[data-theme=dark] .karaka-card{background:#120f24}
 html[data-theme=dark] .karaka-house,html[data-theme=dark] .karaka-star{color:#bec2d4}
 html[data-theme=dark] .karaka-box{background:#0c0c2a}

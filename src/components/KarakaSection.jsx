@@ -33,7 +33,7 @@ export default function KarakaSection({ chart, lang }) {
 
   return (
     <section id="sec-karaka" className="result-block karaka">
-      <h2 className="result-title">காரகத்துவ பலன் – எந்த கிரகம் எதைக் குறிக்கும்?</h2>
+      <h2 className="result-title">காரகத்துவம் – எந்த கிரகம் எதைக் குறிக்கும்?</h2>
 
       {lords.length > 0 && (
         <div className="karaka-now">

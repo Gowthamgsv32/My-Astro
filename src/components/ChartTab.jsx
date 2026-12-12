@@ -9,6 +9,7 @@ import { sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
+import KarakaPalanSection from './KarakaPalanSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import TithiSoonyaSection from './TithiSoonyaSection.jsx'
 import SimpleRemediesSection from './SimpleRemediesSection.jsx'
@@ -113,6 +114,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <HoroscopeView chart={chart} lang={lang} />
           <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
           <KarakaSection chart={chart} lang={lang} />
+          <KarakaPalanSection chart={chart} lang={lang} />
           <BhavaSection chart={chart} lang={lang} />
           <PanchangaPalanSection chart={chart} lang={lang} />
           <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
