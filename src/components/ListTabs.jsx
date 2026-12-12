@@ -17,25 +17,3 @@ export function ReportsTab({ hidden, reports, onDelete }) {
     </section>
   )
 }
-
-export function CustomersTab({ hidden, customers, onLoad, onDelete }) {
-  return (
-    <section id="customers" className={`tab${hidden ? ' hidden' : ''}`}>
-      <article>
-        <h2>Saved Customers</h2>
-        {customers.length ? customers.map((c) => (
-          <div className="item" key={c.id}>
-            <div>
-              <b>{c.name}</b>
-              <p>{c.dob} {c.time} • {c.chart ? 'Chart saved' : 'No chart'}</p>
-            </div>
-            <div className="actions">
-              <button onClick={() => onLoad(c)}>Load</button>
-              <button className="danger" onClick={() => onDelete(c.id)}>Delete</button>
-            </div>
-          </div>
-        )) : <p className="muted">Customers இல்லை.</p>}
-      </article>
-    </section>
-  )
-}

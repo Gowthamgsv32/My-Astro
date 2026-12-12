@@ -11,6 +11,7 @@ import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
 import KarakaPalanSection from './KarakaPalanSection.jsx'
 import QuickReadingSection from './QuickReadingSection.jsx'
+import ProblemSolverSection from './ProblemSolverSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import TithiSoonyaSection from './TithiSoonyaSection.jsx'
 import SimpleRemediesSection from './SimpleRemediesSection.jsx'
@@ -35,7 +36,7 @@ import { rahuTransit, signs } from '../lib/astro.js'
 
 const TodayPanchangM = memo(TodayPanchang)
 
-export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onPanchang }) {
+export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onPanchang, customer, onAddNote }) {
   const [transitSign, setTransitSign] = useState('')
   const [category, setCategory] = useState('')
 
@@ -51,10 +52,10 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
   // App re-creates its handlers on every render; the results below call the latest ones through
   // this ref so the (large) results tree can be memoized and is not rebuilt on each keystroke.
   const fns = useRef({})
-  fns.current = { onSaveCustomer, onPredict, onSaveReport, onOpen, onClose, onPanchang }
+  fns.current = { onSaveCustomer, onPredict, onSaveReport, onOpen, onClose, onPanchang, onAddNote }
   const call = useMemo(() => {
     const f = (k) => (...a) => fns.current[k](...a)
-    return { onSaveCustomer: f('onSaveCustomer'), onPredict: f('onPredict'), onSaveReport: f('onSaveReport'), onOpen: f('onOpen'), onClose: f('onClose'), onPanchang: f('onPanchang') }
+    return { onSaveCustomer: f('onSaveCustomer'), onPredict: f('onPredict'), onSaveReport: f('onSaveReport'), onOpen: f('onOpen'), onClose: f('onClose'), onPanchang: f('onPanchang'), onAddNote: f('onAddNote') }
   }, [])
   const heroName = chart?.name || form.name
 
@@ -88,6 +89,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             </div>
           )}
           <QuickReadingSection chart={chart} name={heroName} lang={lang} />
+          <ProblemSolverSection chart={chart} name={heroName} customer={customer} onAddNote={call.onAddNote} />
           <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
           <RxSection chart={chart} />
           <GocharaSection chart={chart} lang={lang} />
@@ -128,7 +130,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
       </article>
       {!openSec && <RxFab chart={chart} onOpen={() => (view === 'popup' ? call.onOpen('sec-rx') : document.getElementById('sec-rx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />}
     </div>
-  ), [chart, heroName, lang, view, openSec, prediction, transitSign, category, todayRahu, call])
+  ), [chart, heroName, lang, view, openSec, prediction, transitSign, category, todayRahu, call, customer])
 
   return (
     <section id="chart" className={`tab${hidden ? ' hidden' : ''}`}>

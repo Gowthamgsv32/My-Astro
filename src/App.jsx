@@ -9,7 +9,8 @@ import { sectionsFor } from './lib/sections.js'
 import KarakaTab from './components/KarakaTab.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import PanchangTab from './components/PanchangTab.jsx'
-import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
+import { ReportsTab } from './components/ListTabs.jsx'
+import CustomersTab, { dueCount } from './components/CustomersTab.jsx'
 import PoruthamTab from './components/PoruthamTab.jsx'
 import BabyNameTab from './components/BabyNameTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
@@ -19,7 +20,7 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.52'
+const VERSION = 'V1.53'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
@@ -28,7 +29,7 @@ const TABS = [
   ['karaka', 'காரகத்துவம்', 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8zM5 21h14'],
   ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
   ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
-  ['customers', 'Customers', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6'],
+  ['customers', 'வாடிக்கையாளர் பதிவேடு', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6'],
   ['knowledge', 'PDF Knowledge', 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5'],
 ]
 const asset = (file) => `${import.meta.env.BASE_URL}${file}`
@@ -46,6 +47,7 @@ export default function App() {
   const [form, setForm] = useState(emptyBirthForm)
   const [busy, setBusy] = useState(false)
   const [chart, setChartState] = useState(null)
+  const [currentId, setCurrentId] = useState(null)
   const [prediction, setPrediction] = useState(null)
   const [library, setLibrary] = useState([])
   const [reviewed, setReviewed] = useState([])
@@ -138,6 +140,8 @@ export default function App() {
     setBusy(true)
     try {
       const data = await calculateChart({ ...bt, tz: f.place.tz, offset: f.offset, lat: f.place.lat, lon: f.place.lon })
+      const match = db.customers.find((c) => c.name === f.name.trim() && c.dob === bt.date && c.time === bt.time)
+      setCurrentId(match?.id || null)
       setChart({ ...data, name: f.name.trim(), gender: f.gender, lat: +f.place.lat, lon: +f.place.lon, birthPlace: f.place.name, birthTime: f.hour.padStart(2, '0') + ':' + f.minute.padStart(2, '0') + ' ' + f.ampm })
       setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' }), 50)
     } catch (e) {
@@ -147,18 +151,42 @@ export default function App() {
     }
   }
 
-  const saveCustomer = () => {
-    const name = form.name.trim()
-    if (!name) return notify('பெயரை உள்ளிடவும்', true)
+  /** The customer record for the form as it is now (not saved). */
+  const newCustomer = () => {
     const bt = birthDateTime(form)
-    const customer = {
-      id: uid(), name, gender: form.gender, dob: bt?.date || '', time: bt?.time || '', offset: chart?.utcOffset || form.offset,
+    return {
+      id: uid(), name: form.name.trim(), gender: form.gender, dob: bt?.date || '', time: bt?.time || '', offset: chart?.utcOffset || form.offset,
       tz: form.place?.tz || null, lang: form.lang,
       birthPlace: form.place?.name || form.placeText, lat: form.place?.lat ?? null, lon: form.place?.lon ?? null,
-      chart: chart ? structuredClone(chart) : null, created: new Date().toISOString(),
+      chart: chart ? structuredClone(chart) : null, created: new Date().toISOString(), phone: '', notes: [], family: [],
     }
-    if (updateDb((d) => ({ ...d, customers: [customer, ...d.customers] }))) notify('Customer saved')
   }
+
+  const saveCustomer = () => {
+    if (!form.name.trim()) return notify('பெயரை உள்ளிடவும்', true)
+    if (currentId && db.customers.some((c) => c.id === currentId)) {
+      if (updateDb((d) => ({ ...d, customers: d.customers.map((c) => (c.id === currentId ? { ...c, chart: chart ? structuredClone(chart) : c.chart } : c)) }))) notify('ஏற்கனவே பதிவேட்டில் உள்ளார் – ஜாதகம் புதுப்பிக்கப்பட்டது')
+      return
+    }
+    const customer = newCustomer()
+    if (updateDb((d) => ({ ...d, customers: [customer, ...d.customers] }))) { setCurrentId(customer.id); notify('Customer saved') }
+  }
+
+  /** Add a consultation note to the customer of the chart on screen (saving the customer first if needed). */
+  const addNote = (note) => {
+    const n = { id: uid(), date: new Date().toISOString().slice(0, 10), done: false, ...note }
+    const known = currentId && db.customers.some((c) => c.id === currentId)
+    if (!known && !form.name.trim()) { notify('முதலில் பெயரை உள்ளிடவும்', true); return false }
+    const fresh = known ? null : newCustomer()
+    const ok = updateDb((d) => ({
+      ...d,
+      customers: fresh ? [{ ...fresh, notes: [n] }, ...d.customers] : d.customers.map((c) => (c.id === currentId ? { ...c, notes: [n, ...(c.notes || [])] } : c)),
+    }))
+    if (ok) { if (fresh) setCurrentId(fresh.id); notify('பதிவேட்டில் சேர்க்கப்பட்டது') }
+    return ok
+  }
+
+  const updateCustomer = (id, fn) => updateDb((d) => ({ ...d, customers: d.customers.map((c) => (c.id === id ? fn(c) : c)) }))
 
   const loadCustomer = (c) => {
     const hasPlace = c.lat != null && c.lon != null && c.birthPlace
@@ -170,9 +198,11 @@ export default function App() {
     }
     setForm(f)
     setTab('chart')
+    setCurrentId(c.id)
     // Recalculate automatic charts so older saved customers also get panchang and dasa.
     if (place && c.dob && c.time && c.chart?.method !== 'manual') generate(f)
     else setChart(c.chart)
+    setCurrentId(c.id)
     notify('Customer loaded')
   }
 
@@ -225,6 +255,8 @@ export default function App() {
     }
   }
 
+  const due = dueCount(db.customers)
+
   return (
     <>
       <aside className={`sidebar${drawer ? ' open' : ''}`} aria-label="பக்க மெனு">
@@ -241,6 +273,7 @@ export default function App() {
             <div key={id} className="side-group">
               <button className={tab === id ? 'selected' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTab(id)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}
+                {id === 'customers' && due > 0 && <span className="side-badge" title="இன்று கவனிக்க வேண்டியவை">{due}</span>}
               </button>
               {id === 'chart' && chart && (
                 <div className="side-sub">
@@ -281,6 +314,7 @@ export default function App() {
         <ChartTab
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
+          customer={currentId ? db.customers.find((c) => c.id === currentId) : null} onAddNote={addNote}
           view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onPanchang={() => goTab('panchang')}
         />
         <PanchangTabM hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />
@@ -289,7 +323,7 @@ export default function App() {
         <KarakaTabM hidden={tab !== 'karaka'} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
-        <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} />
+        <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} onUpdate={updateCustomer} notify={notify} />
         <KnowledgeTabM hidden={tab !== 'knowledge'} library={library} reviewed={reviewed} rules={db.rules} onReview={setReviewId} />
       </main>
       {reviewBlock && (

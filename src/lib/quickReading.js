@@ -23,7 +23,7 @@ const LUCK = {
 }
 
 // One simple worship for the running dasa lord.
-const WORSHIP = {
+export const WORSHIP = {
   Sun: 'ஞாயிற்றுக்கிழமை சூரிய நமஸ்காரம், சிவன் வழிபாடு; தந்தையிடம் ஆசி பெறுதல்',
   Moon: 'திங்கள்கிழமை அம்பாள் வழிபாடு; தாயிடம் ஆசி பெறுதல்; பௌர்ணமி அன்று விளக்கேற்றுதல்',
   Mars: 'செவ்வாய்க்கிழமை முருகன் வழிபாடு; சகோதரர்களுடன் இணக்கம்',
@@ -52,10 +52,10 @@ const LAGNA_LORD_HOUSE = [null,
 ]
 
 const year = (iso) => new Date(iso).getFullYear()
-const ym = (iso) => new Date(iso).toLocaleDateString('ta-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+export const ym = (iso) => new Date(iso).toLocaleDateString('ta-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
 const HARSH = /பொறாமை|பொய்|தண்டனை|அகங்கார|கலர்|வஞ்சக|திருட|கொடூர|சோம்பே/
 const firstSentences = (t, n = 2) => (t.match(/[^.]+\./g) || [t]).slice(0, n).join(' ').trim()
-const ageOf = (chart, at = Date.now()) => (chart.utc ? Math.floor((at - Date.parse(chart.utc)) / 31557600000) : undefined)
+export const ageOf = (chart, at = Date.now()) => (chart.utc ? Math.floor((at - Date.parse(chart.utc)) / 31557600000) : undefined)
 
 /** Theme of a period lord for this chart: its general theme + the house it rules over in the chart. */
 function lordTheme(chart, lord) {
