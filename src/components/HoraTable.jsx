@@ -3,17 +3,14 @@ import { HORA_USE, KIND_LABEL, KIND_SHORT, antaras, horas } from '../lib/hora.js
 import { planetName } from '../lib/i18n.js'
 import { fmtTime } from '../lib/when.js'
 
-const MODE_KEY = 'astro.horaMode'
 const KINDS = ['adhi', 'subha', 'dbad', 'bad']
 
 /** இன்றைய ஓரை: 24 planetary hours from sunrise, coloured by the weekday's ஓரை அட்டவணை, with அந்தரம். */
 export default function HoraTable({ p, lang = 'ta' }) {
-  const [mode, setMode] = useState(() => localStorage.getItem(MODE_KEY) || 'prop')
   const [all, setAll] = useState(false)
   const [open, setOpen] = useState(null)
   if (!p?.nextSunrise) return <section className="hora-card"><h3>⏱ இன்றைய ஓரை</h3><p className="hint">கணிக்கிறது…</p></section>
-  const pick = (m) => { localStorage.setItem(MODE_KEY, m); setMode(m) }
-  const list = horas(p, mode)
+  const list = horas(p)
   const cur = list.find((h) => h.now)
   const curAntara = cur && antaras(cur).find((a) => a.now)
   const nextGood = list.find((h) => h.subha && Date.parse(h.start) > Date.now())
@@ -25,10 +22,7 @@ export default function HoraTable({ p, lang = 'ta' }) {
     <section className="hora-card" aria-label="இன்றைய ஓரை">
       <div className="hora-head">
         <h3>⏱ இன்றைய ஓரை</h3>
-        <div className="seg" role="group" aria-label="ஓரை கணிப்பு முறை">
-          <button type="button" className={mode === 'prop' ? 'on' : ''} onClick={() => pick('prop')}>உதய–அஸ்தமன பகுப்பு</button>
-          <button type="button" className={mode === 'equal' ? 'on' : ''} onClick={() => pick('equal')}>1 மணி நேரம்</button>
-        </div>
+        <span className="hora-unit">சூரிய உதயம் {T(p.sunrise)} முதல் · ஒவ்வொன்றும் 1 மணி நேரம்</span>
       </div>
       {cur && (
         <div className={`hora-now k-${cur.kind}`}>

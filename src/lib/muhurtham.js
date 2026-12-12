@@ -66,7 +66,7 @@ export function judgeDay(day, eventKey, person) {
   // first auspicious hora in the morning that is clear of ராகு காலம் / எமகண்டம்
   const night = new Date(Date.parse(day.sunset) + 12 * 3600000).toISOString()
   const clash = (h) => [day.rahu, day.yama].some(([a, b]) => Date.parse(h.start) < Date.parse(b) && Date.parse(h.end) > Date.parse(a))
-  const hora = horas({ ...day, nextSunrise: night }, 'prop', 0).slice(0, 6).find((h) => h.subha && !clash(h)) || null
+  const hora = horas({ ...day, nextSunrise: night }, 'equal', 0).slice(0, 6).find((h) => h.subha && !clash(h)) || null
   return { ...day, star: pickStar, shukla, tithiNo: n, score, stars5: Math.max(1, Math.min(5, Math.round((score - 3) / 1.6))), tara, hora, why }
 }
 

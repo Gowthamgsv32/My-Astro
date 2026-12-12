@@ -1498,3 +1498,4 @@ html[data-theme=dark] body::before{opacity:.28}
 .gowri-key ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .gowri-key li{display:flex;align-items:center;gap:10px;color:var(--ink);line-height:1.45}
 @media(max-width:560px){.gowri-name{min-width:76px}.antara-list li{grid-template-columns:minmax(0,1fr) auto;}.antara-list li span{grid-column:1/-1}}
+.hora-unit{font-size:12px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:5px 12px;border-radius:999px}

@@ -58,10 +58,10 @@ export function antaras(h, now = Date.now()) {
 }
 
 /**
- * 24 horas from sunrise to next sunrise. mode 'equal' = 60-minute horas from sunrise
- * (as printed in many Tamil calendars); 'prop' = day and night each split into 12.
+ * 24 horas from sunrise. mode 'equal' (default, as in the ஓரை அட்டவணை and Tamil calendars)
+ * = 60-minute horas counted from the actual sunrise; 'prop' = day and night each split into 12.
  */
-export function horas({ sunrise, sunset, nextSunrise, weekday }, mode = 'prop', now = Date.now()) {
+export function horas({ sunrise, sunset, nextSunrise, weekday }, mode = 'equal', now = Date.now()) {
   const r = Date.parse(sunrise), s = Date.parse(sunset), n = Date.parse(nextSunrise)
   const start = HORA_ORDER.indexOf(WEEKDAY_LORD[weekday])
   return Array.from({ length: 24 }, (_, i) => {
@@ -88,8 +88,8 @@ const g = (s) => s.split(' ').map((c) => ({ u: 'udhyogam', a: 'amirtham', r: 'ro
 const GOWRI_DAY = [g('u a r l d s c v'), g('a v r l d s c u'), g('r l d s c u v a'), g('l d s c v u a r'), g('d s c u a v r l'), g('s c u v a r l d'), g('c u v a r l d s')]
 const GOWRI_NIGHT = [g('d s c v u a r l'), g('s c u a v r l d'), g('c u v a r l d s'), g('u a r l d s c v'), g('a v r l d s c u'), g('r l d s c u v a'), g('l d s c u v a r')]
 
-/** 16 கௌரி slots from sunrise; 'equal' = 90 minutes each, 'prop' = day / night split in 8. */
-export function gowri({ sunrise, sunset, nextSunrise, weekday }, mode = 'prop', now = Date.now()) {
+/** 16 கௌரி slots from sunrise; 'equal' (default) = 90 minutes each, 'prop' = day / night split in 8. */
+export function gowri({ sunrise, sunset, nextSunrise, weekday }, mode = 'equal', now = Date.now()) {
   const r = Date.parse(sunrise), s = Date.parse(sunset), n = Date.parse(nextSunrise)
   return Array.from({ length: 16 }, (_, i) => {
     let a, b
