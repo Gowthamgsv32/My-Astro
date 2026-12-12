@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
@@ -31,6 +31,8 @@ import { currentPeriod } from '../lib/dasa.js'
 import { RAHU_CATEGORIES } from '../lib/rahuPredict.js'
 import { rahuTransit, signs } from '../lib/astro.js'
 
+const TodayPanchangM = memo(TodayPanchang)
+
 export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onPanchang }) {
   const [transitSign, setTransitSign] = useState('')
   const [category, setCategory] = useState('')
@@ -44,6 +46,15 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
   }, [openSec])
   const [todayRahu, setTodayRahu] = useState(null)
   const lang = form.lang
+  // App re-creates its handlers on every render; the results below call the latest ones through
+  // this ref so the (large) results tree can be memoized and is not rebuilt on each keystroke.
+  const fns = useRef({})
+  fns.current = { onSaveCustomer, onPredict, onSaveReport, onOpen, onClose, onPanchang }
+  const call = useMemo(() => {
+    const f = (k) => (...a) => fns.current[k](...a)
+    return { onSaveCustomer: f('onSaveCustomer'), onPredict: f('onPredict'), onSaveReport: f('onSaveReport'), onOpen: f('onOpen'), onClose: f('onClose'), onPanchang: f('onPanchang') }
+  }, [])
+  const heroName = chart?.name || form.name
 
   // Fill today's transit Rahu sign once a chart is shown (the user can still change it).
   const hasChart = !!chart
@@ -58,6 +69,63 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
     return () => { live = false }
   }, [hasChart, todayRahu])
 
+  const results = useMemo(() => chart && (
+    <div id="results" className="results">
+      <article className="result-card">
+        <ResultHero chart={chart} name={heroName} lang={lang} onSave={call.onSaveCustomer} />
+        {view === 'popup' && <SectionTiles chart={chart} lang={lang} onOpen={call.onOpen} />}
+        <div
+          className={`sec-stack${view === 'popup' ? ' pop-mode' : ''}${openSec ? ' open' : ''}`}
+          onClick={(e) => { if (e.target === e.currentTarget) call.onClose() }}
+          role={openSec ? 'dialog' : undefined} aria-modal={openSec ? 'true' : undefined}
+        >
+          {openSec && view === 'popup' && (
+            <div className="pop-bar">
+              <b>{sectionsFor(chart).find(([id]) => id === openSec)?.[1][lang === 'en' ? 1 : 0]}</b>
+              <button type="button" className="pop-close" onClick={call.onClose} aria-label="மூடு">✕ மூடு</button>
+            </div>
+          )}
+          <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
+          <RxSection chart={chart} />
+          <GocharaSection chart={chart} lang={lang} />
+          <BasicDetails chart={chart} lang={lang} />
+          <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
+          <RahuGocharaSection chart={chart} lang={lang}>
+            <details className="predict-block">
+              <summary>{lang === 'en' ? 'Rahu palan by category · custom rules · save as report' : 'வகை வாரியாக ராகு பலன் · உங்கள் Rules · Report சேமிக்க'}</summary>
+                <div className="rules-card">
+                  <h3>PDF Knowledge + உங்கள் Rules – வகை வாரியாக</h3>
+                  <p className="hint">மேலே உள்ள அதே PDF விதிகள் + நீங்கள் Astrology Rules-ல் சேர்த்த உங்கள் சொந்த விதிகள் – வகை வாரியாக Rule ID, PDF பக்கத்துடன். வேறு ராகு ராசியும் தேர்வு செய்து பார்க்கலாம்; Prediction Reports-ல் சேமிக்கலாம்.</p>
+                  <label>கோச்சார ராகு ராசி {todayRahu != null && <span className="muted">(இன்று: {signs[todayRahu]} – வேறு ராசியும் தேர்வு செய்யலாம்)</span>}
+                    <select value={transitSign} onChange={(e) => setTransitSign(e.target.value)}><option value="">தேர்வு செய்யவும்</option><SignOptions /></select>
+                  </label>
+                  <label>பலன் வகை
+                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                      <option value="">அனைத்து வகைகள்</option>
+                      {RAHU_CATEGORIES.map((x) => <option key={x}>{x}</option>)}
+                    </select>
+                  </label>
+                  <button className="primary" onClick={() => call.onPredict(transitSign, category)}>கோச்சார ராகு பலன் உருவாக்கு</button>
+                </div>
+                <PredictionPanel prediction={prediction} hasChart onSave={call.onSaveReport} />
+            </details>
+          </RahuGocharaSection>
+          <HoroscopeView chart={chart} lang={lang} />
+          <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
+          <KarakaSection chart={chart} lang={lang} />
+          <BhavaSection chart={chart} lang={lang} />
+          <PanchangaPalanSection chart={chart} lang={lang} />
+          <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
+          <TithiSoonyaSection chart={chart} lang={lang} />
+          <TempleGuideSection chart={chart} />
+          <NakshatraWorshipSection chart={chart} />
+          <SimpleRemediesSection chart={chart} />
+        </div>
+      </article>
+      {!openSec && <RxFab chart={chart} onOpen={() => (view === 'popup' ? call.onOpen('sec-rx') : document.getElementById('sec-rx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />}
+    </div>
+  ), [chart, heroName, lang, view, openSec, prediction, transitSign, category, todayRahu, call])
+
   return (
     <section id="chart" className={`tab${hidden ? ' hidden' : ''}`}>
       <div className="home-grid">
@@ -69,64 +137,11 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <summary>Manual Planet Entry (கிரக நிலைகளை நேரடியாக உள்ளிட)</summary>
           <ManualEntry onChart={setChart} notify={notify} />
         </details>
-        <TodayPanchang lang={lang} onMore={onPanchang} />
+        <TodayPanchangM lang={lang} onMore={call.onPanchang} />
         </div>
       </div>
 
-      {chart && (
-        <div id="results" className="results">
-          <article className="result-card">
-            <ResultHero chart={chart} name={chart.name || form.name} lang={lang} onSave={onSaveCustomer} />
-            {view === 'popup' && <SectionTiles chart={chart} lang={lang} onOpen={onOpen} />}
-            <div
-              className={`sec-stack${view === 'popup' ? ' pop-mode' : ''}${openSec ? ' open' : ''}`}
-              onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
-              role={openSec ? 'dialog' : undefined} aria-modal={openSec ? 'true' : undefined}
-            >
-              {openSec && view === 'popup' && (
-                <div className="pop-bar">
-                  <b>{sectionsFor(chart).find(([id]) => id === openSec)?.[1][lang === 'en' ? 1 : 0]}</b>
-                  <button type="button" className="pop-close" onClick={onClose} aria-label="மூடு">✕ மூடு</button>
-                </div>
-              )}
-              <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
-              <RxSection chart={chart} />
-              <GocharaSection chart={chart} lang={lang} />
-              <BasicDetails chart={chart} lang={lang} />
-              <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
-              <RahuGocharaSection chart={chart} lang={lang} />
-              <section id="sec-predict" className="result-block predict-block">
-                <div className="rules-card">
-                  <h2>கோச்சார ராகு பலன் – PDF Knowledge + உங்கள் Rules</h2>
-                  <p className="hint">கோச்சார ராகு பாட PDF-களில் உள்ள விதிகள் இந்த ஜாதகத்துக்குப் பொருத்தப்பட்டு, வகை வாரியாக Rule ID, PDF பக்கத்துடன் வரும்.</p>
-                  <label>கோச்சார ராகு ராசி {todayRahu != null && <span className="muted">(இன்று: {signs[todayRahu]} – வேறு ராசியும் தேர்வு செய்யலாம்)</span>}
-                    <select value={transitSign} onChange={(e) => setTransitSign(e.target.value)}><option value="">தேர்வு செய்யவும்</option><SignOptions /></select>
-                  </label>
-                  <label>பலன் வகை
-                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                      <option value="">அனைத்து வகைகள்</option>
-                      {RAHU_CATEGORIES.map((x) => <option key={x}>{x}</option>)}
-                    </select>
-                  </label>
-                  <button className="primary" onClick={() => onPredict(transitSign, category)}>கோச்சார ராகு பலன் உருவாக்கு</button>
-                </div>
-                <PredictionPanel prediction={prediction} hasChart onSave={onSaveReport} />
-              </section>
-              <HoroscopeView chart={chart} lang={lang} />
-              <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
-              <KarakaSection chart={chart} lang={lang} />
-              <BhavaSection chart={chart} lang={lang} />
-              <PanchangaPalanSection chart={chart} lang={lang} />
-              <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
-              <TithiSoonyaSection chart={chart} lang={lang} />
-              <TempleGuideSection chart={chart} />
-              <NakshatraWorshipSection chart={chart} />
-              <SimpleRemediesSection chart={chart} />
-            </div>
-          </article>
-          {!openSec && <RxFab chart={chart} onOpen={() => (view === 'popup' ? onOpen('sec-rx') : document.getElementById('sec-rx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />}
-        </div>
-      )}
+      {results}
     </section>
   )
 }

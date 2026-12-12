@@ -16,7 +16,7 @@ const today = () => {
 const dmy = (iso) => (iso ? iso.split('-').reverse().join('-') : '')
 
 /** கோச்சார ராகு – what the customer is planning / asking about now. */
-export default function RahuGocharaSection({ chart, lang }) {
+export default function RahuGocharaSection({ chart, lang, children }) {
   const en = lang === 'en'
   const [date, setDate] = useState(today)
   const [transit, setTransit] = useState(null)
@@ -185,6 +185,7 @@ export default function RahuGocharaSection({ chart, lang }) {
           </details>
         </>
       )}
+      {children}
     </section>
   )
 }

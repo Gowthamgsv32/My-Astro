@@ -1,8 +1,10 @@
 // Small time formatters for live panchang / transit cards (device or given time zone).
 const z = (n) => String(n).padStart(2, '0')
 
+const fmts = new Map() // one formatter per zone: constructing Intl.DateTimeFormat is slow
 function parts(iso, timeZone) {
-  const f = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  let f = fmts.get(timeZone || '')
+  if (!f) fmts.set(timeZone || '', (f = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })))
   return Object.fromEntries(f.formatToParts(new Date(iso)).map((x) => [x.type, x.value]))
 }
 

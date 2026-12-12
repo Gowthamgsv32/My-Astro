@@ -20,7 +20,14 @@ async function loadAccess() {
   try {
     const r = await fetch(SCOPE + 'access.json', { cache: 'no-store' })
     if (r.status === 404) return null
-    if (r.ok) { (await caches.open(CACHE)).put(SCOPE + 'access.json', r.clone()); return r.json() }
+    if (r.ok) {
+      // A host that answers unknown paths with index.html (SPA fallback) means no lock either.
+      let acc
+      try { acc = await r.clone().json() } catch { return null }
+      if (!acc || !Array.isArray(acc.files) || !Array.isArray(acc.users)) return null
+      ;(await caches.open(CACHE)).put(SCOPE + 'access.json', r)
+      return acc
+    }
   } catch { /* offline */ }
   const hit = await caches.match(SCOPE + 'access.json')
   return hit ? hit.json() : undefined
@@ -83,7 +90,10 @@ self.addEventListener('fetch', (e) => {
   const rel = new URL(req.url).pathname.slice(new URL(SCOPE).pathname.length)
   if (rel === 'access.json' || rel === 'sw.js') return
   if (req.mode === 'navigate') {
-    e.respondWith(getState(true).then((st) => {
+    const prev = statePromise
+    const next = getState(true)
+    // Open (no login) site: start the page at once; the lock state is refreshed in the background.
+    e.respondWith((prev || next).then((st) => (st.open ? st : next)).then((st) => {
       if (st.open) return network(req, SCOPE + 'index.html')
       if (st.key) return decrypted(st, 'app.html').catch(() => network(SCOPE + 'index.html'))
       return network(SCOPE + 'index.html')

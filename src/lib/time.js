@@ -10,8 +10,16 @@ export function timeZoneFor(lat, lon) {
 }
 
 /** UTC offset in minutes of a time zone at a given instant, using the browser's historical tz data. */
+// Creating an Intl.DateTimeFormat is slow (milliseconds); panchang / muhurtham scans call this thousands of times.
+const offsetFmts = new Map()
+const offsetFmt = (tz) => {
+  let f = offsetFmts.get(tz)
+  if (!f) offsetFmts.set(tz, (f = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' })))
+  return f
+}
+
 export function offsetMinutesAt(tz, date) {
-  const name = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' })
+  const name = offsetFmt(tz)
     .formatToParts(date).find((p) => p.type === 'timeZoneName')?.value || 'GMT'
   const m = /GMT([+-])(\d{1,2})(?::?(\d{2}))?(?::?(\d{2}))?/.exec(name)
   if (!m) return 0

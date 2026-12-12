@@ -133,6 +133,7 @@ html[data-theme=dark] .karaka-box{background:#0c0c2a}
 html[data-theme=dark] .view-switch{background:#120f2410}
 html[data-theme=dark] .view-switch button.on{background:#120f24}
 html[data-theme=dark] .sec-tile:hover{border-color:#2e2265}
+html[data-theme=dark] .predict-block{border-top:1px dashed var(--line,#332c5c)}
 html[data-theme=dark] .bhava-card{background:#120f24}
 html[data-theme=dark] .bhava-card.has{border-color:#755f27;background:linear-gradient(180deg,#32260f,#120f24 60%)}
 html[data-theme=dark] .bhava-planets{color:#ffde9b}

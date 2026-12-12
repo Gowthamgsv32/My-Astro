@@ -761,6 +761,9 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .sec-tile-icon{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,var(--brand),var(--brand-2))}
 .sec-tile-icon svg{width:20px;height:20px;fill:none;stroke:var(--gold-2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sec-stack{display:grid;gap:20px}
+/* Full-page view: the browser skips layout and paint of sections that are off screen (big speed-up on phones). */
+.sec-stack:not(.pop-mode)>[id^="sec-"]{content-visibility:auto;contain-intrinsic-size:auto 900px}
+@media print{.sec-stack>[id^="sec-"]{content-visibility:visible}}
 .sec-stack.pop-mode{display:block}
 .sec-stack.pop-mode>[id^="sec-"]:not(.is-open){display:none}
 .sec-stack.pop-mode:not(.open){display:none}
@@ -770,6 +773,9 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
 .pop-bar b{font-size:18px}
 .pop-close{border-radius:999px;border:1px solid #ffffff55;background:#ffffff1f;color:#fff;padding:8px 16px;font-weight:700}
 .pop-close:hover{background:#ffffff33;filter:none}
+.predict-block{margin-top:16px;border-top:1px dashed var(--line,#ddd);padding-top:12px}
+.predict-block>summary{cursor:pointer;font-weight:700}
+.predict-block[open]>summary{margin-bottom:12px}
 .predict-block .rules-card{margin-bottom:18px}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes popIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
@@ -797,7 +803,7 @@ img.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px so
   .pop-bar{top:-12px;margin-top:-12px}
 }
 @media print{
-  .sidebar,.side-backdrop,.topbar,.sec-tiles,.pop-bar,#sec-predict{display:none!important}
+  .sidebar,.side-backdrop,.topbar,.sec-tiles,.pop-bar,.predict-block{display:none!important}
   .main-col{margin:0}
   .sec-stack,.sec-stack.pop-mode,.sec-stack.pop-mode.open{display:grid!important;position:static;background:none;padding:0;overflow:visible;backdrop-filter:none}
   .sec-stack.pop-mode>[id^="sec-"]{display:block!important}

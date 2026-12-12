@@ -6,7 +6,6 @@ export const SECTIONS = [
   ['sec-basic', ['விவரங்கள்', 'Details'], (c) => c.panchang, 'M12 8v4l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'பஞ்சாங்கம், தமிழ் தேதி'],
   ['sec-kelvi', ['கேள்வி', 'Question'], () => true, 'M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V15M12 18h.01', 'வாடிக்கையாளர் வந்த காரணம்'],
   ['sec-rahu', ['கோச்சார ராகு', 'Transit Rahu'], (c) => Number.isInteger(c.ascSign), 'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0m6-3l6 6m0-6l-6 6', 'இன்றைய ராகு நிலை'],
-  ['sec-predict', ['ராகு பலன்', 'Rahu Palan'], (c) => Number.isInteger(c.ascSign), 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', 'PDF விதிகள் வகை வாரியாக'],
   ['sec-charts', ['கட்டங்கள்', 'Charts'], () => true, 'M4 4h16v16H4zM4 10h16M4 14h16M10 4v16M14 4v16', 'ராசி, நவாம்ச கட்டம்'],
   ['sec-dosha', ['தோஷம்', 'Doshas'], () => true, 'M12 3l8 4v5c0 5-3.4 8.5-8 9-4.6-.5-8-4-8-9V7z', 'செவ்வாய், ராகு-கேது தோஷம்'],
   ['sec-planets', ['கிரகங்கள்', 'Planets'], () => true, 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2 12c3-4 17-4 20 0', 'கிரக நிலை அட்டவணை'],

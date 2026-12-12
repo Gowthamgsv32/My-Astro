@@ -5,8 +5,10 @@ import { TAMIL_MONTHS } from '../lib/tables.js'
 // The next monthly tarpanam days (அமாவாசை, தமிழ் மாதப் பிறப்பு, வியதீபாதம், வைதிருதி) with dates and times.
 const ZONE = 'Asia/Kolkata'
 const LABEL = { amavasai: 'அமாவாசை', vyatipata: 'வியதீபாத யோகம்', vaidhriti: 'வைதிருதி யோகம்' }
-const day = (iso) => new Date(iso).toLocaleDateString('ta-IN', { timeZone: ZONE, day: 'numeric', month: 'short', weekday: 'short' })
-const time = (iso) => new Date(iso).toLocaleTimeString('ta-IN', { timeZone: ZONE, hour: 'numeric', minute: '2-digit', hour12: true })
+const DAY = new Intl.DateTimeFormat('ta-IN', { timeZone: ZONE, day: 'numeric', month: 'short', weekday: 'short' })
+const TIME = new Intl.DateTimeFormat('ta-IN', { timeZone: ZONE, hour: 'numeric', minute: '2-digit', hour12: true })
+const day = (iso) => DAY.format(new Date(iso))
+const time = (iso) => TIME.format(new Date(iso))
 const sameDay = (a, b) => day(a) === day(b)
 
 export default function TarpanamDays({ days = 45 }) {

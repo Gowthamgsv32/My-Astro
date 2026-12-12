@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import InstallButton from './components/InstallButton.jsx'
 import { useTheme } from './lib/theme.js'
 import { isLocked, logout } from './lib/lock.js'
@@ -19,7 +19,7 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.48'
+const VERSION = 'V1.49'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
@@ -32,6 +32,12 @@ const TABS = [
   ['knowledge', 'PDF Knowledge', 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5'],
 ]
 const asset = (file) => `${import.meta.env.BASE_URL}${file}`
+
+// Tabs whose props do not change while typing in the birth form: skip re-rendering them on each key.
+const PanchangTabM = memo(PanchangTab)
+const PoruthamTabM = memo(PoruthamTab)
+const KarakaTabM = memo(KarakaTab)
+const KnowledgeTabM = memo(KnowledgeTab)
 
 export default function App() {
   const [db, setDb] = useState(loadDb)
@@ -269,14 +275,14 @@ export default function App() {
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
           view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onPanchang={() => goTab('panchang')}
         />
-        <PanchangTab hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />
-        <PoruthamTab hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
+        <PanchangTabM hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />
+        <PoruthamTabM hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
         <BabyNameTab hidden={tab !== 'babyname'} customers={db.customers} mainForm={form} notify={notify} />
-        <KarakaTab hidden={tab !== 'karaka'} />
+        <KarakaTabM hidden={tab !== 'karaka'} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
         <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} />
-        <KnowledgeTab hidden={tab !== 'knowledge'} library={library} reviewed={reviewed} rules={db.rules} onReview={setReviewId} />
+        <KnowledgeTabM hidden={tab !== 'knowledge'} library={library} reviewed={reviewed} rules={db.rules} onReview={setReviewId} />
       </main>
       {reviewBlock && (
         <ReviewModal key={reviewId} block={reviewBlock} existing={reviewExisting} onApprove={approveReview} onClose={() => setReviewId(null)} notify={notify} />

@@ -6,7 +6,8 @@ import { DateSelects, TimeSelects, birthDateTime } from './fields.jsx'
 
 // இறந்தால் வீடு அடைப்பு: the Moon's star at the time of death → months the house is kept closed.
 const ZONE = 'Asia/Kolkata'
-const fmt = (iso) => (iso ? new Date(iso).toLocaleString('ta-IN', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : '—')
+const FMT = new Intl.DateTimeFormat('ta-IN', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
+const fmt = (iso) => (iso ? FMT.format(new Date(iso)) : '—')
 
 export default function VeeduAdaippuCard() {
   const [form, setForm] = useState({ year: '', month: '', day: '', hour: '', minute: '', ampm: 'AM' })
