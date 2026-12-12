@@ -66,5 +66,8 @@ export function useRx(chart) {
 }
 
 const DOC_KEY = 'astro.rx.doctor'
+/** Name under the signature line when no other astrologer name is typed on the pad. */
+export const DEFAULT_SIGN = 'பத்மநாபன் G'
+export const signerName = (doc) => (doc?.name || '').trim() || DEFAULT_SIGN
 export const getDoctor = () => { try { return JSON.parse(localStorage.getItem(DOC_KEY) || '{}') } catch { return {} } }
 export const setDoctor = (d) => { try { localStorage.setItem(DOC_KEY, JSON.stringify(d)) } catch { /* ignore */ } }

@@ -4,7 +4,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import { NAK_INFO, NW_SOURCE, TARA_NAMES, UTHIRAM_EXTRA, friendlyStars, loadTaraTexts } from '../lib/nakshatraWorship.js'
 import { PALICH_REMEDIES, PB_SOURCE, palichForChart } from '../lib/palichRemedies.js'
-import { DAY_OPTS, FREQ_OPTS, TIME_OPTS, getDoctor, setDoctor, useRx } from '../lib/rx.js'
+import { DAY_OPTS, FREQ_OPTS, TIME_OPTS, getDoctor, setDoctor, signerName, useRx } from '../lib/rx.js'
 import { SIMPLE_REMEDIES, SR_SOURCE, remediesForChart } from '../lib/simpleRemedies.js'
 import { SB_REMEDIES } from '../lib/tithiRules.js'
 import { useComingStars } from './NakshatraWorshipSection.jsx'
@@ -89,7 +89,7 @@ export default function RxSection({ chart }) {
       if (x.note) L.push(`   📝 ${x.note}`)
     })
     if (reviewDate) L.push('', `மீண்டும் பார்க்க: ${reviewDate}`)
-    if (doc.name) L.push('', `— ${doc.name}${doc.phone ? ' · ' + doc.phone : ''}`)
+    L.push('', `— ${signerName(doc)}${doc.phone ? ' · ' + doc.phone : ''}`)
     return L.join('\n')
   }
   const flash = (m) => { setDone(m); setTimeout(() => setDone(''), 2000) }
@@ -213,7 +213,7 @@ export default function RxSection({ chart }) {
               <select value={review} onChange={(e) => setReview(e.target.value)}>{REVIEW.map(([v, l]) => <option key={l} value={v}>{l}</option>)}</select>
             </label>
             {reviewDate && <span className="rx-review">📅 {reviewDate}</span>}
-            <span className="rx-sign">{doc.name || 'ஜோதிடர்'} – கையொப்பம்</span>
+            <span className="rx-sign"><b>{signerName(doc)}</b><small>ஜோதிடர் – கையொப்பம்</small></span>
           </div>
           <p className="rx-disclaim">நம்பிக்கை சார்ந்த பரிகாரங்கள்; உடல் நலத்திற்கு மருத்துவ ஆலோசனையையும் பெறவும்.</p>
 

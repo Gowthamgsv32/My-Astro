@@ -6,7 +6,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { gocharaReport } from '../lib/gochara.js'
 import { loadKarakaExtra } from '../lib/karakathuvam.js'
 import { karmaAnalysis } from '../lib/karma.js'
-import { getDoctor, useRx } from '../lib/rx.js'
+import { getDoctor, signerName, useRx } from '../lib/rx.js'
 import { TAMIL_MONTHS, TAMIL_YEARS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 import { fmtDate, pick } from '../lib/i18n.js'
 import { karanaLabel, tithiLabel } from './BasicDetails.jsx'
@@ -146,7 +146,7 @@ export default function ReportPrint({ chart, name, onDone }) {
 
       <div className="rp-foot">
         <span>நம்பிக்கை சார்ந்த ஜோதிடக் குறிப்புகள்; மருத்துவ / சட்ட / நிதி ஆலோசனைக்கு மாற்று அல்ல.</span>
-        <span className="rp-sign">{doc.name || 'ஜோதிடர்'} – கையொப்பம்</span>
+        <span className="rp-sign"><b>{signerName(doc)}</b> – ஜோதிடர் கையொப்பம்</span>
       </div>
     </div>,
     document.body,
