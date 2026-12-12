@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { currentPeriod } from '../lib/dasa.js'
+import { Fragment, useState } from 'react'
+import { currentPeriod, subPeriods } from '../lib/dasa.js'
 import { fmtDate, pick, planetName, signName, t } from '../lib/i18n.js'
 import { BHUKTI_THEME, DASA_PALAN, DIGNITY_TEXT, dignity } from '../lib/palan.js'
 
@@ -8,6 +8,9 @@ export default function DasaSection({ chart, lang }) {
   const dasa = chart.dasa
   const now = currentPeriod(dasa)
   const [open, setOpen] = useState(() => new Set([now?.dasa ?? dasa?.dasas[0]?.lord]))
+  // Open bhukti / antaram rows (keys "D-B" and "D-B-A"); the running bhukti starts open.
+  const [subOpen, setSubOpen] = useState(() => new Set(now?.bhukti ? [`${now.dasa}-${now.bhukti}`] : []))
+  const flip = (k) => setSubOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n })
   if (!dasa) return null
 
   const toggle = (lord) => setOpen((s) => {
@@ -17,6 +20,7 @@ export default function DasaSection({ chart, lang }) {
     return next
   })
   const nowMs = Date.now()
+  const en = lang === 'en'
   const bal = dasa.balance
   const balY = Math.floor(bal.remainingYears)
   const balM = Math.floor((bal.remainingYears - balY) * 12)
@@ -50,14 +54,52 @@ export default function DasaSection({ chart, lang }) {
                   <tbody>
                     {d.bhuktis.map((b) => {
                       const cur = Date.parse(b.start) <= nowMs && nowMs < Date.parse(b.end)
+                      const k = `${d.lord}-${b.lord}`
+                      const bOpen = subOpen.has(k)
                       return (
-                        <tr key={b.lord} className={cur ? 'current' : ''}>
-                          <td>{planetName(lang, d.lord)}</td>
-                          <td>{planetName(lang, b.lord)}{cur && <em className="badge">{t(lang, 'current')}</em>}</td>
-                          <td>{fmtDate(b.start, chart)}</td>
-                          <td>{fmtDate(b.end, chart)}</td>
-                          <td className="theme">{pick(lang, BHUKTI_THEME[b.lord])}</td>
-                        </tr>
+                        <Fragment key={b.lord}>
+                          <tr className={`${cur ? 'current' : ''} bhukti-row`}>
+                            <td>{planetName(lang, d.lord)}</td>
+                            <td>
+                              <button type="button" className="sub-toggle" aria-expanded={bOpen} onClick={() => flip(k)} title={en ? 'Antara (pratyantar) dasa' : 'அந்தரம் (பிரத்யந்தர தசை)'}>{bOpen ? '▾' : '▸'}</button>
+                              {planetName(lang, b.lord)}{cur && <em className="badge">{t(lang, 'current')}</em>}
+                            </td>
+                            <td>{fmtDate(b.start, chart)}</td>
+                            <td>{fmtDate(b.end, chart)}</td>
+                            <td className="theme">{pick(lang, BHUKTI_THEME[b.lord])}</td>
+                          </tr>
+                          {bOpen && subPeriods(b.lord, b.start, b.end).map((a) => {
+                            const aCur = Date.parse(a.start) <= nowMs && nowMs < Date.parse(a.end)
+                            const ka = `${k}-${a.lord}`
+                            const aOpen = subOpen.has(ka)
+                            return (
+                              <Fragment key={ka}>
+                                <tr className={`antara-row${aCur ? ' current' : ''}`}>
+                                  <td></td>
+                                  <td>
+                                    <button type="button" className="sub-toggle" aria-expanded={aOpen} onClick={() => flip(ka)} title={en ? 'Sookshma dasa' : 'சூட்சும தசை'}>{aOpen ? '▾' : '▸'}</button>
+                                    {en ? 'Antara' : 'அந்தரம்'}: {planetName(lang, a.lord)}{aCur && <em className="badge">{t(lang, 'current')}</em>}
+                                  </td>
+                                  <td>{fmtDate(a.start, chart)}</td>
+                                  <td>{fmtDate(a.end, chart)}</td>
+                                  <td className="theme">{pick(lang, BHUKTI_THEME[a.lord])}</td>
+                                </tr>
+                                {aOpen && subPeriods(a.lord, a.start, a.end).map((x) => {
+                                  const xCur = Date.parse(x.start) <= nowMs && nowMs < Date.parse(x.end)
+                                  return (
+                                    <tr key={`${ka}-${x.lord}`} className={`sookshma-row${xCur ? ' current' : ''}`}>
+                                      <td></td>
+                                      <td>{en ? 'Sookshma' : 'சூட்சுமம்'}: {planetName(lang, x.lord)}{xCur && <em className="badge">{t(lang, 'current')}</em>}</td>
+                                      <td>{fmtDate(x.start, chart)}</td>
+                                      <td>{fmtDate(x.end, chart)}</td>
+                                      <td className="theme"></td>
+                                    </tr>
+                                  )
+                                })}
+                              </Fragment>
+                            )
+                          })}
+                        </Fragment>
                       )
                     })}
                   </tbody>
@@ -76,6 +118,7 @@ export default function DasaSection({ chart, lang }) {
           </div>
         )
       })}
+      <p className="hint">{en ? '▸ on a bhukti opens its Antara (pratyantar) dasa; ▸ on an antara opens Sookshma dasa.' : 'புத்தியின் அருகில் உள்ள ▸ அழுத்தினால் அந்தரம் (பிரத்யந்தர தசை), அந்தரத்தின் ▸ அழுத்தினால் சூட்சும தசை வரும்.'}</p>
       <p className="hint">{t(lang, 'palanNote')}</p>
     </section>
   )

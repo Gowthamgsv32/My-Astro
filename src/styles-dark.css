@@ -303,4 +303,6 @@ html[data-theme=dark] .x{color:#e69b92}
 html[data-theme=dark] .tl-remedy{color:#adf0ce}
 html[data-theme=dark] .tl-follow.due{color:#e69b92}
 html[data-theme=dark] .s-best{background:#524518;color:#f5d69f}
+html[data-theme=dark] .dasa-table tr.antara-row td{background:#120d2c}
+html[data-theme=dark] .dasa-table tr.sookshma-row td{color:#b7b2d5;background:#2e290d}
 }

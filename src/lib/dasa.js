@@ -43,3 +43,22 @@ export function currentPeriod(dasa, at = new Date()) {
   const b = d?.bhuktis.find((x) => Date.parse(x.start) <= t && t < Date.parse(x.end))
   return d ? { dasa: d.lord, bhukti: b?.lord } : null
 }
+
+/**
+ * The 9 sub-periods of a period (bhukti → அந்தரம் / pratyantar, அந்தரம் → சூட்சுமம்): they start
+ * with the period's own lord and follow the dasa order, each taking years(sub) / 120 of the span.
+ */
+export function subPeriods(lord, startIso, endIso) {
+  const s = Date.parse(startIso)
+  const span = Date.parse(endIso) - s
+  const i0 = DASA_ORDER.indexOf(lord)
+  const out = []
+  let b = s
+  for (let j = 0; j < 9; j++) {
+    const sub = DASA_ORDER[(i0 + j) % 9]
+    const len = (span * DASA_YEARS[sub]) / 120
+    out.push({ lord: sub, start: new Date(b).toISOString(), end: new Date(b + len).toISOString() })
+    b += len
+  }
+  return out
+}

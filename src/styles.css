@@ -1757,3 +1757,9 @@ body.customer-view #results .result-block{font-size:1.05em}
 .timeline .tl-follow{display:flex!important;justify-content:flex-start;width:auto;margin-top:4px}
 .timeline .tl-follow input{width:auto;margin:0}
 .timeline .tl-body{min-width:0}
+.sub-toggle{background:none;border:0;padding:0 6px 0 0;font-size:14px;color:var(--brand);cursor:pointer;min-width:0;box-shadow:none}
+.dasa-table tr.antara-row td{font-size:13.5px;background:#faf9ff}
+.dasa-table tr.antara-row td:nth-child(2){padding-left:22px}
+.dasa-table tr.sookshma-row td{font-size:12.5px;color:#555;background:#fdfcf7}
+.dasa-table tr.sookshma-row td:nth-child(2){padding-left:44px}
+.dasa-table tr.antara-row.current td,.dasa-table tr.sookshma-row.current td{background:var(--good-soft)}
