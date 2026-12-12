@@ -1,7 +1,8 @@
 import { AYANAMSAS, planets, signs } from '../lib/astro.js'
 import { nakName, planetName, signName, t } from '../lib/i18n.js'
 import DoshaSection from './DoshaSection.jsx'
-import SouthIndianChart from './SouthIndianChart.jsx'
+import { useState } from 'react'
+import SouthIndianChart, { useLiveTransit } from './SouthIndianChart.jsx'
 
 export function modeLabel(chart) {
   if (!chart) return ''
@@ -9,8 +10,17 @@ export function modeLabel(chart) {
   return chart.engine || 'Swiss Ephemeris · Lahiri'
 }
 
+const TR_KEY = 'astro.transitOn'
+const fmtNow = (iso) => {
+  const d = new Date(iso), z = (n) => String(n).padStart(2, '0')
+  return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`
+}
+
 export default function HoroscopeView({ chart, lang = 'ta' }) {
+  const [trOn, setTrOn] = useState(() => localStorage.getItem(TR_KEY) !== '0')
+  const transit = useLiveTransit(trOn && !!chart)
   if (!chart) return null
+  const toggleTr = () => { localStorage.setItem(TR_KEY, trOn ? '0' : '1'); setTrOn(!trOn) }
 
   const moon = chart.positions.Moon?.sign
   const isManual = chart.method === 'manual'
@@ -26,8 +36,17 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
         </div>
       )}
       <div id="southCharts" className="south-charts">
-        <div className="chart-panel"><h3>{en ? 'Rasi Chart (D1)' : 'ராசி கட்டம் (D1)'}</h3><SouthIndianChart chart={chart} kind="d1" /></div>
-        <div className="chart-panel"><h3>{en ? 'Navamsa Chart (D9)' : 'நவாம்ச கட்டம் (D9)'}</h3><SouthIndianChart chart={chart} kind="d9" /></div>
+        <div className="chart-panel">
+          <h3>{en ? 'Rasi Chart (D1)' : 'ராசி கட்டம் (D1)'}</h3>
+          <SouthIndianChart chart={chart} kind="d1" transit={transit} />
+          <div className="transit-legend">
+            {transit
+              ? <span><i className="live-dot" /> <b className="transit-key">{en ? 'Green italic' : 'பச்சை சாய்வு எழுத்து'}</b> = {en ? 'live transit (outside the boxes)' : 'இப்போதைய கோச்சாரம் (கட்டத்துக்கு வெளியே)'} · {fmtNow(transit.at)} · (வ) = {en ? 'retrograde' : 'வக்ரம்'}</span>
+              : <span>{trOn ? (en ? 'Loading transit…' : 'கோச்சாரம் கணிக்கிறது…') : (en ? 'Transit hidden' : 'கோச்சாரம் மறைக்கப்பட்டுள்ளது')}</span>}
+            <button type="button" className="transit-toggle" onClick={toggleTr}>{trOn ? (en ? 'Hide transit' : 'கோச்சாரம் மறை') : (en ? 'Show transit' : 'கோச்சாரம் காட்டு')}</button>
+          </div>
+        </div>
+        <div className="chart-panel"><h3>{en ? 'Navamsa Chart (D9)' : 'நவாம்ச கட்டம் (D9)'}</h3><SouthIndianChart chart={chart} kind="d9" pad={!!transit} /></div>
       </div>
     </section>
       <DoshaSection chart={chart} lang={lang} />

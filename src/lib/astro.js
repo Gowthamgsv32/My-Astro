@@ -213,3 +213,21 @@ export async function saturnSignOn(dateStr) {
   const jd = swe.dateToJulianDay(new Date(dateStr + 'T12:00:00Z'))
   return Math.floor(makeSidereal(swe)(jd, Planet.Saturn).longitude / 30)
 }
+
+/**
+ * Live கோச்சார positions at an instant (default now): sidereal sign, degree and
+ * retrograde flag for the nine grahas, same ayanamsa and mean nodes as the chart.
+ */
+export async function transitAt(when = new Date()) {
+  const swe = await getSwe()
+  const jd = swe.dateToJulianDay(when)
+  const sidereal = makeSidereal(swe)
+  const out = {}
+  for (const [name, body] of Object.entries(BODIES)) {
+    const r = sidereal(jd, body)
+    out[name] = { longitude: r.longitude, sign: Math.floor(r.longitude / 30), degree: r.longitude % 30, retro: r.speed < 0 }
+  }
+  const k = mod(out.Rahu.longitude + 180)
+  out.Ketu = { longitude: k, sign: Math.floor(k / 30), degree: k % 30, retro: true }
+  return { at: when.toISOString(), positions: out }
+}

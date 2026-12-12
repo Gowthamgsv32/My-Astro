@@ -1218,3 +1218,13 @@ body::before{content:'';position:fixed;inset:-6vmax;z-index:-1;pointer-events:no
 html,:root{background:#f1eefb}
 body{background:transparent}
 @media print{body::before{display:none}}
+
+/* V1.32 live கோச்சாரம் on the Rasi chart */
+.south-chart-svg .transit-mark{paint-order:stroke;stroke:#fffdf8;stroke-width:4px;stroke-linejoin:round;letter-spacing:.01em}
+.transit-legend{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.transit-key{color:#0b7d5e;font-style:italic}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#12b886;box-shadow:0 0 0 0 #12b88688;animation:livePulse 1.8s ease-out infinite;vertical-align:middle}
+@keyframes livePulse{70%{box-shadow:0 0 0 7px #12b88600}100%{box-shadow:0 0 0 0 #12b88600}}
+.transit-toggle{font-size:12px;padding:4px 12px;border-radius:999px;border:1px solid #0b7d5e55;color:#0b7d5e;background:#ecf8f3}
+.transit-toggle:hover{background:#d9f2e8}
+@media print{.transit-toggle{display:none}}
