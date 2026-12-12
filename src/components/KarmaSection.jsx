@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { tithiLabel } from './BasicDetails.jsx'
 import NithyaDeviCard from './NithyaDeviCard.jsx'
+import TarpanamDays from './TarpanamDays.jsx'
 import { panchangOnDate } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
@@ -166,7 +167,7 @@ export default function KarmaSection({ chart, lang }) {
             <li>திதி தோஷ நிவர்த்தி ஸ்தலம் ({s.shukla ? 'வளர்பிறை' : 'தேய்பிறை'} {tithiName(s.n)}): <b>{tithiTemple(chart.panchang.tithi)[1]}</b> – அதிதேவதை {tithiTemple(chart.panchang.tithi)[0]}</li>
             <li>சூன்யாதிபதி {P(s.primaryLord)} நிற்கும் {nakName(lang, s.lordStar)} நட்சத்திரத்திற்குப் பரிகார ஸ்தலம்: <b>{r.starTemple}</b></li>
             <li>{s.shukla ? 'வளர்பிறையில்' : 'தேய்பிறையில்'} பிறந்தவர் <b>{r.when}யில்</b> சென்று பரிகாரம் செய்ய வேண்டும். {pg(25)}</li>
-            <li>மாதம் 4 நாட்கள் – அமாவாசை, தமிழ் மாதப் பிறப்பு, வியதீபாத யோகம், வைதிருதி யோகம் – வருடத்திற்கு 48 தர்ப்பணங்கள் கொடுத்து வந்தால் முடக்கு, திதி சூன்ய பாதிப்பு இருக்காது. {pg('23–24')}</li>
+            <li>மாதம் 4 நாட்கள் – அமாவாசை, தமிழ் மாதப் பிறப்பு, வியதீபாத யோகம், வைதிருதி யோகம் – வருடத்திற்கு 48 தர்ப்பணங்கள் கொடுத்து வந்தால் முடக்கு, திதி சூன்ய பாதிப்பு இருக்காது. {pg('23–24')}<TarpanamDays /></li>
           </ul>
         </div>
 

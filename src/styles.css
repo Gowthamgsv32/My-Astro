@@ -1611,3 +1611,12 @@ html[data-theme=dark] .dosha-remedy{background:#2c230d;border-color:#7a5d22;colo
 .veedu-table li{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid var(--line-2)}
 .veedu-table li span{font-weight:700;color:var(--brand-ink)}
 .veedu-table li.on{border-color:#c9932e;background:#fff8ec}
+
+/* மாதம் 4 தர்ப்பண நாட்கள் */
+.tarpanam{margin-top:8px}
+.tarpanam ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.tarpanam li{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(100px,1fr) 1.4fr;gap:8px;align-items:baseline;padding:5px 10px;border-radius:10px;background:#ffffffb3;border:1px solid var(--line-2);font-size:13.5px}
+.tarpanam li span{font-weight:700}
+.tarpanam li.tp-amavasai span{color:#6b3fa0}
+.tarpanam li.tp-month span{color:#b56a00}
+@media(max-width:520px){.tarpanam li{grid-template-columns:1fr 1fr}.tarpanam li small{grid-column:1/-1}}

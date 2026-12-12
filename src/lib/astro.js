@@ -389,3 +389,49 @@ export async function moonStarAt(when) {
   const start = nextChange(back, -jd, 1 / 24, 3)
   return { nakshatra: nak(jd), start: start == null ? null : jdToIso(-start), end: end == null ? null : jdToIso(end) }
 }
+
+/**
+ * The four monthly tarpanam days between `from` and `days` later: அமாவாசை (tithi 30),
+ * தமிழ் மாதப் பிறப்பு (Sun enters a sign), வியதீபாதம் and வைதிருதி yogas.
+ * Each entry: { kind, start, end } (ISO; a month birth has start only), sorted by start.
+ */
+export async function tarpanamDays(from = new Date(), days = 45) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const sun = (j) => sidereal(j, Planet.Sun).longitude
+  const moon = (j) => sidereal(j, Planet.Moon).longitude
+  const j0 = swe.dateToJulianDay(from) - 1, j1 = j0 + days + 1
+  const out = []
+  const spans = (kind, index, target) => {
+    let j = j0
+    if (index(j) === target) { const s = nextChange((x) => -index(-x), -j, 1 / 24, 3); j = s ? -s : j }
+    while (j < j1) {
+      const enter = index(j) === target ? j : nextChangeTo(index, target, j, j1)
+      if (enter == null) break
+      const leave = nextChange(index, enter + 1e-6, 1 / 24, 3) ?? enter + 1
+      out.push({ kind, start: jdToIso(enter), end: jdToIso(leave) })
+      j = leave + 1e-6
+    }
+  }
+  const nextChangeTo = (index, target, j, end) => {
+    while (j < end) {
+      const c = nextChange(index, j, 1 / 24, end - j)
+      if (c == null) return null
+      if (index(c) === target) return c
+      j = c
+    }
+    return null
+  }
+  spans('amavasai', (j) => Math.floor(mod(moon(j) - sun(j)) / 12), 29)
+  spans('vyatipata', (j) => Math.floor(mod(sun(j) + moon(j)) / NAK_SPAN), 16)
+  spans('vaidhriti', (j) => Math.floor(mod(sun(j) + moon(j)) / NAK_SPAN), 26)
+  let j = j0
+  for (;;) {
+    const c = nextChange((x) => Math.floor(sun(x) / 30), j, 1, j1 - j)
+    if (c == null) break
+    out.push({ kind: 'month', sign: Math.floor(sun(c) / 30), start: jdToIso(c) })
+    j = c + 1e-6
+  }
+  const now = from.getTime()
+  return out.filter((e) => Date.parse(e.end || e.start) >= now).sort((a, b) => a.start.localeCompare(b.start))
+}

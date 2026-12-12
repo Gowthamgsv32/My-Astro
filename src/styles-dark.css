@@ -261,4 +261,7 @@ html[data-theme=dark] .dhyana{background:#35270f}
 html[data-theme=dark] .veedu-result{background:#15331b;border:1px solid #2d673c}
 html[data-theme=dark] .veedu-result.closed{background:#35140f;border-color:#6b2d24}
 html[data-theme=dark] .veedu-table li.on{background:#35270f}
+html[data-theme=dark] .tarpanam li{background:#120f24b3}
+html[data-theme=dark] .tarpanam li.tp-amavasai span{color:#b699d9}
+html[data-theme=dark] .tarpanam li.tp-month span{color:#ffcc84}
 }
