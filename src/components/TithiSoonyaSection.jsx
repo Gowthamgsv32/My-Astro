@@ -5,6 +5,7 @@ import { WEEKDAYS, YOGAS } from '../lib/tables.js'
 import {
   DHUMAKETU_VINAYAGAR, NITHYA_BENEFIT, SOONYA_ALT_NOTE, SB_REMEDIES, SB_RULES, WEEKDAY_TITHI_BAD, WEEKDAY_TITHI_GOOD, soonyaBadhaka, tithiDhyana, trSource,
 } from '../lib/tithiRules.js'
+import { TS2_RULES, tithiSoonyaPdf, ts2Source } from '../lib/tithiSoonyaPdf.js'
 
 const tithiName = (n) => ['', 'பிரதமை', 'துவிதியை', 'திருதியை', 'சதுர்த்தி', 'பஞ்சமி', 'சஷ்டி', 'சப்தமி', 'அஷ்டமி', 'நவமி', 'தசமி', 'ஏகாதசி', 'துவாதசி', 'திரயோதசி', 'சதுர்த்தசி', 'பௌர்ணமி'][n] || 'அமாவாசை'
 const EXC = {
@@ -34,6 +35,9 @@ export default function TithiSoonyaSection({ chart, lang }) {
   const wd = chart.panchang.weekday
   const k = t.karana
   const dhyana = tithiDhyana(chart.panchang.tithi)
+  const ts2 = tithiSoonyaPdf(chart)
+  const src2 = (p) => <span className="page">({ts2Source(p)})</span>
+  const pg = (p) => <span className="page">(பக். {p})</span>
 
   return (
     <section id="sec-tithi" className="result-block karma tithi-sb">
@@ -97,6 +101,32 @@ export default function TithiSoonyaSection({ chart, lang }) {
         </ul>
       </div>
 
+      {ts2 && (
+        <div className="palan-card ts2">
+          <h3>{en ? 'Detailed effects (Tithi Soonyam lesson)' : 'விரிவான பலன் – திதி சூன்யம் பாடம்'} <span className="page">(பக்க எண்கள் இந்தப் பாடத்தின்)</span></h3>
+          {ts2.checks.length > 0 && (
+            <>
+              <h4>ஜாதகத்தில் பொருந்தும் விதிகள்</h4>
+              <ul className="ts2-checks">
+                {ts2.checks.map((c) => <li key={c.text} className={c.tone}>{c.tone === 'good' ? '✅' : c.tone === 'bad' ? '⚠️' : '•'} {c.text} {pg(c.page)}</li>)}
+              </ul>
+            </>
+          )}
+          {ts2.vayathottam && <p className={`ts2-vt${ts2.vayathottam.soonya ? ' hi' : ''}`}>🕰️ வயதோட்டம்: {ts2.vayathottam.text} {pg(ts2.vayathottam.page)}</p>}
+          {ts2.houses.map((h, i) => (
+            <details key={h.house} className="ts2-house" open={i === 0}>
+              <summary>
+                <b>{h.house}-ம் பாவம்</b> · {S(h.sign)} <small>({h.benefic ? 'சுபர் வீடு' : 'பாவி வீடு'}{h.inSign.length > 0 && <> · உள்ளே: {h.inSign.map(P).join(', ')}</>})</small> {pg(h.page)}
+              </summary>
+              {h.conds.length > 0 && <ul className="ts2-conds">{h.conds.map((c) => <li key={c.text}>📌 {c.text} {pg(c.page)}</li>)}</ul>}
+              <ul>{h.lines.map((l) => <li key={l.text}>{l.text} {pg(l.page)}</li>)}</ul>
+              {h.remedy.length > 0 && <ul className="ts2-remedy">{h.remedy.map((r) => <li key={r.text}>🙏 பரிகாரம்: {r.text} {pg(r.page)}</li>)}</ul>}
+            </details>
+          ))}
+          <p className="hint">“சரிபார்க்கவும்” என்று உள்ளவை – ஜாதகரிடம் கேட்டு உறுதி செய்தால் நம்பிக்கை கூடும். ஒரே பாவத்துக்கு எல்லா வரிகளும் நடக்கும் என்று சொல்ல வேண்டாம்; தசா புத்தி, கோச்சாரம் சேர்த்துப் பார்க்கவும்.</p>
+        </div>
+      )}
+
       <div className="palan-grid">
         <div className="palan-card">
           <h3>{en ? 'Birth tithi' : 'பிறந்த திதி'}: {tithiName(sb.tithi)} {src('tithi', birth.page)}</h3>
@@ -140,6 +170,10 @@ export default function TithiSoonyaSection({ chart, lang }) {
       <details className="palan-card sb-rules">
         <summary>{en ? 'All rules of the lesson' : 'பாடத்தின் பொது விதிகள்'} ({SB_RULES.length})</summary>
         <ul>{SB_RULES.map(([text, page]) => <li key={text}>{text} {src('lesson', page)}</li>)}</ul>
+      </details>
+      <details className="palan-card sb-rules">
+        <summary>திதி சூன்யம் பாடம் – பொது விதிகள் ({TS2_RULES.length})</summary>
+        <ul>{TS2_RULES.map(([text, page]) => <li key={text}>{text} {src2(page)}</li>)}</ul>
       </details>
       <p className="hint">இவை PDF-களில் உள்ள பொதுவான விதிகள் (OCR மூலம் எடுக்கப்பட்டவை); முழு ஜாதகத்தையும் சேர்த்துப் பார்க்கவும்.</p>
     </section>

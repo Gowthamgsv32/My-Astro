@@ -317,4 +317,11 @@ html[data-theme=dark] .kelvi-peak{color:#a199d9}
 html[data-theme=dark] .upa-legend{color:#d29ee1}
 html[data-theme=dark] .upa-table .tone-bad{color:#e69b92}
 html[data-theme=dark] .upa-table .tone-good{color:#a3ebc3}
+html[data-theme=dark] .ts2-checks li.bad{color:#f5aa91}
+html[data-theme=dark] .ts2-checks li.good{color:#abefc5}
+html[data-theme=dark] .ts2-vt{background:#140e30}
+html[data-theme=dark] .ts2-vt.hi{background:#4f4417}
+html[data-theme=dark] .ts2-house{border:1px solid #363c47}
+html[data-theme=dark] .ts2-conds{background:#34240f}
+html[data-theme=dark] .ts2-remedy{background:#0f331a}
 }

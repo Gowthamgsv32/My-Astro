@@ -1775,3 +1775,16 @@ body.customer-view #results .result-block{font-size:1.05em}
 .upa-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:#7a2f8f;margin:6px 0 0}
 .upa-table td.upa-nature{font-size:13px;line-height:1.5;max-width:340px}
 .upa-table .tone-bad{color:#a5372a}.upa-table .tone-good{color:#1d7a46}
+
+/* திதி சூன்யம் பாடம் (V1.57) */
+.ts2 h4{margin:.4rem 0 .2rem;font-size:.95rem}
+.ts2-checks{list-style:none;padding-left:0}
+.ts2-checks li{margin:.25rem 0}
+.ts2-checks li.bad{color:#9a3412}
+.ts2-checks li.good{color:#166534}
+.ts2-vt{background:#f5f3ff;border-radius:8px;padding:.45rem .6rem;margin:.5rem 0}
+.ts2-vt.hi{background:#fef3c7}
+.ts2-house{border:1px solid #e5e7eb;border-radius:10px;padding:.4rem .7rem;margin:.45rem 0}
+.ts2-house summary{cursor:pointer}
+.ts2-conds{list-style:none;padding-left:0;background:#fff7ed;border-radius:8px;padding:.3rem .5rem}
+.ts2-remedy{list-style:none;padding-left:0;background:#f0fdf4;border-radius:8px;padding:.3rem .5rem}
