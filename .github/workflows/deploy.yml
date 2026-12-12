@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       # Encrypt the site for the people listed in the SITE_USERS secret (one "email password" per line).
-      # Fails, and so publishes nothing, when the secret is missing.
+      # Login stays OFF (plain site) while the secret is not set; add the secret to turn it on.
       - run: node scripts/encrypt-site.mjs
         env:
           SITE_USERS: ${{ secrets.SITE_USERS }}
