@@ -69,3 +69,26 @@ export function starsForName(name) {
 
 /** Letters to start a name with, for a நட்சத்திரம் / பாதம் (0-based). */
 export const lettersFor = (nak, pada) => ({ pada: PADA_LETTERS[nak]?.[pada], star: PADA_LETTERS[nak] || [] })
+
+// every written form of a sound class: a vowel letter, or a consonant with its vowel signs
+const VOWEL_FORMS = { a: ['அ', 'ஆ'], i: ['இ', 'ஈ'], u: ['உ', 'ஊ'], e: ['எ', 'ஏ', 'ஐ'], o: ['ஒ', 'ஓ', 'ஔ'] }
+const SIGN_FORMS = { a: ['', 'ா'], i: ['ி', 'ீ'], u: ['ு', 'ூ'], e: ['ெ', 'ே', 'ை'], o: ['ொ', 'ோ', 'ௌ'] }
+
+/** All letters a name may start with for one table letter: 'சு' → ['சு', 'சூ'], 'சே' → ['செ', 'சே', 'சை']. */
+export function letterForms(letter) {
+  const s = firstSyllable(letter)
+  if (!s) return []
+  return s.c ? SIGN_FORMS[s.v].map((m) => s.c + m) : VOWEL_FORMS[s.v]
+}
+
+/**
+ * Does `name` start with a letter of this நட்சத்திரம் / பாதம்?
+ * 'pada' = the பாத எழுத்து; 'star' = a letter of another பாதம் of the same star; 'none'; null when unreadable.
+ */
+export function nameFits(name, nak, pada) {
+  const syl = firstSyllable(name)
+  if (!syl) return null
+  const k = key(syl)
+  if (key(firstSyllable(PADA_LETTERS[nak][pada])) === k) return 'pada'
+  return PADA_LETTERS[nak].some((l) => key(firstSyllable(l)) === k) ? 'star' : 'none'
+}

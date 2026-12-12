@@ -10,6 +10,7 @@ import KnowledgeTab from './components/KnowledgeTab.jsx'
 import PanchangTab from './components/PanchangTab.jsx'
 import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
 import PoruthamTab from './components/PoruthamTab.jsx'
+import BabyNameTab from './components/BabyNameTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
 import RulesTab from './components/RulesTab.jsx'
 import { calculateChart } from './lib/astro.js'
@@ -17,11 +18,12 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.39'
+const VERSION = 'V1.40'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+  ['babyname', 'குழந்தை பெயர் எழுத்து', 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 21v-3a6 6 0 0 1 12 0v3M9 15h6'],
   ['karaka', 'காரகத்துவம்', 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8zM5 21h14'],
   ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
   ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
@@ -267,6 +269,7 @@ export default function App() {
         />
         <PanchangTab hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />
         <PoruthamTab hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
+        <BabyNameTab hidden={tab !== 'babyname'} customers={db.customers} mainForm={form} notify={notify} />
         <KarakaTab hidden={tab !== 'karaka'} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />

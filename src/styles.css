@@ -1526,3 +1526,27 @@ html[data-theme=dark] body::before{opacity:.28}
 html[data-theme=dark] .dosha-remedy{background:#2c230d;border-color:#7a5d22;color:#f1dfb4}
 .rx-sign b{display:block;font:700 15px Georgia,'Noto Serif Tamil',serif;color:var(--brand-ink);letter-spacing:.01em}
 .rx-sign small{display:block;font-size:11.5px;color:var(--muted)}
+/* V1.40 குழந்தை பெயர் எழுத்து */
+.baby-card{max-width:760px}
+.baby-load{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.baby-load button{padding:8px 14px;border-radius:999px;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand-ink);font-weight:600;font-size:13.5px}
+.baby-load select{width:auto;margin:0;padding:8px 12px;border-radius:999px}
+.baby-result .details-table{min-width:0}
+.baby-main{margin:16px 0;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#fff6df,#fde9f2);border:1px solid #f1d6a4;text-align:center}
+.baby-label{display:block;font-weight:700;font-size:14px;color:var(--muted);margin-bottom:8px}
+.baby-main .baby-label{color:#8a5a12}
+.baby-letters{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:4px 0 10px}
+.baby-letters b{min-width:74px;padding:10px 14px;border-radius:16px;background:#fff;border:2px solid #e2b04a;color:#7a3e00;font:800 38px/1.1 'Noto Sans Tamil',system-ui,sans-serif;box-shadow:0 4px 14px #c8901e22}
+.baby-main small{color:#7a5a2a;font-size:12.5px}
+.baby-others{margin:12px 0}
+.baby-chip{display:grid;gap:1px;padding:8px 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface)}
+.baby-chip b{font-size:20px;color:var(--brand-ink)}
+.baby-chip small{color:var(--muted);font-size:11.5px}
+.baby-warn{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fff4e5;border:1px solid #f3c48a;color:#7a4300;font-size:13.5px;line-height:1.6}
+.baby-check{margin-top:14px}
+.baby-fit{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.baby-fit li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);font-size:13.5px}
+.baby-fit li b{font-size:15px;min-width:90px}
+.baby-fit li.good{background:#e9f8ef;border-color:#9fd8b4;color:#14532d}
+.baby-fit li.average{background:#fff8e6;border-color:#f0d58c;color:#6b4a00}
+.baby-fit li.bad{background:#fdecee;border-color:#f2b3bd;color:#8a1c2c}

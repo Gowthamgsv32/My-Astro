@@ -228,4 +228,23 @@ html[data-theme=dark] .mu-day.s5,html[data-theme=dark] .mu-day.s4{border-color:#
 html[data-theme=dark] .mu-day.s5 .mu-date,html[data-theme=dark] .mu-day.s4 .mu-date{background:linear-gradient(150deg,#b9801c,#b38634);color:#ffedbe}
 html[data-theme=dark] .mu-times .ok{color:#afefcb}
 html[data-theme=dark] .mu-times .no{background:#1a1331}
+html[data-theme=dark] .hora-now[class*=k-]{background:linear-gradient(120deg,var(--ks),#120f24)}
+html[data-theme=dark] .hora-list li.k-dbad .hora-tag{color:#fff395}
+html[data-theme=dark] .antara-list li{background:#15291a}
+html[data-theme=dark] .antara-list li.no{background:#381410}
+html[data-theme=dark] .gowri-now{background:linear-gradient(120deg,#0e1a2f,#120f24)}
+html[data-theme=dark] .gowri-list li{background:#120f24}
+html[data-theme=dark] .gowri-list li.now{background:#32260f}
+html[data-theme=dark] .mk-box{border-top:1px dashed #6a562c}
+html[data-theme=dark] .mk-toggle{border:1px solid #80693b;background:#362910;color:#e9d0ab}
+html[data-theme=dark] .mk-legend{color:#c4c0d6}
+html[data-theme=dark] .dosha-remedy{background:#392c11;border:1px dashed #957332;color:#f3dcae}
+html[data-theme=dark] .baby-main{background:linear-gradient(135deg,#3e3212,#381022);border:1px solid #745927}
+html[data-theme=dark] .baby-main .baby-label{color:#f4cf99}
+html[data-theme=dark] .baby-letters b{background:#120f24;border:2px solid #9b7934;color:#ffce9b}
+html[data-theme=dark] .baby-main small{color:#e3cba7}
+html[data-theme=dark] .baby-warn{background:#3a2811;border:1px solid #7d582a;color:#ffd29b}
+html[data-theme=dark] .baby-fit li.good{background:#133a23;border-color:#31794b;color:#b3efcb}
+html[data-theme=dark] .baby-fit li.average{background:#392e11;border-color:#7d672a;color:#ffe2a1}
+html[data-theme=dark] .baby-fit li.bad{background:#361014;border-color:#6e2530;color:#ed9ba7}
 }

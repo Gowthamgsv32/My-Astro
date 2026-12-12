@@ -30,3 +30,11 @@
   html[data-theme=dark] .gowri-list li{background:#120f24}
   html[data-theme=dark] .gowri-list li.now{background:#32260f}
 }
+/* V1.40 baby name */
+html[data-theme=dark] .baby-main{background:linear-gradient(135deg,#3a2c12,#3a1d2c);border-color:#6b5222}
+html[data-theme=dark] .baby-main .baby-label,html[data-theme=dark] .baby-main small{color:#f0d49a}
+html[data-theme=dark] .baby-letters b{background:#241a08;color:#ffd27a;border-color:#c8902e}
+html[data-theme=dark] .baby-warn{background:#3a2a12;border-color:#7a5520;color:#ffd9a0}
+html[data-theme=dark] .baby-fit li.good{background:#123a24;border-color:#2f7a4c;color:#b8f0cc}
+html[data-theme=dark] .baby-fit li.average{background:#3a3010;border-color:#7a6420;color:#f5e2a6}
+html[data-theme=dark] .baby-fit li.bad{background:#3d1820;border-color:#7a2f3c;color:#ffc4cc}
