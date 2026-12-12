@@ -3,7 +3,7 @@ import { nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { NITHYA_DEVIS, deviForTithi } from '../lib/nithya.js'
 import { WEEKDAYS, YOGAS } from '../lib/tables.js'
 import {
-  DHUMAKETU_VINAYAGAR, NITHYA_BENEFIT, SB_REMEDIES, SB_RULES, WEEKDAY_TITHI_BAD, WEEKDAY_TITHI_GOOD, soonyaBadhaka, trSource,
+  DHUMAKETU_VINAYAGAR, NITHYA_BENEFIT, SOONYA_ALT_NOTE, SB_REMEDIES, SB_RULES, WEEKDAY_TITHI_BAD, WEEKDAY_TITHI_GOOD, soonyaBadhaka, tithiDhyana, trSource,
 } from '../lib/tithiRules.js'
 
 const tithiName = (n) => ['', 'பிரதமை', 'துவிதியை', 'திருதியை', 'சதுர்த்தி', 'பஞ்சமி', 'சஷ்டி', 'சப்தமி', 'அஷ்டமி', 'நவமி', 'தசமி', 'ஏகாதசி', 'துவாதசி', 'திரயோதசி', 'சதுர்த்தசி', 'பௌர்ணமி'][n] || 'அமாவாசை'
@@ -33,6 +33,7 @@ export default function TithiSoonyaSection({ chart, lang }) {
   const devi = deviForTithi(chart.panchang.tithi)
   const wd = chart.panchang.weekday
   const k = t.karana
+  const dhyana = tithiDhyana(chart.panchang.tithi)
 
   return (
     <section id="sec-tithi" className="result-block karma tithi-sb">
@@ -80,6 +81,7 @@ export default function TithiSoonyaSection({ chart, lang }) {
           {sb.dusLords.length > 0 && <li>{sb.dusLords.map(([h, L]) => `${h}-ம் அதிபதி ${P(L)}`).join(', ')} – சூன்யாதிபதியாகவோ பாதக ஸ்தானத்திலோ உள்ளதால் பாதிப்பு அதிகம். {src('lesson', 29)}</li>}
           {sb.planetsInSoonya.length > 0 && <li>சூன்ய ராசியில் உள்ள கிரகங்கள்: <b>{sb.planetsInSoonya.map(P).join(', ')}</b> – யோகரானாலும் தசா புத்தியில் முழு யோகம் தருவதில்லை. {src('lesson', 29)}</li>}
           {sb.notes.map(([text, page]) => <li key={text}>{text} {src('lesson', page)}</li>)}
+          {(sb.tithi === 15 || sb.tithi === 30) && <li className="muted">{SOONYA_ALT_NOTE} {src('tithi', 6)}</li>}
         </ul>
       </div>
 
@@ -104,6 +106,7 @@ export default function TithiSoonyaSection({ chart, lang }) {
             <li>இத்திதியில் செய்யத் தக்கவை: {birth.work}</li>
             {birth.caution.length > 0 && <li>இத்திதி நாட்களில் கவனமாக இருக்க வேண்டிய ராசி / லக்னம்: <b>{birth.caution.map(S).join(', ')}</b></li>}
             <li>வழிபாடு: <b>{birth.worship}</b></li>
+            {dhyana && <li>திதி தேவதை தியான ஸ்லோகம் – <b>{dhyana[0]}</b> {src('tithi', '7–8')}<div className="dhyana">{dhyana[1].split(' / ').map((l) => <span key={l}>{l}</span>)}</div></li>}
             <li>{pick(lang, WEEKDAYS[wd])} + <b>{tithiName(WEEKDAY_TITHI_GOOD[wd])}</b> – நற்பலன்; {pick(lang, WEEKDAYS[wd])} + <b>{tithiName(WEEKDAY_TITHI_BAD[wd])}</b> – சுப காரியத்திற்குக் கூடாது. {src('tithi', 7)}</li>
           </ul>
         </div>

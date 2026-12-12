@@ -1592,3 +1592,8 @@ html[data-theme=dark] .dosha-remedy{background:#2c230d;border-color:#7a5d22;colo
 .dob-col b.ok{color:#15803d}.dob-col b.near{color:#a16207}.dob-col b.off{color:#b91c1c}
 .dob-col small{font-size:12.5px;color:var(--muted)}
 @media(max-width:520px){.dob-form{grid-template-columns:1fr}.dob-compare{grid-template-columns:1fr}}
+
+/* திதி தேவதை தியான ஸ்லோகம் */
+.dhyana { margin: 4px 0 2px; padding: 6px 10px; border-left: 3px solid #c9932e; background: #fff8ec; border-radius: 6px; font-style: italic; line-height: 1.6; }
+.dhyana span { display: block; }
+.today-dhyana { margin-top: 8px; }

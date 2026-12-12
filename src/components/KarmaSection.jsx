@@ -6,7 +6,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
 import { NITHYA_DEVIS, deviForTithi, deviPhoto } from '../lib/nithya.js'
-import { tithiToday, trSource } from '../lib/tithiRules.js'
+import { tithiTemple, tithiToday, trSource } from '../lib/tithiRules.js'
 import { DASA_ORDER, SIGN_LORDS, TAMIL_MONTHS, TITHIS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -163,7 +163,7 @@ export default function KarmaSection({ chart, lang }) {
         <div className="palan-card good">
           <h3>{en ? 'Remedies' : 'பரிகாரம்'} {pg(PG.remedy)}</h3>
           <ul>
-            <li>திதி தோஷ நிவர்த்தி ஸ்தலம் ({s.shukla ? 'வளர்பிறை' : 'தேய்பிறை'} {tithiName(s.n)}): <b>{r.temple[1]}</b> – அதிதேவதை {r.temple[0]}</li>
+            <li>திதி தோஷ நிவர்த்தி ஸ்தலம் ({s.shukla ? 'வளர்பிறை' : 'தேய்பிறை'} {tithiName(s.n)}): <b>{tithiTemple(chart.panchang.tithi)[1]}</b> – அதிதேவதை {tithiTemple(chart.panchang.tithi)[0]}</li>
             <li>சூன்யாதிபதி {P(s.primaryLord)} நிற்கும் {nakName(lang, s.lordStar)} நட்சத்திரத்திற்குப் பரிகார ஸ்தலம்: <b>{r.starTemple}</b></li>
             <li>{s.shukla ? 'வளர்பிறையில்' : 'தேய்பிறையில்'} பிறந்தவர் <b>{r.when}யில்</b> சென்று பரிகாரம் செய்ய வேண்டும். {pg(25)}</li>
             <li>மாதம் 4 நாட்கள் – அமாவாசை, தமிழ் மாதப் பிறப்பு, வியதீபாத யோகம், வைதிருதி யோகம் – வருடத்திற்கு 48 தர்ப்பணங்கள் கொடுத்து வந்தால் முடக்கு, திதி சூன்ய பாதிப்பு இருக்காது. {pg('23–24')}</li>

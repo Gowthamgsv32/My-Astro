@@ -2,7 +2,7 @@ import { nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { karmaAnalysis } from '../lib/karma.js'
 import { NAK_INFO, NW_SOURCE } from '../lib/nakshatraWorship.js'
 import { YOGAS } from '../lib/tables.js'
-import { KARANA_INFO, MANDHI_PAGE, YOGA_TEMPLES, MANDHI_TEMPLES, TR_FILES, karanaInfoIndex, soonyaBadhaka, tithiTemple } from '../lib/tithiRules.js'
+import { KARANA_INFO, MANDHI_PAGE, YOGA_TEMPLES, MANDHI_TEMPLES, TR_FILES, karanaInfoIndex, soonyaBadhaka, tithiDhyana, tithiTemple } from '../lib/tithiRules.js'
 import { RxAdd } from './RxSection.jsx'
 import { useRx } from '../lib/rx.js'
 
@@ -29,7 +29,7 @@ export function templesFor(chart) {
   push({
     id: 'tg:tithi', kind: 'திதி', why: `பிறந்த திதி – ${tithiName(P.tithi)}`, deity, temple, place,
     todo: `திதி தேவதை ${deity}. மாதந்தோறும் பிறந்த திதி நாளில் வழிபடவும்${sb?.birth?.worship ? ` (வழிபாடு: ${sb.birth.worship})` : ''}; ஆண்டுக்கு ஒரு முறையாவது இக்கோவில் சென்று அர்ச்சனை செய்யவும்.`,
-    src: `${TEMPLE_PDF} பக். ${P.tithi < 15 ? 12 : 13}`, day: 'பிறந்த திதி', freq: '1 முறை',
+    src: `${TR_FILES.koil} பக். ${P.tithi < 15 ? 1 : 2}; ${TEMPLE_PDF} பக். ${P.tithi < 15 ? 12 : 13}`, day: 'பிறந்த திதி', freq: '1 முறை',
   })
 
   const yp = sb?.temples?.yoga?.pair
@@ -148,6 +148,7 @@ export function TodayTemples({ p }) {
   const [deity, temple, place] = tithiTemple(p.tithi)
   const yp = YOGA_TEMPLES[p.yoga]
   const kr = KARANA_INFO[karanaInfoIndex(p.karana)]
+  const dh = tithiDhyana(p.tithi)
   const rows = [
     ['திதி', `${tithiName(p.tithi)} – ${deity}`, temple, place],
     yp && ['யோகம்', `${pick('ta', YOGAS[p.yoga])} – யோகி ஸ்தலம்`, yp[0], ''],
@@ -161,7 +162,8 @@ export function TodayTemples({ p }) {
           <li key={k}><span>{k}</span><div><small>{why}</small><b>{t}{pl ? <em> · {pl}</em> : null}</b></div>{generic ? <span /> : <a href={mapUrl(`${t} ${pl}`)} target="_blank" rel="noreferrer" aria-label={`${t} வரைபடம்`}>📍</a>}</li>
         ))}
       </ul>
-      <p className="hint">இன்றைய திதி / யோகம் / கரணத்தின் தேவதை ஸ்தலங்கள் – “திதி யோக கரண திருக்கோவில்” PDF.</p>
+      {dh && <div className="today-dhyana"><small>இன்றைய திதி தேவதை <b>{dh[0]}</b> – தியான ஸ்லோகம் (திதி PDF பக். 7–8)</small><div className="dhyana">{dh[1].split(' / ').map((l) => <span key={l}>{l}</span>)}</div></div>}
+      <p className="hint">இன்றைய திதி / யோகம் / கரணத்தின் தேவதை ஸ்தலங்கள் – “திதி கோவில்கள்”, “திதி யோக கரண திருக்கோவில்” PDF-கள்.</p>
     </section>
   )
 }
