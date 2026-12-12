@@ -1300,3 +1300,148 @@ body{background:transparent}
 .side-install+.side-foot{margin-top:8px}
 .side-install-done{margin:auto 0 0;text-align:center;font-size:12.5px;color:#9be3bf}
 .side-install-done+.side-foot{margin-top:8px}
+
+/* V1.34 பஞ்சாங்கம் tab: ஓரை + முகூர்த்தம் */
+.panchang-tab{display:grid;gap:20px}
+.pt-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.pt-grid .today-card{margin-top:0}
+.today-more{margin-top:12px;width:100%;border-radius:14px;border:1px solid #f2b54466;background:#f2b5441f;color:var(--gold-2);font-weight:700;font-size:13.5px;padding:10px}
+.today-more:hover{background:#f2b54433}
+.hora-card,.muhurtham{border-radius:24px;padding:20px 22px;border:1px solid transparent;background:linear-gradient(var(--glass),var(--glass)) padding-box,var(--grad-edge) border-box;box-shadow:var(--shadow)}
+.hora-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hora-card h3,.mu-head h3{margin:0;font-size:19px;font-weight:800;color:var(--brand-ink)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--brand-soft);gap:2px}
+.seg button{border:0;border-radius:999px;background:none;padding:6px 12px;font-size:12px;font-weight:700;color:var(--brand)}
+.seg button.on{background:var(--grad-brand);color:#fff;box-shadow:0 4px 12px #3d2c8d40}
+.hora-now{display:flex;gap:12px;align-items:center;margin:14px 0 10px;padding:12px 14px;border-radius:16px}
+.hora-now.good{background:linear-gradient(120deg,#e6f6ed,#fff);border:1px solid #1f8a4c44}
+.hora-now.bad{background:linear-gradient(120deg,#fff1e6,#fff);border:1px solid #d9822b44}
+.hora-now b{color:var(--brand-ink)}
+.hora-now small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.hora-now .hora-next{color:var(--good);font-weight:700}
+.hora-planet{flex:none;display:inline-grid;place-items:center;min-width:64px;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;background:var(--grad-brand)}
+.hora-planet.big{min-width:76px;height:44px;border-radius:14px;font-size:14.5px}
+.hora-now.good .hora-planet.big{background:linear-gradient(140deg,#1f8a4c,#2fb36a)}
+.hora-now.bad .hora-planet.big{background:linear-gradient(140deg,#c2672b,#e08a3c)}
+.hora-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hora-list li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13px}
+.hora-list li.good .hora-planet{background:linear-gradient(140deg,#1f8a4c,#2fb36a)}
+.hora-list li.bad .hora-planet{background:linear-gradient(140deg,#9a8fb8,#b7aed0)}
+.hora-list li.now{border-color:var(--gold);box-shadow:0 0 0 3px #f2b54433;background:#fffaf0}
+.hora-time{flex:1;font-variant-numeric:tabular-nums;color:#2a2f45}
+.hora-tag{font-size:11px;font-weight:700;color:var(--muted)}
+.hora-list li.good .hora-tag{color:var(--good)}
+.hora-more{margin-top:8px;border-radius:999px;font-size:12.5px;padding:6px 14px}
+.mu-head .hint{margin:4px 0 0}
+.mu-events{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.mu-events button{border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;border:1px solid var(--line-2);background:#fff;color:var(--brand-ink)}
+.mu-events button.on{background:var(--grad-brand);color:#fff;border-color:transparent;box-shadow:0 8px 18px -6px #4b36b8aa}
+.mu-opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.mu-opts label{margin:0;font-size:13px}
+.mu-opts select{width:auto;padding:8px 12px;font-size:13.5px}
+.mu-mine{display:flex!important;align-items:center;gap:8px;font-weight:600;color:var(--brand-ink);background:var(--brand-soft);border-radius:12px;padding:8px 12px}
+.mu-mine input{width:auto;margin:0}
+.mu-count{margin:14px 0 8px;font-size:13.5px;color:var(--muted)}
+.mu-count b{color:var(--brand);font-size:16px}
+.mu-empty{padding:16px;border-radius:14px;background:var(--warn-soft);color:#7a4c00}
+.mu-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.mu-day{display:flex;gap:12px;padding:12px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 16px -12px #1d174755;transition:transform .2s,box-shadow .2s}
+.mu-day:hover{transform:translateY(-2px);box-shadow:0 16px 30px -16px #1d174777}
+.mu-day.s5,.mu-day.s4{border-color:#e7c46a;background:linear-gradient(160deg,#fffaf0,#fff 60%)}
+.mu-date{flex:none;width:62px;border-radius:14px;display:grid;place-items:center;align-content:center;gap:1px;padding:8px 4px;color:#fff;background:var(--grad-brand);text-align:center}
+.mu-day.s5 .mu-date,.mu-day.s4 .mu-date{background:linear-gradient(150deg,#b9801c,#f2b544);color:#241a00}
+.mu-date b{font-size:24px;line-height:1}
+.mu-date span{font-size:11px;opacity:.9}
+.mu-date small{font-size:11.5px;font-weight:700}
+.mu-body{flex:1;min-width:0}
+.mu-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mu-top small{font-size:12px;color:var(--muted)}
+.mu-stars{color:#e0a21b;letter-spacing:1px;font-size:15px}
+.mu-stars i{font-style:normal;color:#e6e1f2}
+.mu-body p{margin:4px 0;font-size:13px;color:#2a2f45;line-height:1.5}
+.mu-times{display:flex;flex-wrap:wrap;gap:4px 6px}
+.mu-times span{font-size:11.5px;border-radius:999px;padding:2px 8px}
+.mu-times .ok{background:var(--good-soft);color:#145c33;font-weight:700}
+.mu-times .no{background:#f4f2fa;color:var(--muted)}
+.mu-why{font-size:12px!important;color:var(--brand)!important}
+@media(max-width:900px){.pt-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.mu-list{grid-template-columns:minmax(0,1fr)}.hora-card,.muhurtham{padding:16px 14px}}
+
+/* V1.34 ஜாதக அறிக்கை (print / save as PDF) */
+#report-root{display:none}
+.result-hero .report-btn{background:linear-gradient(120deg,#ffffff,#efe9ff);border:0;color:var(--brand-ink);font-weight:800;box-shadow:0 8px 22px #0003}
+@media print{
+  @page{size:A4;margin:12mm}
+  body.print-report>*:not(#report-root){display:none!important}
+  body.print-report #report-root{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.print-report{background:#fff!important}
+  html,:root{background:#fff!important}
+  body.print-report::before,body.print-report .main-col::before{display:none!important}
+}
+.report{font-family:'Noto Sans Tamil Variable','Inter Variable',system-ui,sans-serif;color:#1c1f2e;font-size:11.5pt;line-height:1.5}
+.rp-cover{display:flex;gap:16px;align-items:center;padding:16px 18px;border-radius:14px;color:#fff;background:linear-gradient(125deg,#120d2e,#2a1d73 60%,#4b36b8);margin-bottom:14px}
+.rp-cover img{width:78px;height:78px;border-radius:50%;border:3px solid #f2b544;object-fit:cover}
+.rp-cover>div:nth-child(2){flex:1}
+.rp-eyebrow{margin:0;color:#ffd77a;font-weight:700;font-size:10pt}
+.rp-cover h1{margin:2px 0 0;font-size:20pt;color:#ffd77a}
+.rp-cover h2{margin:0;font-size:16pt;color:#fff}
+.rp-cover p{margin:2px 0 0;font-size:10pt;color:#ddd6ff}
+.rp-date{text-align:right;font-size:9pt;color:#ddd6ff}
+.rp-date b{display:block;font-size:12pt;color:#fff}
+.rp-sec{margin:0 0 14px;break-inside:avoid-page}
+.rp-break{break-before:page}
+.rp-sec h3{margin:0 0 8px;font-size:13.5pt;color:#2a1d73;border-bottom:2px solid #f2b544;padding-bottom:4px}
+.rp-sec h4{margin:10px 0 6px;font-size:11.5pt;color:#6b4c1f;text-align:center}
+.rp-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;margin:0}
+.rp-facts div{border-bottom:1px dotted #d8d2ea;padding:3px 0}
+.rp-facts dt{font-size:9pt;color:#646a80}
+.rp-facts dd{margin:0;font-weight:700;color:#1d1747}
+.rp-charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rp-charts .south-chart-svg{max-width:100%}
+.rp-table{width:100%;min-width:0;border-collapse:collapse;font-size:10pt}
+.rp-table th{background:#efeaff!important;color:#2a1d73;text-align:left;padding:5px 7px}
+.rp-table td{padding:4px 7px;border-bottom:1px solid #e7e4f0}
+.rp-table tr.cur td{background:#fff5dc}
+.rp-table td.good{color:#145c33}
+.rp-table td.bad{color:#8c231d}
+.rp-bhukti{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:9.5pt}
+.rp-bhukti span{border:1px solid #e1dcef;border-radius:6px;padding:2px 6px}
+.rp-bhukti span.cur{background:#fff5dc;border-color:#e7c46a}
+.rp-planet{border-left:4px solid #d8d2ea;padding:2px 0 2px 10px;margin:0 0 8px;break-inside:avoid}
+.rp-planet.good{border-color:#1f8a4c}.rp-planet.bad{border-color:#d9822b}.rp-planet.mixed{border-color:#e0b43c}
+.rp-planet h5{margin:0;font-size:11pt;color:#1d1747}
+.rp-planet h5 span{font-weight:600;color:#646a80}
+.rp-planet ul{margin:2px 0 0;padding-left:18px;font-size:10pt}
+.rp-planet li.bad{color:#8c231d}
+.rp-alerts{font-size:10pt;color:#2a1d73;font-weight:600;margin:0 0 6px}
+.rp-rx{margin:0;padding-left:20px;font-size:10.5pt}
+.rp-rx li{margin:0 0 5px}
+.rp-rx em{color:#646a80;font-style:normal}
+.rp-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;font-size:9pt;color:#646a80}
+.rp-sign{border-top:1px solid #1d1747;padding-top:4px;min-width:170px;text-align:center}
+
+/* V1.34 theme switch */
+.theme-toggle{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;border:1px solid #ffffff22;background:#ffffff0d;color:#e9e5ff;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;text-align:left}
+.theme-toggle:hover{background:#ffffff18}
+.theme-toggle~.side-install{margin-top:8px}
+.theme-toggle~.side-install-done{margin-top:8px}
+.tt-track{flex:none;width:46px;height:26px;border-radius:999px;background:#ffffff22;position:relative;transition:background .3s}
+.tt-knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#fff;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+html[data-theme=dark] .tt-track{background:linear-gradient(90deg,#4b36b8,#7a5cff)}
+html[data-theme=dark] .tt-knob{transform:translateX(20px);background:#1d1550}
+.topbar-theme{display:none}
+@media(max-width:1000px){.topbar-theme{display:grid;place-items:center;margin-left:auto;width:40px;height:40px;padding:0;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;font-size:18px}}
+
+/* ===== V1.34 இருண்ட theme ===== */
+html[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0c0a1f;--surface:#16122e;--ink:#ebe8fb;--muted:#a49dc6;--line:#2c2650;--line-2:#3a3368;
+  --brand:#a996ff;--brand-2:#8c74ff;--brand-ink:#e9e4ff;--brand-soft:#262049;
+  --accent-soft:#33260f;--good:#4fd18b;--good-soft:#11291c;--warn:#f0b04a;--warn-soft:#2e230f;--bad:#ff7b72;--bad-soft:#331617;
+  --glass:#16122ef0;--grad-edge:linear-gradient(135deg,#3b3170,#5a4520 45%,#33295f 70%,#1f3a52);
+  --grad-brand:linear-gradient(120deg,#3a29a0,#5b47c4 55%,#7a5cff);
+  --shadow:0 1px 1px #0006,0 6px 16px -4px #0008,0 20px 44px -16px #000a;
+  --shadow-lg:0 2px 6px #0008,0 18px 40px -10px #000b,0 40px 80px -24px #000c;
+  background:#0c0a1f;color:var(--ink)}
+html[data-theme=dark] body{color:var(--ink)}
+html[data-theme=dark] body::before{opacity:.28}

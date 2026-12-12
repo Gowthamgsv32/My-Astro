@@ -1,0 +1,25 @@
+/* Hand-tuned dark theme touches, applied after the generated styles-dark.css. */
+@media screen{
+  /* solid pills keep their deep light-theme colours so white text stays readable */
+  html[data-theme=dark] :is(.house-no,.sec-tile-icon){background:#4b36b8}
+  html[data-theme=dark] :is(.gpill.g1,.badge,.dosha-status,.pill.uttamam,.go-badge.good){background:#1f8a4c}
+  html[data-theme=dark] :is(.gpill.g2,.pill.madhyamam,.dosha-card.cancelled .dosha-status){background:#b87200}
+  html[data-theme=dark] :is(.gpill.g3,.pill.adhamam,.dosha-card.present .dosha-status){background:#b8322b}
+  html[data-theme=dark] .rx-tag.why{color:#ffc76b}
+  html[data-theme=dark] :is(input:not([type=radio]):not([type=checkbox]),select,textarea):not(.rx-pad *){background-color:#1b1638!important;color:var(--ink)!important;border-color:#3a3368!important}
+  html[data-theme=dark] ::placeholder{color:#8a83ad}
+  html[data-theme=dark] .result-title{background:linear-gradient(90deg,#fff,#d9cfff 60%,#ffd77a);-webkit-background-clip:text;background-clip:text}
+  html[data-theme=dark] .chart-panel{box-shadow:0 10px 30px -14px #000}
+  html[data-theme=dark] :is(.rx-item-body p,.mu-body p){color:#cfc9ea}
+  html[data-theme=dark] .mu-body b{color:#fff}
+  html[data-theme=dark] :is(.details-table,.dasa-table,.porutham-table,.grade-table,.karma-table) td{background-color:transparent}
+  html[data-theme=dark] .dasa-table tbody tr:nth-child(even) td{background-color:#ffffff06}
+  html[data-theme=dark] .dasa-table tr.current td{background-color:#16402a}
+  html[data-theme=dark] .result-hero .report-btn{color:#2a1f6e}
+  html[data-theme=dark] .rx-doc{color:#f3e9c8!important}
+  html[data-theme=dark] .rx-doc.small{color:#b9ab85!important}
+  /* the charts stay paper-light: give them back the light palette */
+  html[data-theme=dark] .chart-panel{--ink:#1d1747;--muted:#6b6290;--line:#e6e1f5;--brand:#5b3fd6;--brand-ink:#2a1f6e;--brand-soft:#efeaff;color:#1d1747}
+  html[data-theme=dark] .chart-panel .transit-key{color:#0b7d5e}
+  html[data-theme=dark] .chart-panel .transit-toggle{color:#0b7d5e;background:#ecf8f3;border-color:#0b7d5e55}
+}

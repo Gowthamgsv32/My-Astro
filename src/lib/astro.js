@@ -278,7 +278,7 @@ export async function panchangNow({ lat = 13.0827, lon = 80.2707, timeZone } = {
   return {
     ...P, zone, at: when.toISOString(), lat, lon,
     tithi: idx.tithi(jd), nakshatra: idx.nakshatra(jd), yoga: idx.yoga(jd), karana: idx.karana(jd),
-    sunrise: jdToIso(rise), sunset: jdToIso(set), ends,
+    sunrise: jdToIso(rise), sunset: jdToIso(set), nextSunrise: jdToIso(ev(set, RiseTransitFlag.Rise) ?? rise + 1), ends,
     rahu: kalam(KALAM.rahu[P.weekday]), yama: kalam(KALAM.yama[P.weekday]), kuligai: kalam(KALAM.kuligai[P.weekday]),
   }
 }
@@ -321,6 +321,38 @@ export async function moonInSign(sign, when = new Date(), days = 60) {
     const end = nextChange(signAt, st + 1e-4, 1 / 12, 4)
     out.push({ start: jdToIso(st), end: jdToIso(end), now: false })
     j = end + 0.01
+  }
+  return out
+}
+
+/**
+ * Panchang at sunrise for `days` consecutive local dates from `startDate` (YYYY-MM-DD):
+ * weekday, Tamil month, tithi / star / yoga at sunrise and six hours later,
+ * sunrise, sunset and ராகு காலம் / எமகண்டம் (for the முகூர்த்தம் finder).
+ */
+export async function sunriseDays(startDate, days, { lat = 13.0827, lon = 80.2707, timeZone = 'Asia/Kolkata' } = {}) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const zone = timeZone
+  const sun = (j) => sidereal(j, Planet.Sun).longitude
+  const moon = (j) => sidereal(j, Planet.Moon).longitude
+  const ev = (start, flag) => { try { return swe.calculateRiseTransitSet(start, Planet.Sun, flag, lon, lat, 0).time } catch { return null } }
+  const at = (j) => ({ tithi: Math.floor(mod(moon(j) - sun(j)) / 12), nakshatra: Math.floor(moon(j) / NAK_SPAN) % 27, yoga: Math.floor(mod(sun(j) + moon(j)) / NAK_SPAN), moonSign: Math.floor(moon(j) / 30) })
+  const out = []
+  const d0 = new Date(startDate + 'T00:00:00Z')
+  for (let i = 0; i < days; i++) {
+    const dateStr = new Date(d0.getTime() + i * 86400000).toISOString().slice(0, 10)
+    const jm = swe.dateToJulianDay(localToUtc(dateStr, '00:00', zone))
+    const rise = ev(jm, RiseTransitFlag.Rise) ?? jm + 0.25
+    const set = ev(rise, RiseTransitFlag.Set) ?? rise + 0.5
+    const P = computePanchang(swe, sidereal, { utc: new Date((rise + 1e-4 - 2440587.5) * 86400000), lat, lon, zone, sunLon: sun(rise), moonLon: moon(rise) })
+    const part = (set - rise) / 8
+    const k = (n) => [jdToIso(rise + (n - 1) * part), jdToIso(rise + n * part)]
+    out.push({
+      date: dateStr, weekday: P.weekday, tamilMonth: P.tamilMonth, tamilDay: P.tamilDay,
+      rise: at(rise), later: at(rise + 0.25), sunrise: jdToIso(rise), sunset: jdToIso(set),
+      rahu: k(KALAM.rahu[P.weekday]), yama: k(KALAM.yama[P.weekday]), zone,
+    })
   }
   return out
 }

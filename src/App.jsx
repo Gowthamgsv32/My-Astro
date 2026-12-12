@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import InstallButton from './components/InstallButton.jsx'
+import { useTheme } from './lib/theme.js'
 import ChartTab from './components/ChartTab.jsx'
 import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
 import { AgathiyarEmblem, Thunai } from './components/Emblems.jsx'
 import { sectionsFor } from './lib/sections.js'
 import KarakaTab from './components/KarakaTab.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
+import PanchangTab from './components/PanchangTab.jsx'
 import { CustomersTab, ReportsTab } from './components/ListTabs.jsx'
 import PoruthamTab from './components/PoruthamTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
@@ -15,9 +17,10 @@ import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.33'
+const VERSION = 'V1.34'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
+  ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
   ['karaka', 'காரகத்துவம்', 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8zM5 21h14'],
   ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
@@ -30,6 +33,7 @@ const asset = (file) => `${import.meta.env.BASE_URL}${file}`
 export default function App() {
   const [db, setDb] = useState(loadDb)
   const [tab, setTab] = useState('chart')
+  const [theme, toggleTheme] = useTheme()
   const [form, setForm] = useState(emptyBirthForm)
   const [busy, setBusy] = useState(false)
   const [chart, setChartState] = useState(null)
@@ -235,6 +239,10 @@ export default function App() {
             </div>
           ))}
         </nav>
+        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-pressed={theme === 'dark'}>
+          <span className="tt-track"><span className="tt-knob">{theme === 'dark' ? '🌙' : '☀️'}</span></span>
+          {theme === 'dark' ? 'இருண்ட theme' : 'வெளிச்ச theme'}
+        </button>
         <InstallButton />
         <div className="side-foot">
           <button className="ghost" onClick={() => exportBackup(db)}>⬇ Backup</button>
@@ -249,13 +257,15 @@ export default function App() {
         </button>
         <AgathiyarEmblem className="logo" />
         <div className="topbar-title"><b>My Astrology AI</b><small>{TABS.find(([id]) => id === tab)?.[1]}</small></div>
+        <button type="button" className="topbar-theme" onClick={toggleTheme} aria-label={theme === 'dark' ? 'வெளிச்ச theme' : 'இருண்ட theme'}>{theme === 'dark' ? '☀️' : '🌙'}</button>
       </div>
       <main>
         <ChartTab
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
-          view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)}
+          view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onPanchang={() => goTab('panchang')}
         />
+        <PanchangTab hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />
         <PoruthamTab hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
         <KarakaTab hidden={tab !== 'karaka'} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />

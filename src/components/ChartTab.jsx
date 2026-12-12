@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
@@ -17,6 +17,7 @@ import RxSection, { RxFab } from './RxSection.jsx'
 import KelviSection from './KelviSection.jsx'
 import GocharaSection from './GocharaSection.jsx'
 import TodayPanchang from './TodayPanchang.jsx'
+import ReportPrint from './ReportPrint.jsx'
 import ManualEntry from './ManualEntry.jsx'
 import PanchangaPalanSection from './PanchangaPalanSection.jsx'
 import PhotoImport from './PhotoImport.jsx'
@@ -28,7 +29,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { RAHU_CATEGORIES } from '../lib/rahuPredict.js'
 import { rahuTransit, signs } from '../lib/astro.js'
 
-export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose }) {
+export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onPanchang }) {
   const [transitSign, setTransitSign] = useState('')
   const [category, setCategory] = useState('')
 
@@ -66,7 +67,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <summary>Manual Planet Entry (கிரக நிலைகளை நேரடியாக உள்ளிட)</summary>
           <ManualEntry onChart={setChart} notify={notify} />
         </details>
-        <TodayPanchang lang={lang} />
+        <TodayPanchang lang={lang} onMore={onPanchang} />
         </div>
       </div>
 
@@ -130,6 +131,8 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
 /** Summary at the top of the results: name, birth line, key facts and section links. */
 function ResultHero({ chart, name, lang, onSave }) {
   const en = lang === 'en'
+  const [report, setReport] = useState(false)
+  const closeReport = useCallback(() => setReport(false), [])
   const P = chart.panchang
   const now = chart.dasa ? currentPeriod(chart.dasa) : null
   const moon = chart.positions.Moon?.sign
@@ -167,7 +170,9 @@ function ResultHero({ chart, name, lang, onSave }) {
           )}
         </div>
         <div className="hero-actions">
+          <button type="button" className="report-btn" onClick={() => setReport(true)} disabled={report}>📄 {report ? (en ? 'Preparing…' : 'தயாராகிறது…') : (en ? 'PDF Report' : 'PDF அறிக்கை')}</button>
           <button type="button" className="ghost" onClick={() => window.print()}>🖨 {en ? 'Print' : 'அச்சிடு'}</button>
+          {report && <ReportPrint chart={chart} name={name} onDone={closeReport} />}
           <button type="button" className="primary" onClick={onSave}>💾 Save Customer</button>
         </div>
       </div>

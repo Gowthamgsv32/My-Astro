@@ -9,19 +9,26 @@ const LOC_KEY = 'astro.todayLoc'
 const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
 const readLoc = () => { try { return JSON.parse(localStorage.getItem(LOC_KEY)) || CHENNAI } catch { return CHENNAI } }
 
-/** Home-page card: today's panchangam with ராகு காலம், எமகண்டம், குளிகை, live every minute. */
-export default function TodayPanchang({ lang = 'ta' }) {
+/** Today's panchangam for a saved location (Chennai by default), refreshed every minute. */
+export function useTodayPanchang(on = true) {
   const [loc, setLoc] = useState(readLoc)
   const [p, setP] = useState(null)
-  const [msg, setMsg] = useState('')
-
   useEffect(() => {
+    if (!on) return undefined
     let live = true
     const tick = () => panchangNow(loc).then((r) => live && setP(r)).catch(() => {})
     tick()
     const id = setInterval(tick, 60000)
     return () => { live = false; clearInterval(id) }
-  }, [loc])
+  }, [loc, on])
+  return { loc, setLoc, p }
+}
+
+/** Card: today's panchangam with ராகு காலம், எமகண்டம், குளிகை, live every minute. */
+export default function TodayPanchang({ lang = 'ta', today, onMore }) {
+  const own = useTodayPanchang(!today)
+  const { loc, setLoc, p } = today || own
+  const [msg, setMsg] = useState('')
 
   const useMine = () => {
     if (!navigator.geolocation) { setMsg('இந்த browser-ல் இடம் கண்டறிய முடியாது'); return }
@@ -67,6 +74,7 @@ export default function TodayPanchang({ lang = 'ta' }) {
               <div key={name} className={`${cls}${k[2] ? ' on' : ''}`}><span>{name}</span><b>{T(k[0])} – {T(k[1])}</b></div>
             ))}
           </div>
+          {onMore && <button type="button" className="today-more" onClick={onMore}>⏱ இன்றைய ஓரை · 🪔 முகூர்த்த நாள் தேடல் →</button>}
         </>
       )}
     </section>
