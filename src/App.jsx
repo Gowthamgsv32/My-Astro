@@ -16,14 +16,16 @@ import BabyNameTab from './components/BabyNameTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
 import RulesTab from './components/RulesTab.jsx'
 import PanchaPakshiTab from './components/PanchaPakshiTab.jsx'
+import ConsultTab from './components/ConsultTab.jsx'
 import { calculateChart } from './lib/astro.js'
 import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.71'
+const VERSION = 'V1.72'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
+  ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
   ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
   ['babyname', 'குழந்தை பெயர் எழுத்து', 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 21v-3a6 6 0 0 1 12 0v3M9 15h6'],
@@ -325,6 +327,11 @@ export default function App() {
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
           customer={currentId ? db.customers.find((c) => c.id === currentId) : null} onAddNote={addNote}
           view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onPanchang={() => goTab('panchang')}
+        />
+        <ConsultTab
+          hidden={tab !== 'consult'} form={form} setForm={setForm} chart={chart} busy={busy} notify={notify}
+          onGenerate={(f) => { setForm(f); generate(f) }} onAddNote={addNote} customer={currentId ? db.customers.find((c) => c.id === currentId) : null}
+          onOpenChart={() => goTab('chart')}
         />
         <PanchangTabM hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />
         <PoruthamTabM hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />

@@ -379,3 +379,6 @@ html[data-theme=dark] .vt-atg{background:#2a1a0e;border-left-color:#f97316}
 html[data-theme=dark] .vt-atg h4{color:#fdba74}
 html[data-theme=dark] .vt-good{background:#0f2a20;border-left-color:#34d399;color:#a7f3d0}
 html[data-theme=dark] .vt-diff{color:#fbbf24}
+
+html[data-theme=dark] .consult-raw,html[data-theme=dark] .consult-q,html[data-theme=dark] .consult-drafts textarea{background:#1c1f26;color:#e8e6e1;border-color:#3a3f4a}
+html[data-theme=dark] .consult-asked{background:#2a2d35;color:#f1e7cf}

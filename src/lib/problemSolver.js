@@ -261,6 +261,7 @@ export function solveProblem(chart, id, { now = new Date(), jupiter = null } = {
       : cur.score >= FAIR
         ? { tone: 'mixed', text: `${base}: ஓரளவு ஆதரவு; முயற்சி செய்தால் பலன் உண்டு.` }
         : { tone: 'hard', text: `${base}: இந்த விஷயத்துக்கு நேரடி ஆதரவு குறைவு – அதனால்தான் தாமதம். இது உங்கள் தவறு அல்ல, காலத்தின் நிலை.` }
+    Object.assign(nowLine, { dasa: cur.dasa, bhukti: cur.bhukti, end: cur.end })
   }
   const horizon = t0 + 10 * 31557600000
   const moonSign = pos.Moon?.sign

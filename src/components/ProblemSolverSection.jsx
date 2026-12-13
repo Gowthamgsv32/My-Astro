@@ -7,7 +7,7 @@ import { ym } from '../lib/quickReading.js'
 
 // Jupiter's sign month by month for the next 15 years (same for every chart; computed once).
 let jupiterCache = null
-function jupiterMonths() {
+export function jupiterMonths() {
   if (!jupiterCache) {
     jupiterCache = (async () => {
       const out = []

@@ -22,6 +22,19 @@ function getWorker() {
   return workerPromise
 }
 
+/** Whole-image OCR (Tamil + English) on this device → plain text. Used by the online-consultation tab. */
+export async function ocrImage(file, onProgress) {
+  progressListener = (m) => onProgress?.(`${STATUS_TA[m.status] || m.status}${m.progress ? ` ${Math.round(m.progress * 100)}%` : ''}`)
+  try {
+    const worker = await getWorker()
+    await worker.setParameters({ tessedit_pageseg_mode: '3' })
+    const r = await worker.recognize(file)
+    return r.data.text || ''
+  } finally {
+    progressListener = null
+  }
+}
+
 const STATUS_TA = {
   'loading tesseract core': 'OCR engine ஏற்றுகிறது',
   'initializing tesseract': 'OCR தயாராகிறது',
