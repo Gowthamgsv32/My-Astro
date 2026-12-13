@@ -161,3 +161,14 @@ em.pp-sub{display:inline}
   .pp-goods li{grid-template-columns:1fr 1fr}
 }
 .pp .pp-views button.on,html[data-theme=dark] .pp .pp-views button.on{background:var(--pp-gold);border-color:var(--pp-gold);color:#fff}
+/* phase 3: காரகம், ஆரூடம், யோனி */
+.pp-dirs{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.pp-dirs li{padding:6px 10px;border-radius:10px;border:1px solid var(--pp-line);background:var(--pp-bg);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pp-dirs li.a-A,.pp-dirs li.a-U{border-left:4px solid var(--pp-u)}
+.pp-dirs li.a-N{border-left:4px solid var(--pp-m)}
+.pp-dirs li.a-T,.pp-dirs li.a-S{border-left:4px solid var(--pp-a)}
+.pp-yoni-one{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center}
+.pp-yoni-one b{font-size:20px}
+.pp-yoni-one span{font-size:13px}
+.pp-warn small{display:block;margin-top:4px;font-size:12.5px;opacity:.9}
+.pp-karaka .pp-facts,.pp-more .pp-facts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}

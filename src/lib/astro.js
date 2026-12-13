@@ -479,7 +479,7 @@ export async function pakshiDay({ lat = 13.0827, lon = 80.2707, timeZone } = {},
   const set = P.dayJd.set ?? rise + 0.5
   const next = P.dayJd.next ?? rise + 1
   return {
-    hinduDate: P.hinduDate, weekday: P.weekday, zone, lat, lon,
+    hinduDate: P.hinduDate, weekday: P.weekday, tamilMonth: P.tamilMonth, zone, lat, lon,
     sunrise: jdToIso(rise), sunset: jdToIso(set), nextSunrise: jdToIso(next),
     tithiRise: tithi(rise), tithiSet: tithi(set), tithiNow: tithi(jd), nakshatraNow: Math.floor(moon(jd) / NAK_SPAN) % 27,
   }

@@ -62,6 +62,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.63: திதி சூன்யம் பகுதியில் “விதியை வெல்லும் திதி” – பிறந்த திதிக்கான பலன், வாழ்வியல் பரிகாரம், கோயில் பரிகாரம் (எதிர் பட்ச அதே திதியின் அடுத்த தேதிகளுடன்), 28 திதி முழு அட்டவணை, அடிப்படை விதிகள்.
 - V1.64: New separate 🦅 பஞ்சபட்சி tab (பஞ்சபட்சி சாஸ்திரம், சரசுவதி மகால் book): birth bird by star + paksha or name letter, live activity with சூக்கும அந்தரம், the book's உத்தமம் / மத்திமம் / அதமம் for every sub-period, today's day and night timeline from real sunrise / sunset, good times, friend / enemy / படுபட்சி / அதிகாரப் பட்சி, comparison with another person, book page references; the tab can be hidden.
 - V1.65: பஞ்சபட்சி phase 2 – ஜாதகம் (ஜனனப் பட்சி, வினாடி பலன், பட்சி மகாதசை), நேரப் பலன் (பயணம், பிணி, மனை, பதவியேற்பு, ருது, பொது காரியம்) with good-time lists, and book notes (நலம்-தீங்கு, முகூர்த்தம், வெற்றி, பீடை நிவாரணம்); harsh lines softened.
+- V1.66: பஞ்சபட்சி phase 3 – 🔮 ஆரூடம் (கேள்வியின் முதல் எழுத்துப் பட்சி, தொழில், வினாடி, பொது / காணாமல் போனது / குழந்தை / பயணம் / காலம்), 🐾 யோனி (பெயர் எழுத்து வழி இருவரின் வலு), பொதுப்படலக் காரகங்கள் card, தொழில் திசைகள், பகை மாதங்கள், படுபட்சி பரிகாரம்.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

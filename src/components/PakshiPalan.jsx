@@ -9,6 +9,7 @@ import {
   DASA_ORDER, DASA_RULES, DASA_TEXT, DASA_YEARS, JATAKA, JATAKA_REL, MANAI, MUHURTHA_USES, NALAM_BAD, NALAM_GOOD,
   PATHAVI, PEEDAI, PINI, PINI_NOTE, PINI_REL, PINI_SPAN, RUTHU, RUTHU_IDEAL, VETRI, YATRA,
 } from '../lib/pakshi/palan.js'
+import { ACT_DIR, badDirs, goodDirs } from '../lib/pakshi/karaka.js'
 import { Act, Bird, Grade, Rel, WD, pg } from './pakshiUi.jsx'
 
 const ACTS = 'AUNTS'.split('')
@@ -177,7 +178,7 @@ function Moment({ purpose, m, b, T, pk }) {
       <>
         <p>{Y.text}</p>
         {yl.length > 0 && <ul className="pp-rels">{relLines(yl, Y.friend || 'பலனில் மாற்றம் இல்லை.', Y.enemy || 'பலனில் மாற்றம் இல்லை.')}</ul>}
-        {'AU'.includes(main) && <p className="pp-note">செல்லும் / அமரும் திசை: உங்கள் பட்சியின் திசை <b>{DIRECTION[pk][b]}</b> {pg(64)}.</p>}
+        {'AU'.includes(main) && <p className="pp-note">செல்லும் / அமரும் திசை: உங்கள் பட்சியின் திசை <b>{DIRECTION[pk][b]}</b> {pg(64)}; இப்போதைய தொழில் திசை <b>{ACT_DIR[pk][b][main]}</b> · நல்லவை {goodDirs(pk, b).join(', ')} · தவிர்க்க {badDirs(pk, b).join(', ')} {pg(220)}.</p>}
         <p className="pp-src">{pg('281–286')}</p>
       </>
     )
@@ -286,7 +287,7 @@ export function BookView() {
         <h3>🙏 பீடை நிவாரணம் {pg('309–321')}</h3>
         <ul className="pp-rules">{PEEDAI.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
-      <p className="pp-note pp-pad">சேர்க்கப்படாதவை: நூலின் ஆயுள் எண்ணிக்கைகள், மரணம் பற்றிய வரிகள் (மென்மையாக்கப்பட்டன), மந்திர-யந்திரங்கள், அட்டகன்மம் போன்ற பிறருக்குத் தீங்கு செய்யும் பகுதிகள். ஆரூடம், பொதுப்படலம், யோனி, பொருத்தம் அடுத்த கட்டங்களில் வரும்.</p>
+      <p className="pp-note pp-pad">சேர்க்கப்படாதவை: நூலின் ஆயுள் எண்ணிக்கைகள், மரணம் பற்றிய வரிகள் (மென்மையாக்கப்பட்டன), மந்திர-யந்திரங்கள், அட்டகன்மம் போன்ற பிறருக்குத் தீங்கு செய்யும் பகுதிகள். ஆரூடம், யோனி, பொதுப்படலக் காரகங்கள் தனிப் பகுதிகளில் உள்ளன; அமுத நிலை, சிந்தனைப் படலம், பொருத்தம் அடுத்த கட்டத்தில் வரும். சாதி வகைப்பாடு வேண்டுமென்றே சேர்க்கப்படவில்லை.</p>
     </>
   )
 }

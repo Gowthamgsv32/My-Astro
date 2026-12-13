@@ -9,11 +9,13 @@ import {
 import { dayPlan, goodTimes, grid, locate, nameBird, pakshaOf, starBird } from '../lib/pakshi/calc.js'
 import { Act, Bird, Grade, REL, WD, pg } from './pakshiUi.jsx'
 import { BookView, JathakaView, TimeView } from './PakshiPalan.jsx'
+import { AroodamView, KarakaCard, YoniView } from './PakshiAroodam.jsx'
+import { PADU_REMEDY, TAMIL_MONTH, HOSTILE_MONTHS, badDirs, goodDirs } from '../lib/pakshi/karaka.js'
 
 const LOC_KEY = 'astro.todayLoc'
 const IN_KEY = 'pp.input'
 const VIEW_KEY = 'pp.view'
-const VIEWS = [['today', '📅 இன்று'], ['jathaka', '👶 ஜாதகம்'], ['time', '⏱️ நேரப் பலன்'], ['book', '📖 நூல் குறிப்பு']]
+const VIEWS = [['today', '📅 இன்று'], ['jathaka', '👶 ஜாதகம்'], ['time', '⏱️ நேரப் பலன்'], ['aroodam', '🔮 ஆரூடம்'], ['yoni', '🐾 யோனி'], ['book', '📖 நூல் குறிப்பு']]
 const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } }
 const TIER = ['அரசில் அரசு', 'ஊணில் அரசு', 'அரசில் ஊண்', 'ஊணில் ஊண்', 'அரசு / ஊண் ஜாமம்', 'நடை / துயில் / சாவு ஜாமம்']
@@ -24,19 +26,22 @@ const today = () => new Date().toLocaleDateString('en-CA')
 function useWho(chart, key, nowPaksha) {
   const [inp, setInp] = useState(() => read(key, { src: 'chart', star: 0, paksha: 'P', name: '' }))
   const set = (p) => setInp((o) => { const n = { ...o, ...p }; try { localStorage.setItem(key, JSON.stringify(n)) } catch { /* private */ } return n })
-  let bird = null, basis = ''
+  let bird = null, basis = '', paksha = null
   if (inp.src === 'chart' && chart?.panchang) {
     const pk = pakshaOf(chart.panchang.tithi)
     bird = starBird(chart.panchang.nakshatra, pk)
+    paksha = pk
     basis = `${nakshatras[chart.panchang.nakshatra]} · ${pk === 'P' ? 'வளர்பிறை' : 'தேய்பிறை'} பிறப்பு`
   } else if (inp.src === 'star') {
     bird = starBird(+inp.star, inp.paksha)
+    paksha = inp.paksha
     basis = `${nakshatras[inp.star]} · ${inp.paksha === 'P' ? 'வளர்பிறை' : 'தேய்பிறை'} பிறப்பு`
   } else if (inp.src === 'name' && nowPaksha) {
     bird = nameBird(inp.name, nowPaksha)
+    paksha = nowPaksha
     basis = bird == null ? '' : `பெயர் “${inp.name.trim()}” முதல் எழுத்து · இன்றைய ${nowPaksha === 'P' ? 'வளர்பிறை' : 'தேய்பிறை'} அட்டவணை`
   }
-  return { inp, set, bird, basis }
+  return { inp, set, bird, basis, paksha }
 }
 
 function WhoForm({ who, chart, title }) {
@@ -157,6 +162,8 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
 
       {view === 'jathaka' ? <JathakaView chart={chart} />
         : view === 'time' ? <TimeView b={b} loc={loc} />
+          : view === 'aroodam' ? <AroodamView loc={loc} />
+            : view === 'yoni' ? <YoniView month={day?.tamilMonth} />
           : view === 'book' ? <BookView />
             : b == null ? (
         <div className="pp-card pp-empty">பட்சி கண்டறிய மேலே ஜாதகம் / நட்சத்திரம் / பெயர் கொடுக்கவும்.</div>
@@ -176,6 +183,8 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
             </div>
             <p className="pp-src">{pg('43–44')} {pg('61–64')} {pg(68)} {pg(71)} {pg('130–142')} – நட்சத்திரப் பட்சி பிறந்த பட்சப்படி வாழ்நாள் முழுவதும் ஒன்றே.</p>
           </div>
+
+          <KarakaCard b={b} pk={me.paksha || pk} nowPk={pk} chart={me.inp.src === 'chart' ? chart : null} month={day.tamilMonth} />
 
           <DayHead day={day} plan={plan} b={b} T={T} />
 
@@ -241,13 +250,15 @@ function DayHead({ day, plan, b, T }) {
           </div>
         ))}
       </div>
-      {padu.length > 0 && <p className="pp-warn">⚠️ இன்று உங்கள் பட்சிக்குப் <b>படுபட்சி</b> நாள் ({padu.map((h) => (h.half === 'day' ? 'பகல்' : 'இரவு')).join(', ')}) – முக்கிய காரியங்களைத் தவிர்க்கவும் {pg(13)}.</p>}
+      {padu.length > 0 && <p className="pp-warn">⚠️ இன்று உங்கள் பட்சிக்குப் <b>படுபட்சி</b> நாள் ({padu.map((h) => (h.half === 'day' ? 'பகல்' : 'இரவு')).join(', ')}) – முக்கிய காரியங்களைத் தவிர்க்கவும் {pg(13)}. <small>{PADU_REMEDY} {pg('200–201')}</small></p>}
+      {HOSTILE_MONTHS[b].includes(day.tamilMonth) && <p className="pp-warn">🗓️ {TAMIL_MONTH[day.tamilMonth]} – உங்கள் பட்சிக்குப் <b>பகை மாதம்</b>; புதிய முக்கியக் காரியங்களைத் தள்ளி வைக்கவும் {pg(218)}.</p>}
       {[d, n].some((h) => h.ruler === b) && <p className="pp-ok">👑 இன்று உங்கள் பட்சியே <b>அதிகாரப் பட்சி</b> – அதன் அரசு நேரம் உச்ச வலு {pg(13)}.</p>}
     </div>
   )
 }
 
 function NowCard({ at, b, T }) {
+  const npk = at.half.mode[0]
   const { half, jaamam, sub } = at
   return (
     <div className={`pp-card pp-now g-${sub.grade}`}>
@@ -259,6 +270,7 @@ function NowCard({ at, b, T }) {
         <div><small>பலன்</small><Grade g={sub.grade} /></div>
       </div>
       <p className="pp-now-text">{ACT_NAME[jaamam.main]}ல் {ACT_NAME[sub.act]} · நிகர வலு <b>{sub.power.toFixed(3)}</b> / 1 – {ACT_MEANING[jaamam.main]}</p>
+      <p className="pp-note">🧭 நல்ல திசை: <b>{goodDirs(npk, b).join(', ')}</b> · தவிர்க்க: <b>{badDirs(npk, b).join(', ')}</b> {pg(220)}</p>
     </div>
   )
 }
