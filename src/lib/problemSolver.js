@@ -14,6 +14,7 @@ import { BHUKTI_THEME } from './palan.js'
 import { PALICH_REMEDIES, PB_SOURCE } from './palichRemedies.js'
 import { PN, WORSHIP, ageOf, ym } from './quickReading.js'
 import { SIMPLE_REMEDIES, SR_SOURCE } from './simpleRemedies.js'
+import { BHAIRAVA_DAYS, starBhairava, starCareer } from './starCareer.js'
 import { EXALTATION, OWN_SIGNS, SIGN_LORDS } from './tables.js'
 
 const DUST = [6, 8, 12]
@@ -335,7 +336,18 @@ export function solveProblem(chart, id, { now = new Date(), jupiter = null } = {
     }
   }
 
-  return { id, prob, house: main, lord: L, verdict, reasons, now: nowLine, antaraNow, windows, practical: prob.practical, books, worship, caution: prob.caution }
+  // 27 நட்சத்திர தொழில் & பைரவ வழிபாடு PDF: jobs of the birth star, and பைரவர் worship.
+  const nak = chart.panchang?.nakshatra
+  const practical = [...prob.practical]
+  const sc = (id === 'job' || id === 'business') && starCareer(nak)
+  if (sc) practical.push(`ஜென்ம நட்சத்திரப்படி பொருந்தும் துறைகள்: ${sc.jobs.slice(0, 8).join(', ')} (27 நட்சத்திர தொழில் PDF பக். ${sc.page})`)
+  const bh = starBhairava(nak)
+  if (bh && ['job', 'business', 'debt', 'enemy', 'peace'].includes(id)) worship.push({ planet: 'Bhairava', text: `ஜென்ம நட்சத்திர பைரவர்: ${bh.name}${bh.place ? ` – ${bh.place}` : ''}; ராகு காலத்தில் பைரவர் வழிபாடு (பைரவ வழிபாடு PDF பக். ${bh.page})` })
+  if (id === 'debt') worship.push({ planet: 'Bhairava', text: 'ராகு காலத்தில் சொர்ணாகர்ஷண பைரவர் மூல மந்திரம் ஜெபித்தால் கடன் தொல்லை நீங்கும் (பைரவ வழிபாடு PDF பக். 40)' })
+  if (id === 'marriage') worship.push({ planet: 'Bhairava', text: `வெள்ளிக்கிழமை ராகு காலத்தில் பைரவருக்கு ${BHAIRAVA_DAYS[5][0]} – ${BHAIRAVA_DAYS[5][1]} (பைரவ வழிபாடு PDF பக். ${BHAIRAVA_DAYS[5][2]})` })
+  if (id === 'study') worship.push({ planet: 'Bhairava', text: `புதன்கிழமை ராகு காலத்தில் பைரவருக்கு ${BHAIRAVA_DAYS[3][0]} – ${BHAIRAVA_DAYS[3][1]} (பைரவ வழிபாடு PDF பக். ${BHAIRAVA_DAYS[3][2]})` })
+
+  return { id, prob, house: main, lord: L, verdict, reasons, now: nowLine, antaraNow, windows, practical, books, worship, caution: prob.caution }
 }
 
 /** Plain text of one solution, for Copy / WhatsApp / the customer register. */

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { panchangOnDate } from '../lib/astro.js'
+import { panchangNow, panchangOnDate } from '../lib/astro.js'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import { RxAdd, fromTara } from './RxSection.jsx'
+import { BHAIRAVA_DAYS, BHAIRAVA_NOTES, SC_NAME, starBhairava, starCareer } from '../lib/starCareer.js'
 import { NAK_INFO, NW_SOURCE, TARA_NAMES, UTHIRAM_EXTRA, friendlyStars, loadTaraTexts, taraLabel, taraOf } from '../lib/nakshatraWorship.js'
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -26,6 +27,12 @@ export default function NakshatraWorshipSection({ chart }) {
   const birth = chart.panchang?.nakshatra
   const [texts, setTexts] = useState(null)
   const days = useComingStars(chart)
+  const [rk, setRk] = useState(null)
+  useEffect(() => {
+    let live = true
+    panchangNow({ lat: chart.lat, lon: chart.lon, timeZone: chart.timeZone }).then((p) => live && setRk({ rahu: p.rahu, weekday: p.weekday })).catch(() => {})
+    return () => { live = false }
+  }, [chart])
   useEffect(() => { let live = true; loadTaraTexts().then((t) => live && setTexts(t)).catch(() => {}); return () => { live = false } }, [])
   if (!Number.isInteger(birth)) return null
 
@@ -55,6 +62,41 @@ export default function NakshatraWorshipSection({ chart }) {
         </ul>
         {birth === 11 && <ul className="nw-facts">{UTHIRAM_EXTRA.map((t) => <li key={t}>{t} <span className="page">(பக். 103–107)</span></li>)}</ul>}
       </div>
+
+
+      {(() => {
+        const sc = starCareer(birth)
+        const bh = starBhairava(birth)
+        const wd = rk?.weekday ?? new Date().getDay()
+        const hm = (x) => new Date(x).toLocaleTimeString('ta-IN', { hour: 'numeric', minute: '2-digit' })
+        const DAYS = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
+        return (
+          <>
+            {sc && (
+              <div className="palan-card sc-card">
+                <h3>💼 {nakName('ta', birth)} – பொருந்தும் தொழில்கள் <span className="page">({SC_NAME} பக். {sc.page})</span></h3>
+                <div className="sc-chips">{sc.jobs.map((j) => <span key={j}>{j}</span>)}</div>
+                <p className="hint">நட்சத்திரப் பொதுப் பலன் – 10-ம் இடம், தசா புத்தியுடன் சேர்த்துத் தேர்ந்தெடுக்கவும் (பிரச்சனை → தீர்வு பகுதியில் "வேலை / தொழில்" பார்க்கவும்).</p>
+              </div>
+            )}
+            {bh && (
+              <div className="palan-card good bh-card">
+                <h3>🔱 பைரவ வழிபாடு <span className="page">({SC_NAME})</span></h3>
+                <p className="bh-star">ஜென்ம நட்சத்திர பைரவர்: <b>{bh.name}</b>{bh.place ? <> – <b>{bh.place}</b></> : <span className="muted"> (தலம் PDF-இல் குறிப்பிடப்படவில்லை)</span>} <span className="page">(பக். {bh.page})</span></p>
+                {rk?.rahu && <p className="bh-today">இன்று {DAYS[wd]} – ராகு காலம் <b>{hm(rk.rahu[0])} – {hm(rk.rahu[1])}</b>{rk.rahu[2] && <span className="pill uttamam">இப்போது ராகு காலம்</span>}: {BHAIRAVA_DAYS[wd][0]} → <b>{BHAIRAVA_DAYS[wd][1]}</b> <span className="page">(பக். {BHAIRAVA_DAYS[wd][2]})</span></p>}
+                <details>
+                  <summary>7 நாள் ராகு கால பைரவ வழிபாடு</summary>
+                  <table className="karma-table bh-table">
+                    <thead><tr><th>கிழமை</th><th>சாற்ற / படைக்க</th><th>பலன்</th></tr></thead>
+                    <tbody>{BHAIRAVA_DAYS.map(([what, why, pg], i) => <tr key={i} className={i === wd ? 'hi' : ''}><td><b>{DAYS[i]}</b></td><td>{what}</td><td>{why} <span className="page">(பக். {pg})</span></td></tr>)}</tbody>
+                  </table>
+                  <ul>{BHAIRAVA_NOTES.map(([t, pg]) => <li key={t}>{t} <span className="page">(பக். {pg})</span></li>)}</ul>
+                </details>
+              </div>
+            )}
+          </>
+        )
+      })()}
 
       {today && (
         <div className={'palan-card ' + (TARA_NAMES[todayTara] ? 'good' : '')}>

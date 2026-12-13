@@ -341,4 +341,6 @@ html[data-theme=dark] .upg-card .muted{color:#a19bc9}
 html[data-theme=dark] .tara-good{color:#a3ebc3}
 html[data-theme=dark] .tara-bad{color:#e4968e}
 html[data-theme=dark] .tara-mid{color:#f3daa0}
+html[data-theme=dark] .sc-chips span{background:#0f1c33;border:1px solid #213865;color:#a9c0ea}
+html[data-theme=dark] .bh-today{background:#392c11}
 }

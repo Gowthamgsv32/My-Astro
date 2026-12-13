@@ -1818,3 +1818,10 @@ body.customer-view #results .result-block{font-size:1.05em}
 .tara-good{color:#1d7a46}.tara-bad{color:#b03a2e}.tara-mid{color:#7a5a12}
 .upg-note{font-size:12.5px;margin:0}
 @media(max-width:800px){.upg-grid{grid-template-columns:1fr}.upg-chart{position:static}}
+
+/* நட்சத்திரத் தொழில் & பைரவர் (V1.61) */
+.sc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sc-chips span{background:#eef4ff;border:1px solid #c9d8f5;color:#1e3a6e;border-radius:14px;padding:3px 10px;font-size:13px}
+.bh-star{font-size:15px}
+.bh-today{background:#fff7e6;border-radius:10px;padding:8px 10px}
+.bh-table td{font-size:13px;vertical-align:top}
