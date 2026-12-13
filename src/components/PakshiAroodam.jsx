@@ -41,7 +41,7 @@ export function KarakaCard({ b, pk, nowPk, chart, month }) {
         {rows.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}
         {lb != null && <div><span>லக்னப் பட்சி ({signs[chart.ascSign]})</span><b>{BIRDS[lb]}</b></div>}
       </div>
-      <p className="pp-src">{pg('195–202')} {pg('205–217')} – பொதுப்படலம்; சாதி வகைப்பாடு சேர்க்கப்படவில்லை.</p>
+      <p className="pp-src">{pg('195–202')} {pg('205–217')} – பொதுப்படலம்; வர்ணப் பட்சி “🗝️ சாதகம்” பகுதியில்.</p>
       <h4>தொழில் வாரியாகத் திசை – இப்போதைய {PK[dpk]} {pg(220)}</h4>
       <ul className="pp-dirs">
         {ACTS.map((a) => <li key={a} className={`a-${a}`}><Act a={a} /> <b>{dir[a]}</b></li>)}

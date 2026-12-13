@@ -10,12 +10,13 @@ import { dayPlan, goodTimes, grid, locate, nameBird, pakshaOf, starBird } from '
 import { Act, Bird, Grade, REL, WD, pg } from './pakshiUi.jsx'
 import { BookView, JathakaView, TimeView } from './PakshiPalan.jsx'
 import { AroodamView, KarakaCard, YoniView } from './PakshiAroodam.jsx'
+import { RahasyaView, SadhakaCard } from './PakshiRahasya.jsx'
 import { PADU_REMEDY, TAMIL_MONTH, HOSTILE_MONTHS, badDirs, goodDirs } from '../lib/pakshi/karaka.js'
 
 const LOC_KEY = 'astro.todayLoc'
 const IN_KEY = 'pp.input'
 const VIEW_KEY = 'pp.view'
-const VIEWS = [['today', '📅 இன்று'], ['jathaka', '👶 ஜாதகம்'], ['time', '⏱️ நேரப் பலன்'], ['aroodam', '🔮 ஆரூடம்'], ['yoni', '🐾 யோனி'], ['book', '📖 நூல் குறிப்பு']]
+const VIEWS = [['today', '📅 இன்று'], ['jathaka', '👶 ஜாதகம்'], ['time', '⏱️ நேரப் பலன்'], ['aroodam', '🔮 ஆரூடம்'], ['yoni', '🐾 யோனி'], ['sadhakam', '🗝️ சாதகம்'], ['book', '📖 நூல் குறிப்பு']]
 const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } }
 const TIER = ['அரசில் அரசு', 'ஊணில் அரசு', 'அரசில் ஊண்', 'ஊணில் ஊண்', 'அரசு / ஊண் ஜாமம்', 'நடை / துயில் / சாவு ஜாமம்']
@@ -142,7 +143,7 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
         {VIEWS.map(([k, l]) => <button key={k} type="button" className={view === k ? 'on' : ''} aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
       </nav>
 
-      {(view === 'today' || view === 'time') && <div className="pp-card pp-input">
+      {(view === 'today' || view === 'time' || view === 'sadhakam') && <div className="pp-card pp-input">
         <h3>யாருக்கு?</h3>
         <WhoForm who={me} chart={chart} title="பட்சி கணிக்கும் முறை" />
         <div className="pp-row pp-where">
@@ -164,6 +165,7 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
         : view === 'time' ? <TimeView b={b} loc={loc} />
           : view === 'aroodam' ? <AroodamView loc={loc} />
             : view === 'yoni' ? <YoniView month={day?.tamilMonth} />
+            : view === 'sadhakam' ? <RahasyaView b={b} pk={me.paksha || pk} day={day} T={T} />
           : view === 'book' ? <BookView />
             : b == null ? (
         <div className="pp-card pp-empty">பட்சி கண்டறிய மேலே ஜாதகம் / நட்சத்திரம் / பெயர் கொடுக்கவும்.</div>
@@ -189,6 +191,8 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
           <DayHead day={day} plan={plan} b={b} T={T} />
 
           {at && <NowCard at={at} b={b} T={T} />}
+
+          {isToday && <SadhakaCard b={b} day={day} plan={plan} T={T} now={now} />}
 
           <div className="pp-card">
             <h3>✨ {isToday ? 'இன்று இனி வரும்' : 'அன்றைய'} உத்தம நேரங்கள்</h3>

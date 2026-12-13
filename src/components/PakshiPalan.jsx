@@ -9,6 +9,7 @@ import {
   DASA_ORDER, DASA_RULES, DASA_TEXT, DASA_YEARS, JATAKA, JATAKA_REL, MANAI, MUHURTHA_USES, NALAM_BAD, NALAM_GOOD,
   PATHAVI, PEEDAI, PINI, PINI_NOTE, PINI_REL, PINI_SPAN, RUTHU, RUTHU_IDEAL, VETRI, YATRA,
 } from '../lib/pakshi/palan.js'
+import { AYUL, AYUL_NOTE } from '../lib/pakshi/rahasya.js'
 import { ACT_DIR, badDirs, goodDirs } from '../lib/pakshi/karaka.js'
 import { Act, Bird, Grade, Rel, WD, pg } from './pakshiUi.jsx'
 
@@ -56,6 +57,7 @@ export function JathakaView({ chart }) {
           </ul>
         )}
         <p className="pp-note">உங்கள் நட்சத்திரப் பட்சி <b>{BIRDS[bp.starBird]}</b> பிறந்த நேரத்தில் <Act a={bp.starAct} />ல் <Act a={bp.starSub} />. ஜனனப் பட்சி ஜாதகப் பலனுக்கு மட்டுமே – மற்ற எல்லாக் காரியங்களுக்கும் நட்சத்திரப் பட்சியையே கொள்ள வேண்டும் {pg(23)}.</p>
+        <p className="pp-note">📏 நூலின் பொது ஆயுள் கணக்கு {pg(262)}: {ACTS.map((a) => `${ACT_NAME[a]} ${AYUL[a]}`).join(' · ')} வருடம் – இந்தப் பிறப்பு <b>{ACT_NAME[bp.act]}</b> → <b>{AYUL[bp.act]}</b>. {AYUL_NOTE}</p>
         <p className="pp-src">{pg('22–23')} {pg('241–261')} – நூல் சொல்லும் ஆயுள் கணக்கும் கடுமையான சொற்களும் இங்கே மென்மையாக்கப்பட்டுள்ளன; ஜாதகக் கிரக பலத்துடன் சேர்த்தே பலன் சொல்லவும்.</p>
       </div>
 
@@ -287,7 +289,7 @@ export function BookView() {
         <h3>🙏 பீடை நிவாரணம் {pg('309–321')}</h3>
         <ul className="pp-rules">{PEEDAI.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
-      <p className="pp-note pp-pad">சேர்க்கப்படாதவை: நூலின் ஆயுள் எண்ணிக்கைகள், மரணம் பற்றிய வரிகள் (மென்மையாக்கப்பட்டன), மந்திர-யந்திரங்கள், அட்டகன்மம் போன்ற பிறருக்குத் தீங்கு செய்யும் பகுதிகள். ஆரூடம், யோனி, பொதுப்படலக் காரகங்கள் தனிப் பகுதிகளில் உள்ளன; அமுத நிலை, சிந்தனைப் படலம், பொருத்தம் அடுத்த கட்டத்தில் வரும். சாதி வகைப்பாடு வேண்டுமென்றே சேர்க்கப்படவில்லை.</p>
+      <p className="pp-note pp-pad">முன்பு விடப்பட்ட பகுதிகள் (சாந்தி மந்திரங்கள், மூலிகை, அட்டகன்ம அட்டவணைகள், வர்ணப் பட்சி, முரண்படும் பட்டியல்கள், ஆயுள் கணக்கு) இப்போது “🗝️ சாதகம்”, “👶 ஜாதகம்” பகுதிகளில் உள்ளன. அமுத நிலை, சிந்தனைப் படலம், பொருத்தம் அடுத்த கட்டத்தில்.</p>
     </>
   )
 }
