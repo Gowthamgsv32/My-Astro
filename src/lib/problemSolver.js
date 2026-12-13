@@ -340,6 +340,14 @@ export function solveProblem(chart, id, { now = new Date(), jupiter = null } = {
   const nak = chart.panchang?.nakshatra
   const practical = [...prob.practical]
   const sc = (id === 'job' || id === 'business') && starCareer(nak)
+  const TIP = {
+    job: ['கருப்பு உடை அணிந்து வேலை கேட்கச் சென்றால் விரைவில் வேலை கிடைக்கும் (100 டிப்ஸ் – 63)', 'வேலைக் கேள்விக்கு சனி–சந்திரன் தொடர்பு உள்ள காலம் பார்க்கவும் (100 டிப்ஸ் – 43)'],
+    debt: ['கடனை குளிகை காலத்தில் திருப்பிக் கொடுத்தால் விரைவில் அடையும் (100 டிப்ஸ் – 64)', 'புதன் காலத்தில் தவணை, ராகு காலத்தில் அடமானம் வர வாய்ப்பு – புதிய கடன் தவிர்க்கவும் (100 டிப்ஸ் – 53–55)'],
+    health: ['குளிகை நேரத்திலும் பௌர்ணமி அன்றும் ஆபரேஷன் தேதி வைக்க வேண்டாம் (100 டிப்ஸ் – 64)'],
+    property: ['நிலம் வாங்க: பிறந்த செவ்வாய்க்கு கோச்சார செவ்வாய் 2-12, 6-8 ஆக இல்லாத நாள் பார்க்கவும் (100 டிப்ஸ் – 18)'],
+    marriage: ['திருமண நாள் ஜாதகருக்கு 5, 12-ம் கிழமை / நட்சத்திரமாக வரக்கூடாது (100 டிப்ஸ் – 9)'],
+  }
+  if (TIP[id]) practical.push(...TIP[id])
   if (sc) practical.push(`ஜென்ம நட்சத்திரப்படி பொருந்தும் துறைகள்: ${sc.jobs.slice(0, 8).join(', ')} (27 நட்சத்திர தொழில் PDF பக். ${sc.page})`)
   const bh = starBhairava(nak)
   if (bh && ['job', 'business', 'debt', 'enemy', 'peace'].includes(id)) worship.push({ planet: 'Bhairava', text: `ஜென்ம நட்சத்திர பைரவர்: ${bh.name}${bh.place ? ` – ${bh.place}` : ''}; ராகு காலத்தில் பைரவர் வழிபாடு (பைரவ வழிபாடு PDF பக். ${bh.page})` })

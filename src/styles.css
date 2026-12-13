@@ -1825,3 +1825,14 @@ body.customer-view #results .result-block{font-size:1.05em}
 .bh-star{font-size:15px}
 .bh-today{background:#fff7e6;border-radius:10px;padding:8px 10px}
 .bh-table td{font-size:13px;vertical-align:top}
+
+/* டிப்ஸ் & அடிப்படை (V1.62) */
+.dna-signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:10px}
+.dna-sign{border:1px solid #e7d8bb;border-radius:12px;padding:8px 12px;background:#fffaf0}
+.dna-sign h4{margin:2px 0 6px;color:#6b4c1f}
+.dna-sign dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13.5px}
+.dna-sign dt{color:#7a6a55}.dna-sign dd{margin:0;font-weight:600}
+.dna-star{font-size:14px}
+.dna-table td{font-size:13px}
+.tips-group h4{margin:10px 0 4px;color:#6b2d80}
+.tip-no{display:inline-block;min-width:26px;text-align:center;background:#efe4f7;color:#6b2d80;border-radius:8px;font-size:12px;font-weight:700;margin-right:4px}

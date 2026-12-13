@@ -343,4 +343,9 @@ html[data-theme=dark] .tara-bad{color:#e4968e}
 html[data-theme=dark] .tara-mid{color:#f3daa0}
 html[data-theme=dark] .sc-chips span{background:#0f1c33;border:1px solid #213865;color:#a9c0ea}
 html[data-theme=dark] .bh-today{background:#392c11}
+html[data-theme=dark] .dna-sign{border:1px solid #6d5527;background:#32260f}
+html[data-theme=dark] .dna-sign h4{color:#e9d0ab}
+html[data-theme=dark] .dna-sign dt{color:#c9beb0}
+html[data-theme=dark] .tips-group h4{color:#d2a5e1}
+html[data-theme=dark] .tip-no{background:#2d1340;color:#d2a5e1}
 }
