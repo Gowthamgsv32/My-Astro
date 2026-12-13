@@ -184,3 +184,14 @@ em.pp-sub{display:inline}
 .pp-acts li.v-good{border-left:4px solid var(--pp-u);padding-left:8px}
 .pp-acts li.v-mid{border-left:4px solid var(--pp-m);padding-left:8px}
 .pp-acts li.v-bad{border-left:4px solid var(--pp-a);padding-left:8px}
+/* 💭 சிந்தனை · 🌙 அமுத நிலை · 🪢 பொருத்தம் */
+.pp-verdict.v-good{background:var(--pp-u-soft);border:1px solid var(--pp-u);color:var(--pp-u);font-weight:700}
+.pp-verdict.v-mid{background:var(--pp-m-soft);border:1px solid var(--pp-m);color:var(--pp-m);font-weight:700}
+.pp-verdict.v-warn{background:var(--pp-m-soft);border:1px solid var(--pp-a);color:var(--pp-a);font-weight:700}
+.pp-verdict.v-bad{background:var(--pp-a-soft);border:1px solid var(--pp-a);color:var(--pp-a);font-weight:700}
+.pp-big{font-size:15px;margin:10px 0 6px}
+.pp-amudha{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.pp-amudha li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border:1px solid var(--pp-line);border-radius:10px;background:var(--pp-bg);font-size:13.5px}
+.pp-amudha li .pp-sub{flex-basis:100%;font-size:12px}
+.pp-chin td,.pp-amudha-tbl td{font-size:12.5px;min-width:90px}
+.pp>*{min-width:0}

@@ -11,12 +11,13 @@ import { Act, Bird, Grade, REL, WD, pg } from './pakshiUi.jsx'
 import { BookView, JathakaView, TimeView } from './PakshiPalan.jsx'
 import { AroodamView, KarakaCard, YoniView } from './PakshiAroodam.jsx'
 import { RahasyaView, SadhakaCard } from './PakshiRahasya.jsx'
+import { AmudhaView, ChinthanaiView } from './PakshiChinthanai.jsx'
 import { PADU_REMEDY, TAMIL_MONTH, HOSTILE_MONTHS, badDirs, goodDirs } from '../lib/pakshi/karaka.js'
 
 const LOC_KEY = 'astro.todayLoc'
 const IN_KEY = 'pp.input'
 const VIEW_KEY = 'pp.view'
-const VIEWS = [['today', '📅 இன்று'], ['jathaka', '👶 ஜாதகம்'], ['time', '⏱️ நேரப் பலன்'], ['aroodam', '🔮 ஆரூடம்'], ['yoni', '🐾 யோனி'], ['sadhakam', '🗝️ சாதகம்'], ['book', '📖 நூல் குறிப்பு']]
+const VIEWS = [['today', '📅 இன்று'], ['jathaka', '👶 ஜாதகம்'], ['time', '⏱️ நேரப் பலன்'], ['aroodam', '🔮 ஆரூடம்'], ['yoni', '🐾 யோனி'], ['chinthanai', '💭 சிந்தனை'], ['amudha', '🌙 அமுத நிலை'], ['sadhakam', '🗝️ சாதகம்'], ['book', '📖 நூல் குறிப்பு']]
 const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } }
 const TIER = ['அரசில் அரசு', 'ஊணில் அரசு', 'அரசில் ஊண்', 'ஊணில் ஊண்', 'அரசு / ஊண் ஜாமம்', 'நடை / துயில் / சாவு ஜாமம்']
@@ -143,11 +144,11 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
         {VIEWS.map(([k, l]) => <button key={k} type="button" className={view === k ? 'on' : ''} aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
       </nav>
 
-      {(view === 'today' || view === 'time' || view === 'sadhakam') && <div className="pp-card pp-input">
-        <h3>யாருக்கு?</h3>
-        <WhoForm who={me} chart={chart} title="பட்சி கணிக்கும் முறை" />
+      {(view === 'today' || view === 'time' || view === 'sadhakam' || view === 'amudha') && <div className="pp-card pp-input">
+        {view !== 'amudha' && <><h3>யாருக்கு?</h3>
+        <WhoForm who={me} chart={chart} title="பட்சி கணிக்கும் முறை" /></>}
         <div className="pp-row pp-where">
-          {view === 'today' && (
+          {(view === 'today' || view === 'amudha') && (
             <label>நாள்
               <input type="date" value={date || today()} onChange={(e) => setDate(e.target.value === today() ? '' : e.target.value)} />
             </label>
@@ -165,6 +166,8 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
         : view === 'time' ? <TimeView b={b} loc={loc} />
           : view === 'aroodam' ? <AroodamView loc={loc} />
             : view === 'yoni' ? <YoniView month={day?.tamilMonth} />
+            : view === 'chinthanai' ? <ChinthanaiView loc={loc} />
+            : view === 'amudha' ? <AmudhaView day={day} T={T} />
             : view === 'sadhakam' ? <RahasyaView b={b} pk={me.paksha || pk} day={day} T={T} />
           : view === 'book' ? <BookView />
             : b == null ? (

@@ -10,6 +10,8 @@ import {
   PATHAVI, PEEDAI, PINI, PINI_NOTE, PINI_REL, PINI_SPAN, RUTHU, RUTHU_IDEAL, VETRI, YATRA,
 } from '../lib/pakshi/palan.js'
 import { AYUL, AYUL_NOTE } from '../lib/pakshi/rahasya.js'
+import { GNANA } from '../lib/pakshi/amudha.js'
+import { PoruthamCard } from './PakshiChinthanai.jsx'
 import { ACT_DIR, badDirs, goodDirs } from '../lib/pakshi/karaka.js'
 import { Act, Bird, Grade, Rel, WD, pg } from './pakshiUi.jsx'
 
@@ -60,6 +62,8 @@ export function JathakaView({ chart }) {
         <p className="pp-note">📏 நூலின் பொது ஆயுள் கணக்கு {pg(262)}: {ACTS.map((a) => `${ACT_NAME[a]} ${AYUL[a]}`).join(' · ')} வருடம் – இந்தப் பிறப்பு <b>{ACT_NAME[bp.act]}</b> → <b>{AYUL[bp.act]}</b>. {AYUL_NOTE}</p>
         <p className="pp-src">{pg('22–23')} {pg('241–261')} – நூல் சொல்லும் ஆயுள் கணக்கும் கடுமையான சொற்களும் இங்கே மென்மையாக்கப்பட்டுள்ளன; ஜாதகக் கிரக பலத்துடன் சேர்த்தே பலன் சொல்லவும்.</p>
       </div>
+
+      <PoruthamCard chart={chart} bp={bp} />
 
       {dasa && (
         <div className="pp-card pp-dasa">
@@ -289,7 +293,11 @@ export function BookView() {
         <h3>🙏 பீடை நிவாரணம் {pg('309–321')}</h3>
         <ul className="pp-rules">{PEEDAI.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
-      <p className="pp-note pp-pad">முன்பு விடப்பட்ட பகுதிகள் (சாந்தி மந்திரங்கள், மூலிகை, அட்டகன்ம அட்டவணைகள், வர்ணப் பட்சி, முரண்படும் பட்டியல்கள், ஆயுள் கணக்கு) இப்போது “🗝️ சாதகம்”, “👶 ஜாதகம்” பகுதிகளில் உள்ளன. அமுத நிலை, சிந்தனைப் படலம், பொருத்தம் அடுத்த கட்டத்தில்.</p>
+      <div className="pp-card">
+        <h3>🕉️ ஞான சுருக்கம் {pg('477–486')}</h3>
+        <ul className="pp-rules">{GNANA.map(([k, t]) => <li key={k}><b>{k}:</b> {t}</li>)}</ul>
+      </div>
+      <p className="pp-note pp-pad">சாந்தி, மூலிகை, அட்டகன்ம அட்டவணைகள், வர்ணப் பட்சி – “🗝️ சாதகம்”; ஆயுள் கணக்கு, ஜாதகப்பட்சி பொருத்தம் – “👶 ஜாதகம்”; சிந்தனைப் படலம் – “💭 சிந்தனை”; அமுத நிலை – “🌙 அமுத நிலை”. பிறருக்குத் தீங்கு செய்யும் பகுதிகள் மட்டும் சேர்க்கப்படவில்லை.</p>
     </>
   )
 }
