@@ -15,18 +15,20 @@ import PoruthamTab from './components/PoruthamTab.jsx'
 import BabyNameTab from './components/BabyNameTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
 import RulesTab from './components/RulesTab.jsx'
+import PanchaPakshiTab from './components/PanchaPakshiTab.jsx'
 import { calculateChart } from './lib/astro.js'
 import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.63'
+const VERSION = 'V1.64'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
   ['babyname', 'குழந்தை பெயர் எழுத்து', 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 21v-3a6 6 0 0 1 12 0v3M9 15h6'],
   ['karaka', 'காரகத்துவம்', 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8zM5 21h14'],
+  ['pakshi', 'பஞ்சபட்சி', 'M3 14c3-1 5-4 6-7 2 2 5 2 7 0l2-2 3 1-2 3c0 5-4 9-9 9H5zM14 8h.01'],
   ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
   ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
   ['customers', 'வாடிக்கையாளர் பதிவேடு', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6'],
@@ -43,6 +45,12 @@ const KnowledgeTabM = memo(KnowledgeTab)
 export default function App() {
   const [db, setDb] = useState(loadDb)
   const [tab, setTab] = useState('chart')
+  const [ppHidden, setPpHidden] = useState(() => { try { return localStorage.getItem('pp.hidden') === '1' } catch { return false } })
+  const togglePakshi = (hide) => {
+    setPpHidden(hide)
+    try { localStorage.setItem('pp.hidden', hide ? '1' : '0') } catch { /* private mode */ }
+    if (hide) goTab('chart')
+  }
   const [theme, toggleTheme] = useTheme()
   const [form, setForm] = useState(emptyBirthForm)
   const [busy, setBusy] = useState(false)
@@ -269,7 +277,7 @@ export default function App() {
         </div>
         <Thunai className="side-thunai" />
         <nav aria-label="Sections" className="side-nav">
-          {TABS.map(([id, label, icon]) => (
+          {TABS.filter(([id]) => id !== 'pakshi' || !ppHidden).map(([id, label, icon]) => (
             <div key={id} className="side-group">
               <button className={tab === id ? 'selected' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTab(id)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}
@@ -298,6 +306,7 @@ export default function App() {
           <button className="ghost" onClick={() => exportBackup(db)}>⬇ Backup</button>
           <label className="button ghost">⬆ Restore <input type="file" accept="application/json" hidden onChange={restore} /></label>
           {isLocked() && <button className="ghost" onClick={logout}>🔒 வெளியேறு</button>}
+          {ppHidden && <button className="ghost" onClick={() => togglePakshi(false)} title="மறைத்த பஞ்சபட்சி டேபை மீண்டும் காட்ட">🦅 பஞ்சபட்சி காட்டு</button>}
         </div>
       </aside>
       <div className={`side-backdrop${drawer ? ' show' : ''}`} onClick={() => setDrawer(false)} aria-hidden="true" />
@@ -321,6 +330,7 @@ export default function App() {
         <PoruthamTabM hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
         <BabyNameTab hidden={tab !== 'babyname'} customers={db.customers} mainForm={form} notify={notify} />
         <KarakaTabM hidden={tab !== 'karaka'} />
+        <PanchaPakshiTab hidden={tab !== 'pakshi'} chart={chart} onHide={() => togglePakshi(true)} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
         <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} onUpdate={updateCustomer} notify={notify} />

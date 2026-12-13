@@ -460,3 +460,27 @@ export async function tithiSpans(target, from = new Date(), days = 62) {
   }
   return out
 }
+
+/**
+ * For பஞ்சபட்சி: the Hindu day (sunrise to next sunrise) that holds `when` at a place –
+ * weekday, sunrise, sunset, next sunrise (ISO) and the tithi (0–29) at sunrise, at sunset and now.
+ */
+export async function pakshiDay({ lat = 13.0827, lon = 80.2707, timeZone } = {}, when = new Date()) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  let zone = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  if (!zone) zone = -when.getTimezoneOffset()
+  const sun = (j) => sidereal(j, Planet.Sun).longitude
+  const moon = (j) => sidereal(j, Planet.Moon).longitude
+  const tithi = (j) => Math.floor(mod(moon(j) - sun(j)) / 12)
+  const jd = swe.dateToJulianDay(when)
+  const P = computePanchang(swe, sidereal, { utc: when, lat, lon, zone, sunLon: sun(jd), moonLon: moon(jd) })
+  const rise = P.dayJd.rise ?? jd - 0.25
+  const set = P.dayJd.set ?? rise + 0.5
+  const next = P.dayJd.next ?? rise + 1
+  return {
+    hinduDate: P.hinduDate, weekday: P.weekday, zone, lat, lon,
+    sunrise: jdToIso(rise), sunset: jdToIso(set), nextSunrise: jdToIso(next),
+    tithiRise: tithi(rise), tithiSet: tithi(set), tithiNow: tithi(jd), nakshatraNow: Math.floor(moon(jd) / NAK_SPAN) % 27,
+  }
+}
