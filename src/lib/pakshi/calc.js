@@ -134,3 +134,87 @@ export function goodTimes(plan, from = null) {
   }
   return out
 }
+
+const jdMs = (jd) => (jd - 2440587.5) * 86400000
+const YEAR_MS = 365.25 * 86400000
+
+/** Birds doing அரசு / ஊண் (or anything stronger than `act`) in jaamam j, other than `b`, with their relation to `b`. */
+export function strongerBirds(mode, weekday, j, b, act = 'N') {
+  const out = []
+  for (let x = 0; x < 5; x++) {
+    if (x === b) continue
+    const a = mainAct(mode, weekday, j, x)
+    if (ACT_RANK[a] > ACT_RANK[act]) out.push({ bird: x, act: a, rel: relation(mode[0], b, x) })
+  }
+  return out
+}
+
+/**
+ * ஜனனப் பட்சி (பக். 22–23, 241–242): the bird whose column of the vakya row holds the birth moment in its jaamam,
+ * its activity, and the வினாடி (1–5) – the sub-period of that bird's own jaamam holding the birth (the book's
+ * example: செவ்வாய் மாலை 4 மணி, வளர்பிறை பகல் → ஆந்தை ஊண், ஊண் அந்தரம் = 1ம் வினாடி).
+ */
+export function birthPakshi(chart) {
+  const p = chart?.panchang
+  const { rise, set, next, birth } = p?.dayJd || {}
+  if (rise == null || set == null || next == null || birth == null || !Number.isInteger(p.weekday)) return null
+  const paksha = pakshaOf(p.tithi)
+  const day = birth < set
+  const mode = paksha + (day ? 'D' : 'N')
+  const wd = p.weekday
+  const t0 = jdMs(day ? rise : set), t1 = jdMs(day ? set : next), tb = jdMs(birth)
+  const jl = (t1 - t0) / 5
+  const j = Math.min(5, Math.max(1, Math.floor((tb - t0) / jl) + 1))
+  const js = t0 + (j - 1) * jl
+  // column order of the vakya row: பூர்வம் – the jaamam-1 order from the ruler; அமரம் – the birds eating, walking, ruling, sleeping, dying in jaamam 1
+  const cols = mode[0] === 'P'
+    ? [0, 1, 2, 3, 4].map((k) => m5(RULER[mode][wd] + STEP[mode] * k))
+    : 'UNATS'.split('').map((a) => [0, 1, 2, 3, 4].find((x) => mainAct(mode, wd, 1, x) === a))
+  let t = js, bird = cols[4], segStart = js, segEnd = js + jl
+  for (const c of cols) {
+    const len = (DUR[mode][mainAct(mode, wd, j, c)] / 144) * jl
+    if (tb < t + len) { bird = c; segStart = t; segEnd = t + len; break }
+    t += len
+  }
+  const act = mainAct(mode, wd, j, bird)
+  const jm = halfFor(mode, wd, bird, t0, t1)[j - 1]
+  const si = Math.max(0, jm.subs.findIndex((s) => tb >= Date.parse(s.start) && tb < Date.parse(s.end)))
+  const sb = starBird(p.nakshatra, paksha)
+  const sjm = halfFor(mode, wd, sb, t0, t1)[j - 1]
+  const ssub = sjm.subs.find((s) => tb >= Date.parse(s.start) && tb < Date.parse(s.end)) || sjm.subs[4]
+  return {
+    mode, paksha, day, weekday: wd, j, bird, act, vinadi: si + 1, subAct: jm.subs[si].act,
+    segStart: new Date(segStart).toISOString(), segEnd: new Date(segEnd).toISOString(),
+    jaamStart: new Date(js).toISOString(), jaamEnd: new Date(js + jl).toISOString(), birth: new Date(tb).toISOString(),
+    stronger: strongerBirds(mode, wd, j, bird, act), starBird: sb, starAct: sjm.main, starSub: ssub.act,
+  }
+}
+
+/**
+ * பட்சி மகாதசை (பக். 263–269, உரையாசிரியர் முறை): ஊண் 5, நடை 25, துயில் 20, சாவு 20, அரசு 30 years, always in that
+ * order from a notional start; the part already gone at birth = the Moon's elapsed fraction of its star × 100 years.
+ */
+export function pakshiDasa(chart, order, years) {
+  const moon = chart?.positions?.Moon?.longitude
+  if (moon == null || !chart.utc) return null
+  const span = 360 / 27
+  const frac = (moon % span) / span
+  const born = Date.parse(chart.utc)
+  let t = born - frac * 100 * YEAR_MS
+  // the cycle repeats after அரசு; list it until 100 years after birth
+  const periods = []
+  for (let i = 0; t < born + 100 * YEAR_MS; i++) {
+    const a = order[i % order.length], s = t
+    t += years[a] * YEAR_MS
+    periods.push({ act: a, years: years[a], start: new Date(s).toISOString(), end: new Date(t).toISOString(), atBirth: s <= born && born < t })
+  }
+  return { frac, elapsedYears: frac * 100, periods }
+}
+
+/** Own bird at a moment: jaamam, main activity, வினாடி (sub-period 1–5) and the other birds then in அரசு / ஊண். */
+export function momentFor(plan, weekday, when) {
+  const at = locate(plan, when)
+  if (!at) return null
+  const { half, jaamam, sub } = at
+  return { at, mode: half.mode, j: jaamam.j, main: jaamam.main, vinadi: sub.i + 1, sub, others: strongerBirds(half.mode, weekday, jaamam.j, jaamam.subs[0].bird, 'N') }
+}

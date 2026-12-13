@@ -3,24 +3,22 @@ import './pakshi.css'
 import { nakshatras, pakshiDay } from '../lib/astro.js'
 import { fmtTime } from '../lib/when.js'
 import {
-  ACT_ICON, ACT_MEANING, ACT_NAME, BIRDS, BIRD_ICON, BODY, COLOUR, DIRECTION, FRIENDS, GRADE_NAME, PADU, PAKSHA_NAME,
+  ACT_MEANING, ACT_NAME, BIRDS, BIRD_ICON, BODY, COLOUR, DIRECTION, FRIENDS, PADU, PAKSHA_NAME,
   PP_RULES, SAME_BIRD,
 } from '../lib/pakshi/data.js'
 import { dayPlan, goodTimes, grid, locate, nameBird, pakshaOf, starBird } from '../lib/pakshi/calc.js'
+import { Act, Bird, Grade, REL, WD, pg } from './pakshiUi.jsx'
+import { BookView, JathakaView, TimeView } from './PakshiPalan.jsx'
 
-const WD = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
 const LOC_KEY = 'astro.todayLoc'
 const IN_KEY = 'pp.input'
+const VIEW_KEY = 'pp.view'
+const VIEWS = [['today', '📅 இன்று'], ['jathaka', '👶 ஜாதகம்'], ['time', '⏱️ நேரப் பலன்'], ['book', '📖 நூல் குறிப்பு']]
 const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch { return d } }
-const pg = (p) => <span className="pp-page">பக். {p}</span>
-const REL = { self: 'தானே', friend: 'நட்பு', enemy: 'பகை' }
 const TIER = ['அரசில் அரசு', 'ஊணில் அரசு', 'அரசில் ஊண்', 'ஊணில் ஊண்', 'அரசு / ஊண் ஜாமம்', 'நடை / துயில் / சாவு ஜாமம்']
 const today = () => new Date().toLocaleDateString('en-CA')
 
-const Bird = ({ b, small }) => <span className={`pp-bird${small ? ' sm' : ''}`}><i>{BIRD_ICON[b]}</i>{BIRDS[b]}</span>
-const Act = ({ a }) => <span className={`pp-act a-${a}`}>{ACT_ICON[a]} {ACT_NAME[a]}</span>
-const Grade = ({ g }) => <span className={`pp-grade g-${g}`}>{GRADE_NAME[g]}</span>
 
 /** Who: the bird from the current chart, a chosen star + birth paksha, or a name's first letter. */
 function useWho(chart, key, nowPaksha) {
@@ -82,6 +80,8 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
   const [day, setDay] = useState(null)
   const [now, setNow] = useState(() => new Date())
   const [msg, setMsg] = useState('')
+  const [view, setViewState] = useState(() => { try { return localStorage.getItem(VIEW_KEY) || 'today' } catch { return 'today' } })
+  const setView = (v) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* private */ } }
 
   useEffect(() => {
     if (hidden) return undefined
@@ -133,13 +133,19 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
         {onHide && <button type="button" className="pp-hide" onClick={onHide} title="இந்த டேபை மெனுவிலிருந்து மறைக்க">மறை</button>}
       </header>
 
-      <div className="pp-card pp-input">
+      <nav className="pp-views" aria-label="பஞ்சபட்சிப் பகுதிகள்">
+        {VIEWS.map(([k, l]) => <button key={k} type="button" className={view === k ? 'on' : ''} aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>)}
+      </nav>
+
+      {(view === 'today' || view === 'time') && <div className="pp-card pp-input">
         <h3>யாருக்கு?</h3>
         <WhoForm who={me} chart={chart} title="பட்சி கணிக்கும் முறை" />
         <div className="pp-row pp-where">
-          <label>நாள்
-            <input type="date" value={date || today()} onChange={(e) => setDate(e.target.value === today() ? '' : e.target.value)} />
-          </label>
+          {view === 'today' && (
+            <label>நாள்
+              <input type="date" value={date || today()} onChange={(e) => setDate(e.target.value === today() ? '' : e.target.value)} />
+            </label>
+          )}
           <div className="pp-locbox">
             <span>இடம்: <b>{loc.label}</b></span>
             <button type="button" onClick={useMine}>📍 என் இடம்</button>
@@ -147,9 +153,12 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
           </div>
         </div>
         {msg && <p className="pp-note">{msg}</p>}
-      </div>
+      </div>}
 
-      {b == null ? (
+      {view === 'jathaka' ? <JathakaView chart={chart} />
+        : view === 'time' ? <TimeView b={b} loc={loc} />
+          : view === 'book' ? <BookView />
+            : b == null ? (
         <div className="pp-card pp-empty">பட்சி கண்டறிய மேலே ஜாதகம் / நட்சத்திரம் / பெயர் கொடுக்கவும்.</div>
       ) : !day ? (
         <div className="pp-card pp-empty">கணிக்கிறது…</div>
