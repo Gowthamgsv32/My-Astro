@@ -6,17 +6,16 @@ const dms = (d) => `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStar
 const day = (iso) => new Date(iso).toLocaleDateString('ta-IN', { day: 'numeric', month: 'short' })
 const NAK = 360 / 27
 
-/** உபகிரக கோச்சாரம்: birth planets + today's upagrahas inside the boxes, today's Saturn and Jupiter outside; star cards on the side. */
+/** உபகிரக கோச்சாரம்: birth planets + today's upagrahas inside the boxes, today's nine planets outside; star cards on the side. */
 export default function UpagrahaGochara({ chart, lang }) {
   const transit = useLiveTransit(!!chart && chart.method !== 'manual')
   if (!chart || chart.method === 'manual') return null
   const en = lang === 'en'
   const P = (p) => planetName(lang, p)
   const rows = transit ? upagrahaTransit(chart, transit) : []
-  const big = transit ? { at: transit.at, positions: { Saturn: transit.positions.Saturn, Jupiter: transit.positions.Jupiter } } : null
   const extras = rows.map((u) => ({ sign: u.sign, short: u.short, title: `கோச்சாரம்: ${u.ta} ${dms(u.degree)} · ${nakName('ta', u.nak)} ${u.pada}` }))
   const moonSign = chart.positions.Moon?.sign
-  const gs = transit ? ['Jupiter', 'Saturn'].map((p) => {
+  const gs = transit ? ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'].map((p) => {
     const x = transit.positions[p]
     return { p, x, nak: Math.floor(x.longitude / NAK) % 27, fromMoon: Number.isInteger(moonSign) ? ((x.sign - moonSign + 12) % 12) + 1 : null }
   }) : []
@@ -27,11 +26,11 @@ export default function UpagrahaGochara({ chart, lang }) {
       {!transit ? <p className="hint">{en ? 'Calculating…' : 'கணிக்கிறது…'}</p> : (
         <div className="upg-grid">
           <div className="chart-panel upg-chart">
-            <SouthIndianChart chart={chart} kind="d1" transit={big} extras={extras} center={['உபகிரக', 'கோச்சாரம்']} extraSize={12.5} />
+            <SouthIndianChart chart={chart} kind="d1" transit={transit} extras={extras} center={['உபகிரக', 'கோச்சாரம்']} extraSize={12.5} />
             <p className="upg-key">
               <span><b className="k-natal">கருப்பு</b> = ஜனன கிரகங்கள்</span>
               <span><b className="k-upa">ஊதா</b> = இன்றைய உபகிரகங்கள் (உள்ளே)</span>
-              <span><b className="k-tr">பச்சை</b> = இன்றைய குரு, சனி (வெளியே)</span>
+              <span><b className="k-tr">பச்சை</b> = இன்றைய நவகிரக கோச்சாரம் (வெளியே)</span>
             </p>
           </div>
           <div className="upg-side">
@@ -57,10 +56,10 @@ export default function UpagrahaGochara({ chart, lang }) {
               </div>
             ))}
             <div className="upg-card upg-gs">
-              <div className="upg-head"><b>இன்றைய குரு, சனி</b></div>
+              <div className="upg-head"><b>இன்றைய நவகிரக கோச்சாரம்</b></div>
               <ul>
                 {gs.map(({ p, x, nak, fromMoon }) => (
-                  <li key={p}><b>{P(p)}</b>{x.retro ? ' (வ)' : ''} – {signName(lang, x.sign)} {dms(x.degree)} · {nakName(lang, nak)} · ராசியிலிருந்து {fromMoon}-ம் இடம்</li>
+                  <li key={p}><b>{P(p)}</b>{x.retro && p !== 'Rahu' && p !== 'Ketu' ? ' (வ)' : ''} – {signName(lang, x.sign)} {dms(x.degree)} · {nakName(lang, nak)} · ராசியிலிருந்து {fromMoon}-ம் இடம்</li>
                 ))}
               </ul>
             </div>
