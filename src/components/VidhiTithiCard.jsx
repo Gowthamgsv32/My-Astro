@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { tithiSpans } from '../lib/astro.js'
-import { VT_NAME, VT_RULES, VT_TABLE, vidhiTithi, vtSource } from '../lib/vidhiTithi.js'
+import { ATG_NAME, ATG_RAHU_KETU, ATG_TEMPLE_DIFF, ATG_TRAITS, VT_NAME, VT_RULES, VT_TABLE, vidhiTithi, vtSource } from '../lib/vidhiTithi.js'
+import { karmaAnalysis } from '../lib/karma.js'
 
 const pg = (p) => <span className="page">(பக். {p})</span>
 
@@ -10,6 +11,10 @@ export default function VidhiTithiCard({ chart }) {
   const zone = chart.timeZone || 'Asia/Kolkata'
   const [next, setNext] = useState(null)
   const target = row?.worshipIndex
+  const rk = useMemo(() => {
+    const signs = karmaAnalysis(chart)?.soonya?.signs || []
+    return ['Rahu', 'Ketu'].filter((p) => signs.includes(chart.positions?.[p]?.sign))
+  }, [chart])
   useEffect(() => {
     if (target == null) return undefined
     let live = true
@@ -48,6 +53,16 @@ export default function VidhiTithiCard({ chart }) {
             </div>
           )}
 
+          {ATG_TRAITS[row.index] !== undefined && (
+            <div className="vt-palan vt-atg">
+              <h4>குணநலன் / சவால்கள் – அட்டவணைத் தொகுப்பின்படி</h4>
+              <p>{ATG_TRAITS[row.index] || 'இந்தத் திதிக்கு அட்டவணைத் தொகுப்பில் தனிப் பலன் குறிப்பிடப்படவில்லை.'}</p>
+              <small className="vt-src">{ATG_NAME}</small>
+            </div>
+          )}
+
+          {rk.length > 0 && <p className="vt-good">✨ திதி சூன்ய ராசியில் {rk.map((p) => (p === 'Rahu' ? 'ராகு' : 'கேது')).join(', ')} உள்ளது – {ATG_RAHU_KETU}</p>}
+
           <div className="vt-pair">
             <div className="vt-box life">
               <div className="vt-ico">🤝</div>
@@ -59,6 +74,7 @@ export default function VidhiTithiCard({ chart }) {
               <div className="vt-ico">🛕</div>
               <h4>கோயில் பரிகாரம்</h4>
               <p className="vt-temple">{row.temple}</p>
+              {ATG_TEMPLE_DIFF[row.index] && <small className="vt-diff">அட்டவணைத் தொகுப்பில்: {ATG_TEMPLE_DIFF[row.index]}</small>}
               <p>செல்ல வேண்டிய நாள்: <b>{row.worshipLabel}</b> திதி</p>
               {next == null && <small className="muted">அடுத்த நாட்கள் கணக்கிடுகிறது…</small>}
               {next?.length > 0 && (
@@ -85,7 +101,7 @@ export default function VidhiTithiCard({ chart }) {
                   <td className="vt-n">{n + 1}</td>
                   <td><b>{r.label}</b>{row?.index === r.index && <span className="vt-you">நீங்கள்</span>}</td>
                   <td data-k="வாழ்வியல்">{r.life}</td>
-                  <td data-k="கோயில்"><b>{r.temple}</b><small>{r.worshipLabel} திதியில்</small></td>
+                  <td data-k="கோயில்"><b>{r.temple}</b><small>{r.worshipLabel} திதியில்</small>{ATG_TEMPLE_DIFF[r.index] && <small className="vt-diff">அட்டவணைத் தொகுப்பில்: {ATG_TEMPLE_DIFF[r.index]}</small>}</td>
                 </tr>
               ))}
             </tbody>
@@ -94,7 +110,7 @@ export default function VidhiTithiCard({ chart }) {
       </details>
       <details className="vt-all">
         <summary>{VT_NAME} – அடிப்படை விதிகள் ({VT_RULES.length})</summary>
-        <ul>{VT_RULES.map(([t, p]) => <li key={t}>{t} {pg(p)}</li>)}</ul>
+        <ul>{VT_RULES.map(([t, p]) => <li key={t}>{t} {pg(p)}</li>)}<li>{ATG_RAHU_KETU} <span className="page">({ATG_NAME}, பக். 4)</span></li></ul>
       </details>
     </div>
   )

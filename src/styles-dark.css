@@ -375,3 +375,7 @@ html[data-theme=dark] .vt-table tr{border-bottom:1px solid #675122}
 html[data-theme=dark] .vt-table tr.wax{border-left:4px solid #ac8139}
 html[data-theme=dark] .vt-table td[data-k]::before{color:#f6c698}
 }
+html[data-theme=dark] .vt-atg{background:#2a1a0e;border-left-color:#f97316}
+html[data-theme=dark] .vt-atg h4{color:#fdba74}
+html[data-theme=dark] .vt-good{background:#0f2a20;border-left-color:#34d399;color:#a7f3d0}
+html[data-theme=dark] .vt-diff{color:#fbbf24}
