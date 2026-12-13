@@ -36,3 +36,47 @@ export function upagrahas(chart) {
   if (Number.isFinite(chart.mandhi?.longitude)) out.push(row('Mandhi', chart.mandhi.longitude, { ta: 'மாந்தி', short: 'மா', nature: 'சனியின் உபகிரகம் (குளிகன்) – நின்ற பாவத்தில் தடை, தாமதம்; பரிகாரம் கோவில் வழிகாட்டியில்.', tone: 'bad' }))
   return out
 }
+
+// கோச்சார உபகிரகங்கள்: the same five points from today's Sun. They move about 1° a day with the
+// Sun – தூமன், இந்திரதனுசு, தூமகேது forward; வியதிபாதன், பரிவேடன் backward (mirror points).
+const BACKWARD = { Vyatipata: true, Parivesha: true }
+const SUN_DAY = 0.9856
+const STAR_LORDS = ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury']
+export const TARA = [
+  ['ஜென்ம', 'mid'], ['சம்பத்து', 'good'], ['விபத்து', 'bad'], ['க்ஷேம', 'good'], ['பிரத்யக்', 'bad'],
+  ['சாதக', 'good'], ['வதை', 'bad'], ['மைத்ர', 'good'], ['பரம மைத்ர', 'good'],
+]
+const PLANETS = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
+
+/**
+ * Today's upagrahas against a birth chart: star, pada, star lord, house from lagna and from the
+ * Moon, the தாரை from the birth star, natal planets in the same sign / star, natal planets
+ * 7th from it, and roughly when it moves to the next star.
+ */
+export function upagrahaTransit(chart, transit) {
+  const sun = transit?.positions?.Sun?.longitude
+  if (!Number.isFinite(sun) || !chart?.positions) return []
+  const now = Date.parse(transit.at) || Date.now()
+  const moonSign = chart.positions.Moon?.sign
+  const moonLon = chart.positions.Moon?.longitude
+  const birthNak = Number.isFinite(moonLon) ? Math.floor(moonLon / NAK) % 27 : null
+  const nakOf = (p) => (Number.isFinite(chart.positions[p]?.longitude) ? Math.floor(chart.positions[p].longitude / NAK) % 27 : null)
+  return upagrahas({ positions: { Sun: { longitude: sun } }, ascSign: chart.ascSign }).map((u) => {
+    const back = !!BACKWARD[u.id]
+    const inStar = u.longitude % NAK
+    const days = (back ? inStar : NAK - inStar) / SUN_DAY
+    const n = birthNak == null ? null : ((u.nak - birthNak + 27) % 27) + 1
+    return {
+      ...u,
+      back,
+      lord: STAR_LORDS[u.nak % 9],
+      fromMoon: Number.isInteger(moonSign) ? ((u.sign - moonSign + 12) % 12) + 1 : null,
+      tara: n == null ? null : { n, name: TARA[(n - 1) % 9][0], tone: TARA[(n - 1) % 9][1] },
+      withPlanets: PLANETS.filter((p) => chart.positions[p]?.sign === u.sign),
+      sameStar: PLANETS.filter((p) => nakOf(p) === u.nak),
+      lagnaHere: chart.ascSign === u.sign,
+      seventh: PLANETS.filter((p) => chart.positions[p]?.sign === (u.sign + 6) % 12),
+      nextStar: { nak: back ? (u.nak + 26) % 27 : (u.nak + 1) % 27, at: new Date(now + days * 86400000).toISOString(), days: Math.round(days) },
+    }
+  })
+}

@@ -6,7 +6,7 @@ import { MARK_STYLE } from '../lib/chartMarks.js'
 const chartCells = [[11, 0, 1, 2], [10, null, null, 3], [9, null, null, 4], [8, 7, 6, 5]]
 const CELL = 96
 // room around the grid for the live கோச்சார labels
-const PAD_X = 74, PAD_Y = 58
+const PAD_X = 88, PAD_Y = 58
 const T_COLOR = '#0b7d5e'
 const T_LINE = 19
 
@@ -57,7 +57,7 @@ function TransitMarks({ sign, r, col, transit }) {
   ))
 }
 
-export default function SouthIndianChart({ chart, kind, transit, pad = false, marks = null, extras = null }) {
+export default function SouthIndianChart({ chart, kind, transit, pad = false, marks = null, extras = null, center = null, extraSize = 10.5 }) {
   const isD9 = kind === 'd9'
   const signOf = (p) => (isD9 ? chart.positions[p]?.navamsaSign : chart.positions[p]?.sign)
   const lagna = isD9 ? chart.ascDetails?.navamsaSign : chart.ascSign
@@ -79,8 +79,8 @@ export default function SouthIndianChart({ chart, kind, transit, pad = false, ma
         </defs>
       )}
       <rect x="96" y="96" width="192" height="192" fill="#f4e6ca" stroke="#aa8556" />
-      <text x="192" y="181" textAnchor="middle" fontSize="22" fontWeight="700" fill="#805b2e">{isD9 ? 'நவாம்சம்' : 'ராசி'}</text>
-      <text x="192" y="207" textAnchor="middle" fontSize="14" fill="#805b2e">{isD9 ? 'D9 Chart' : 'D1 Chart'}</text>
+      <text x="192" y="181" textAnchor="middle" fontSize={center ? 19 : 22} fontWeight="700" fill={center ? '#7a2f8f' : '#805b2e'}>{center ? center[0] : isD9 ? 'நவாம்சம்' : 'ராசி'}</text>
+      <text x="192" y="207" textAnchor="middle" fontSize={center ? 17 : 14} fontWeight={center ? 700 : 400} fill={center ? '#7a2f8f' : '#805b2e'}>{center ? center[1] : isD9 ? 'D9 Chart' : 'D1 Chart'}</text>
       {showT && <text x="192" y="232" textAnchor="middle" fontSize="11.5" fontStyle="italic" fontWeight="700" fill={T_COLOR}>வெளியே: கோச்சாரம்</text>}
       {chartCells.flatMap((row, r) => row.map((sign, col) => {
         if (sign === null) return null
@@ -118,7 +118,7 @@ export default function SouthIndianChart({ chart, kind, transit, pad = false, ma
               const ex = extras.filter((e) => e.sign === sign)
               if (!ex.length) return null
               return (
-                <text x={x + 5} y={y + CELL - (sRoles.length ? 22 : 8)} fontSize="10.5" fontWeight="700" fill="#7a2f8f" className="upa-mark">
+                <text x={x + 5} y={y + CELL - (sRoles.length ? 22 : 8)} fontSize={extraSize} fontWeight="700" fill="#7a2f8f" className="upa-mark">
                   <title>{ex.map((e) => e.title).join('\n')}</title>
                   {ex.map((e) => e.short).join(' ')}
                 </text>

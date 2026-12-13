@@ -1795,3 +1795,26 @@ body.customer-view #results .result-block{font-size:1.05em}
 .kp-st.debil{color:#9a3412;font-weight:600}
 .kp-st.own{color:#1d4ed8}
 .kp-all{max-height:480px;overflow:auto}
+
+/* உபகிரக கோச்சாரம் (V1.59) */
+.upg-wrap{margin:4px 0 20px}
+.upg-title{font-size:17px;color:#6b2d80;margin:0 0 10px}
+.upg-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.upg-chart{position:sticky;top:12px}
+.upg-chart .south-chart-svg{max-width:520px}
+.upg-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12.5px;margin:8px 0 0;color:#5b5b6b}
+.upg-key .k-natal{color:#172d50}.upg-key .k-upa{color:#7a2f8f}.upg-key .k-tr{color:#0b7d5e}
+.upg-side{display:grid;gap:10px}
+.upg-card{border:1px solid #e4d4ee;border-left:5px solid #9b59b6;border-radius:14px;padding:10px 12px;background:linear-gradient(135deg,#fdf9ff,#fff)}
+.upg-card.tone-bad{border-left-color:#c0392b}.upg-card.tone-good{border-left-color:#1d7a46}.upg-card.tone-mid{border-left-color:#9b59b6}
+.upg-card.upg-gs{border-left-color:#0b7d5e;background:linear-gradient(135deg,#f3fbf8,#fff)}
+.upg-head{display:flex;align-items:center;gap:8px;font-size:15.5px;color:#3d1f4d}
+.upg-short{font-size:11.5px;background:#7a2f8f;color:#fff;border-radius:10px;padding:1px 8px}
+.upg-move{margin-left:auto;font-size:12px;color:#6b6b7b}
+.upg-star{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:6px 0 4px;font-size:14px}
+.upg-nak{font-weight:800;color:#7a2f8f;font-size:16px}
+.upg-card ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.upg-card .muted{color:#77778a}
+.tara-good{color:#1d7a46}.tara-bad{color:#b03a2e}.tara-mid{color:#7a5a12}
+.upg-note{font-size:12.5px;margin:0}
+@media(max-width:800px){.upg-grid{grid-template-columns:1fr}.upg-chart{position:static}}

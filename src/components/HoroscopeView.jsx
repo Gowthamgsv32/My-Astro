@@ -5,6 +5,7 @@ import { useState } from 'react'
 import SouthIndianChart, { useLiveTransit } from './SouthIndianChart.jsx'
 import { MARK_STYLE, chartMarks } from '../lib/chartMarks.js'
 import { upagrahas } from '../lib/upagraha.js'
+import UpagrahaGochara from './UpagrahaGochara.jsx'
 
 export function modeLabel(chart) {
   if (!chart) return ''
@@ -99,6 +100,7 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
         </div>
         <div className="chart-panel"><h3>{en ? 'Navamsa Chart (D9)' : 'நவாம்ச கட்டம் (D9)'}</h3><SouthIndianChart chart={chart} kind="d9" pad={!!transit} /></div>
       </div>
+      {ups.length > 0 && <UpagrahaGochara chart={chart} lang={lang} />}
     </section>
       <DoshaSection chart={chart} lang={lang} />
     <section id="sec-planets" className="result-block">

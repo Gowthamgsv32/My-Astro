@@ -55,6 +55,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.56: உபகிரகங்கள் (அப்ரகாச கிரகங்கள்) – தூமன், வியதிபாதன், பரிவேடன், இந்திரதனுசு, தூமகேது from the Sun (Parasara), with மாந்தி: shown in the ராசி கட்டம் (purple, 🌑 toggle) and in a table under the planets (sign, house, degree, star / pada, general nature). `src/lib/upagraha.js`
 - V1.57: திதி சூன்யம் பாடம் (புதிய PDF) – 12 பாவங்களுக்கும் விரிவான பலன், ஜாதகத்தில் பொருந்தும் நிபந்தனைகள், பரிகாரங்கள், பொது விதிகள், வயதோட்டம்.
 - V1.58: உப நட்சத்திராதிபதி (கே.பி.) – ஒவ்வொரு கிரகத்துக்கும் லக்னத்துக்கும் நட்சத்திர / உப / உப உப அதிபதி, உப அதிபதி விதிகள் (உச்ச உபம், நீச பங்கம், லக்ன உபம், ராகு / கேது, 7-ம் இடம்), 249 வரி கே.பி. அட்டவணை.
+- V1.59: உபகிரக கோச்சாரம் – இன்றைய தூமன், வியதிபாதன், பரிவேடன், இந்திரதனுசு, தூமகேது கட்டத்துக்குள் (ஜனன கிரகங்களுடன்), இன்றைய குரு / சனி வெளியே; பக்கத்தில் ஒவ்வொன்றின் நட்சத்திரம், பாதம், அதிபதி, தாரை, சேர்க்கை, அடுத்த நட்சத்திர நாள்.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
