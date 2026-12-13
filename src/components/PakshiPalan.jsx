@@ -10,7 +10,7 @@ import {
   PATHAVI, PEEDAI, PINI, PINI_NOTE, PINI_REL, PINI_SPAN, RUTHU, RUTHU_IDEAL, VETRI, YATRA,
 } from '../lib/pakshi/palan.js'
 import { AYUL, AYUL_NOTE } from '../lib/pakshi/rahasya.js'
-import { GNANA } from '../lib/pakshi/amudha.js'
+import { GNANA, KUNDALI, KUNDALI_NOTE } from '../lib/pakshi/amudha.js'
 import { PoruthamCard } from './PakshiChinthanai.jsx'
 import { ACT_DIR, badDirs, goodDirs } from '../lib/pakshi/karaka.js'
 import { Act, Bird, Grade, Rel, WD, pg } from './pakshiUi.jsx'
@@ -297,7 +297,17 @@ export function BookView() {
         <h3>🕉️ ஞான சுருக்கம் {pg('477–486')}</h3>
         <ul className="pp-rules">{GNANA.map(([k, t]) => <li key={k}><b>{k}:</b> {t}</li>)}</ul>
       </div>
-      <p className="pp-note pp-pad">சாந்தி, மூலிகை, அட்டகன்ம அட்டவணைகள், வர்ணப் பட்சி – “🗝️ சாதகம்”; ஆயுள் கணக்கு, ஜாதகப்பட்சி பொருத்தம் – “👶 ஜாதகம்”; சிந்தனைப் படலம் – “💭 சிந்தனை”; அமுத நிலை – “🌙 அமுத நிலை”. பிறருக்குத் தீங்கு செய்யும் பகுதிகள் மட்டும் சேர்க்கப்படவில்லை.</p>
+      <details className="pp-card pp-more">
+        <summary>🧘 குண்டலி வாசியோகம் – ஏழு ஆதாரச் சக்கரங்கள் {pg('357–381')}</summary>
+        <div className="pp-scroll">
+          <table className="pp-tbl">
+            <thead><tr><th>சக்கரம்</th><th>இடம்</th><th>தத்துவம்</th><th>இதழ்</th><th>எழுத்து</th><th>தெய்வம்</th></tr></thead>
+            <tbody>{KUNDALI.map((r) => <tr key={r[0]}>{r.map((c, i) => (i ? <td key={i}>{c}</td> : <th key={i}>{c}</th>))}</tr>)}</tbody>
+          </table>
+        </div>
+        <p className="pp-note">{KUNDALI_NOTE}</p>
+      </details>
+      <p className="pp-note pp-pad">சாந்தி, மூலிகை, அட்டகன்ம அட்டவணைகள், வர்ணப் பட்சி – “🗝️ சாதகம்”; ஆயுள் கணக்கு, ஜாதகப்பட்சி பொருத்தம் – “👶 ஜாதகம்”; சிந்தனைப் படலம் – “💭 சிந்தனை”; அமுத நிலை – “🌙 அமுத நிலை”; ஆரூட வினாடிப் பலன், காயம் / அங்கம் / தொடுகுறி, சில்லறை விஷயங்கள் – “🔮 ஆரூடம்”. பிறருக்குத் தீங்கு செய்யும் பகுதிகள் மட்டும் சேர்க்கப்படவில்லை.</p>
     </>
   )
 }

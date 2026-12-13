@@ -11,6 +11,7 @@ import {
   yoniByLetter, yoniByName, yoniEnemy, yoniPairWinner,
 } from '../lib/pakshi/karaka.js'
 import { Act, Bird, Grade, Rel, pg } from './pakshiUi.jsx'
+import { AruKurippuCard, AruVinadiCard } from './PakshiAruVinadi.jsx'
 
 const ACTS = 'UNATS'.split('')
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
@@ -103,12 +104,12 @@ export function AroodamView({ loc }) {
       {!inp.word.trim() ? <div className="pp-card pp-empty">கேள்வியின் முதல் சொல்லைக் கொடுக்கவும்.</div>
         : v == null ? <div className="pp-card pp-empty">தமிழ் எழுத்தில் கொடுக்கவும் (எ.கா. “வேலை”, “பணம்”).</div>
           : !m ? <div className="pp-card pp-empty">கணிக்கிறது…</div>
-            : <AroodamResult m={m} b={b} pk={pk} type={inp.type} T={T} letter={AKSHARA.letter[v]} />}
+            : <AroodamResult m={m} b={b} pk={pk} type={inp.type} T={T} letter={AKSHARA.letter[v]} v={v} day={day} when={when} />}
     </>
   )
 }
 
-function AroodamResult({ m, b, pk, type, T, letter }) {
+function AroodamResult({ m, b, pk, type, T, letter, v, day, when }) {
   const { main, vinadi, sub, at } = m
   const grade = ARU_GRADE[pk][main]
   const friendsUp = m.others.filter((o) => o.rel === 'friend'), enemiesUp = m.others.filter((o) => o.rel === 'enemy')
@@ -156,6 +157,8 @@ function AroodamResult({ m, b, pk, type, T, letter }) {
         )}
         <p className="pp-note">நட்புப் பட்சிகள் ({PK[pk]}): {FRIENDS[pk][b].map((x) => BIRDS[x]).join(', ')} {pg(389)}</p>
       </div>
+      <AruVinadiCard pk={pk} main={main} sub={sub.act} />
+      <AruKurippuCard b={b} pk={pk} main={main} vowel={v} day={day} when={when} />
       <details className="pp-card pp-more">
         <summary>📜 {BIRDS[b]} – ஆரூடக் காரகங்கள்</summary>
         <div className="pp-facts">{ARU_KARAKA.map(([k, vals]) => <div key={k}><span>{k}</span><b>{vals[b]}</b></div>)}</div>
