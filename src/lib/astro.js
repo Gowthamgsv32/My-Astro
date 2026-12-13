@@ -435,3 +435,28 @@ export async function tarpanamDays(from = new Date(), days = 45) {
   const now = from.getTime()
   return out.filter((e) => Date.parse(e.end || e.start) >= now).sort((a, b) => a.start.localeCompare(b.start))
 }
+
+/** When tithi `target` (0–29, as panchang.tithi) next runs, from `from` up to `days` ahead: [{ start, end }] (ISO). */
+export async function tithiSpans(target, from = new Date(), days = 62) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const idx = (j) => Math.floor(mod(sidereal(j, Planet.Moon).longitude - sidereal(j, Planet.Sun).longitude) / 12)
+  const j1 = swe.dateToJulianDay(from) + days
+  let j = swe.dateToJulianDay(from)
+  if (idx(j) === target) { const s = nextChange((x) => -idx(-x), -j, 1 / 24, 3); j = s ? -s : j }
+  const out = []
+  while (j < j1) {
+    let enter = idx(j) === target ? j : null
+    while (enter == null && j < j1) {
+      const c = nextChange(idx, j, 1 / 24, j1 - j)
+      if (c == null) break
+      if (idx(c) === target) enter = c
+      j = c + 1e-6
+    }
+    if (enter == null) break
+    const leave = nextChange(idx, enter + 1e-6, 1 / 24, 3) ?? enter + 1
+    out.push({ start: jdToIso(enter), end: jdToIso(leave) })
+    j = leave + 1e-6
+  }
+  return out
+}

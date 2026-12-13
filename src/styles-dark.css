@@ -348,4 +348,30 @@ html[data-theme=dark] .dna-sign h4{color:#e9d0ab}
 html[data-theme=dark] .dna-sign dt{color:#c9beb0}
 html[data-theme=dark] .tips-group h4{color:#d2a5e1}
 html[data-theme=dark] .tip-no{background:#2d1340;color:#d2a5e1}
+html[data-theme=dark] .vt{border:1px solid #725926;background:linear-gradient(180deg,#32260f,#120f24)}
+html[data-theme=dark] .vt-head h3{color:#f6c698}
+html[data-theme=dark] .vt-head small{color:#d4c7b3}
+html[data-theme=dark] .vt-paksha.wax{background:#4f4417;color:#f7b994}
+html[data-theme=dark] .vt-paksha.wane{background:#121c3d;color:#9995e2}
+html[data-theme=dark] .vt-palan{background:#310e11}
+html[data-theme=dark] .vt-palan h4{color:#f58fab}
+html[data-theme=dark] .vt-box small{color:#a9b3c2}
+html[data-theme=dark] .vt-box.life{background:#103624;border:1px solid #26724f}
+html[data-theme=dark] .vt-box.life h4{color:#a7fce4}
+html[data-theme=dark] .vt-box.temple{background:#34240f;border:1px solid #6d4b24}
+html[data-theme=dark] .vt-box.temple h4{color:#f5aa91}
+html[data-theme=dark] .vt-temple{color:#f3b49f}
+html[data-theme=dark] .vt-dates li{background:#120f24;border:1px dashed #81572b}
+html[data-theme=dark] .vt-none{background:#152330}
+html[data-theme=dark] .vt-all{border-top:1px solid #675122}
+html[data-theme=dark] .vt-all summary{color:#f6c698}
+html[data-theme=dark] .vt-scroll{border:1px solid #675122}
+html[data-theme=dark] .vt-table td small{color:#a9b3c2}
+html[data-theme=dark] .vt-table tr.wax td:first-child{border-left:4px solid #ac8139}
+html[data-theme=dark] .vt-table tr.me td{background:#7b6924!important}
+}
+@media screen and (max-width:720px){
+html[data-theme=dark] .vt-table tr{border-bottom:1px solid #675122}
+html[data-theme=dark] .vt-table tr.wax{border-left:4px solid #ac8139}
+html[data-theme=dark] .vt-table td[data-k]::before{color:#f6c698}
 }

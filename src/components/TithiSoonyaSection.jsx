@@ -6,6 +6,7 @@ import {
   DHUMAKETU_VINAYAGAR, NITHYA_BENEFIT, SOONYA_ALT_NOTE, SB_REMEDIES, SB_RULES, WEEKDAY_TITHI_BAD, WEEKDAY_TITHI_GOOD, soonyaBadhaka, tithiDhyana, trSource,
 } from '../lib/tithiRules.js'
 import { TS2_RULES, tithiSoonyaPdf, ts2Source } from '../lib/tithiSoonyaPdf.js'
+import VidhiTithiCard from './VidhiTithiCard.jsx'
 
 const tithiName = (n) => ['', 'பிரதமை', 'துவிதியை', 'திருதியை', 'சதுர்த்தி', 'பஞ்சமி', 'சஷ்டி', 'சப்தமி', 'அஷ்டமி', 'நவமி', 'தசமி', 'ஏகாதசி', 'துவாதசி', 'திரயோதசி', 'சதுர்த்தசி', 'பௌர்ணமி'][n] || 'அமாவாசை'
 const EXC = {
@@ -52,6 +53,8 @@ export default function TithiSoonyaSection({ chart, lang }) {
         <Fact k={en ? 'Tithi deity' : 'திதி அதிபதி'} v={birth.lord} />
         <Fact k={en ? 'Worship' : 'வழிபட வேண்டியது'} v={birth.worship} />
       </div>
+
+      <VidhiTithiCard chart={chart} />
 
       <div className="palan-card bad">
         <h3>{en ? 'Soonya lords and the Badhaka lord' : 'சூன்யாதிபதிகள் + பாதகாதிபதி'} {src('lesson', '27–31, 41')}</h3>

@@ -1836,3 +1836,46 @@ body.customer-view #results .result-block{font-size:1.05em}
 .dna-table td{font-size:13px}
 .tips-group h4{margin:10px 0 4px;color:#6b2d80}
 .tip-no{display:inline-block;min-width:26px;text-align:center;background:#efe4f7;color:#6b2d80;border-radius:8px;font-size:12px;font-weight:700;margin-right:4px}
+/* விதியை வெல்லும் திதி */
+.vt{border:1px solid #f1d9a8;background:linear-gradient(180deg,#fffaf0,#fff);border-radius:14px;padding:14px 16px;margin:14px 0;box-shadow:0 3px 14px #d98a1c14}
+.vt-head{display:flex;gap:12px;align-items:flex-start}
+.vt-head h3{margin:0 0 2px;color:#8a4b0f;font-size:18px}
+.vt-head small{color:#6b5a3f;line-height:1.5}
+.vt-om{font-size:30px;line-height:1}
+.vt-birth{margin:12px 0 6px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vt-paksha{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.vt-paksha.wax{background:#fef3c7;color:#92400e}
+.vt-paksha.wane{background:#e0e7ff;color:#3730a3}
+.vt-palan{background:#fff1f2;border-left:4px solid #e11d48;border-radius:8px;padding:6px 12px;margin:8px 0}
+.vt-palan h4{margin:2px 0;color:#9f1239;font-size:14px}
+.vt-palan ul{margin:4px 0;padding-left:18px;line-height:1.6}
+.vt-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.vt-box{border-radius:12px;padding:12px 14px;position:relative}
+.vt-box h4{margin:0 0 6px;font-size:15px}
+.vt-box p{margin:4px 0;line-height:1.6}
+.vt-box small{color:#64738b}
+.vt-box.life{background:#ecfdf5;border:1px solid #a7f3d0}
+.vt-box.life h4{color:#065f46}
+.vt-box.temple{background:#fff7ed;border:1px solid #fed7aa}
+.vt-box.temple h4{color:#9a3412}
+.vt-ico{position:absolute;right:12px;top:10px;font-size:22px;opacity:.85}
+.vt-temple{font-size:17px;font-weight:700;color:#7c2d12}
+.vt-dates{list-style:none;padding:0;margin:6px 0 0}
+.vt-dates li{background:#fff;border:1px dashed #fdba74;border-radius:8px;padding:4px 8px;margin:4px 0}
+.vt-dates small{display:block}
+.vt-src{text-align:right;font-size:12px;color:#94a3b8;margin:6px 0 0}
+.vt-none{background:#f1f5f9;border-radius:8px;padding:8px 12px}
+.vt-all{border-top:1px solid #f1e3c6;margin-top:10px;padding-top:8px}
+.vt-all summary{cursor:pointer;font-weight:600;color:#8a4b0f}
+.vt-all ul{line-height:1.6}
+.vt-scroll{overflow:auto;margin-top:8px;border-radius:10px;border:1px solid #f1e3c6}
+.vt-table{min-width:640px;font-size:14px}
+.vt .vt-table th{background:#8a4b0f!important;color:#fff}
+.vt-table td{vertical-align:top;padding:8px 10px;line-height:1.5}
+.vt-table td small{display:block;color:#64738b;font-size:12px}
+.vt-table tr.wax td:first-child{border-left:4px solid #f59e0b}
+.vt-table tr.wane td:first-child{border-left:4px solid #6366f1}
+.vt-table tbody tr:nth-child(even){background:#fffaf0}
+.vt-table tr.me td{background:#fde68a!important}
+.vt-you{display:inline-block;margin-left:6px;background:#b45309;color:#fff;border-radius:999px;padding:0 8px;font-size:11px}
+@media(max-width:720px){.vt-pair{grid-template-columns:1fr}.vt{padding:12px}.vt-table{min-width:0}.vt-table thead{display:none}.vt-table,.vt-table tbody,.vt-table tr,.vt-table td{display:block;width:auto}.vt-table tr{border-bottom:1px solid #f1e3c6;padding:6px 8px}.vt-table td{border:0;padding:3px 0}.vt-table td.vt-n{display:none}.vt-table tr.wax{border-left:4px solid #f59e0b}.vt-table tr.wane{border-left:4px solid #6366f1}.vt-table tr td:first-child{border-left:0}.vt-table td[data-k]::before{content:attr(data-k);display:block;font-size:11px;font-weight:700;color:#8a4b0f}}

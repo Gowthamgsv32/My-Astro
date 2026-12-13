@@ -1,0 +1,101 @@
+import { useEffect, useMemo, useState } from 'react'
+import { tithiSpans } from '../lib/astro.js'
+import { VT_NAME, VT_RULES, VT_TABLE, vidhiTithi, vtSource } from '../lib/vidhiTithi.js'
+
+const pg = (p) => <span className="page">(பக். {p})</span>
+
+/** “விதியை வெல்லும் திதி” – palan, வாழ்வியல் + கோயில் பரிகாரம் for the birth tithi, the next worship days and the full 28-tithi table. */
+export default function VidhiTithiCard({ chart }) {
+  const row = vidhiTithi(chart)
+  const zone = chart.timeZone || 'Asia/Kolkata'
+  const [next, setNext] = useState(null)
+  const target = row?.worshipIndex
+  useEffect(() => {
+    if (target == null) return undefined
+    let live = true
+    tithiSpans(target, new Date(), 62).then((l) => live && setNext(l)).catch(() => live && setNext([]))
+    return () => { live = false }
+  }, [target])
+  const fmt = useMemo(() => {
+    const D = new Intl.DateTimeFormat('ta-IN', { timeZone: zone, day: 'numeric', month: 'short', year: 'numeric', weekday: 'short' })
+    const H = new Intl.DateTimeFormat('ta-IN', { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true })
+    return { d: (iso) => D.format(new Date(iso)), t: (iso) => H.format(new Date(iso)) }
+  }, [zone])
+
+  return (
+    <div className="vt">
+      <div className="vt-head">
+        <span className="vt-om">🙏</span>
+        <div>
+          <h3>{VT_NAME} – உங்கள் திதிக்கு</h3>
+          <small>திதி சூன்யம் உள்ள ராசி – நீங்கள் அதிகம் ஆசைப்படும் விஷயம். வாழ்வியல் பரிகாரமும் கோயில் வழிபாடும் செய்தால் தோல்வி வெற்றியாக மாறும் {pg(4)}</small>
+        </div>
+      </div>
+
+      {!row ? (
+        <p className="vt-none">பிறந்த திதி அமாவாசை / பௌர்ணமி – இந்த அட்டவணையில் இவற்றுக்குத் தனிப் பரிகாரம் இல்லை {pg(13)}.</p>
+      ) : (
+        <>
+          <div className="vt-birth">
+            <span className={row.index < 15 ? 'vt-paksha wax' : 'vt-paksha wane'}>{row.index < 15 ? '🌔 வளர்பிறை' : '🌘 தேய்பிறை'}</span>
+            <b>{row.label.split(' ')[1]}</b> திதியில் பிறந்தவர்
+          </div>
+
+          {row.palan.length > 0 && (
+            <div className="vt-palan">
+              <h4>திதி சூன்யப் பலன் (சரிபார்க்கவும்)</h4>
+              <ul>{row.palan.map(([p, l]) => <li key={l}>{l} {pg(p)}</li>)}</ul>
+            </div>
+          )}
+
+          <div className="vt-pair">
+            <div className="vt-box life">
+              <div className="vt-ico">🤝</div>
+              <h4>வாழ்வியல் பரிகாரம்</h4>
+              <p>{row.life}</p>
+              <small>சம்பாதிக்கத் தொடங்கிய வயதிலிருந்தே, தொடர்ந்து செய்ய வேண்டும்.</small>
+            </div>
+            <div className="vt-box temple">
+              <div className="vt-ico">🛕</div>
+              <h4>கோயில் பரிகாரம்</h4>
+              <p className="vt-temple">{row.temple}</p>
+              <p>செல்ல வேண்டிய நாள்: <b>{row.worshipLabel}</b> திதி</p>
+              {next == null && <small className="muted">அடுத்த நாட்கள் கணக்கிடுகிறது…</small>}
+              {next?.length > 0 && (
+                <ul className="vt-dates">
+                  {next.slice(0, 2).map((s) => (
+                    <li key={s.start}><b>{fmt.d(s.start)}</b> <small>{fmt.t(s.start)} முதல் {fmt.d(s.end) === fmt.d(s.start) ? '' : fmt.d(s.end) + ' '}{fmt.t(s.end)} வரை</small></li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+          <p className="vt-src">{vtSource(row.page)}</p>
+        </>
+      )}
+
+      <details className="vt-all">
+        <summary>28 திதிகளுக்கான வாழ்வியல் & கோயில் பரிகார அட்டவணை {pg('13–16')}</summary>
+        <div className="vt-scroll">
+          <table className="vt-table">
+            <thead><tr><th>#</th><th>திதி பெயர்</th><th>வாழ்வியல் பரிகாரம்</th><th>கோயில் பரிகாரம்</th></tr></thead>
+            <tbody>
+              {VT_TABLE.map((r, n) => (
+                <tr key={r.index} className={`${r.index < 15 ? 'wax' : 'wane'}${row?.index === r.index ? ' me' : ''}`}>
+                  <td className="vt-n">{n + 1}</td>
+                  <td><b>{r.label}</b>{row?.index === r.index && <span className="vt-you">நீங்கள்</span>}</td>
+                  <td data-k="வாழ்வியல்">{r.life}</td>
+                  <td data-k="கோயில்"><b>{r.temple}</b><small>{r.worshipLabel} திதியில்</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details className="vt-all">
+        <summary>{VT_NAME} – அடிப்படை விதிகள் ({VT_RULES.length})</summary>
+        <ul>{VT_RULES.map(([t, p]) => <li key={t}>{t} {pg(p)}</li>)}</ul>
+      </details>
+    </div>
+  )
+}
