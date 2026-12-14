@@ -3,7 +3,7 @@ import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
-import { AgathiyarPortrait, Thunai } from './Emblems.jsx'
+import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
 import { sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
@@ -246,9 +246,14 @@ const FEATURES = [
 function IntroPanel() {
   return (
     <aside className="intro-panel" aria-label="அம்சங்கள்">
-      <figure className="sage-frame">
-        <AgathiyarPortrait className="sage-photo" />
-      </figure>
+      <div className="deity-pair">
+        <figure className="sage-frame">
+          <AgathiyarPortrait className="sage-photo" />
+        </figure>
+        <figure className="sage-frame shiva-frame">
+          <ShivaPortrait className="sage-photo" />
+        </figure>
+      </div>
       <Thunai className="thunai" />
       <p className="intro-eyebrow">தமிழ் ஜோதிட கணிப்பு</p>
       <h2 className="intro-title">துல்லியமான ஜாதகம், <span>ஒரே இடத்தில்</span></h2>

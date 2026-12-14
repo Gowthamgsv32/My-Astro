@@ -1948,3 +1948,21 @@ body.customer-view #results .result-block{font-size:1.05em}
 @keyframes dh-glint{0%,60%{opacity:.25}70%{opacity:.7}100%{opacity:.25}}
 @keyframes dh-run{0%,60%{stroke-dashoffset:6;opacity:0}66%{opacity:.6}100%{stroke-dashoffset:-40;opacity:0}}
 @media(prefers-reduced-motion:reduce){.dhara .dh-d0{opacity:1;transform:translateY(12px)}}
+
+/* V1.77: Siva on the right of the home banner, opposite Agathiyar (equal heights, no cropping on wide screens) */
+.deity-pair{display:grid;grid-template-columns:59.5fr 93.2fr;gap:14px;align-items:start;margin:0 0 16px}
+.deity-pair .sage-frame{width:100%;margin:0}
+@media(max-width:1000px){
+  .deity-pair{display:contents}
+  .intro-panel{grid-template-columns:110px 1fr 110px}
+  .intro-panel>*{grid-column:2}
+  .intro-panel .deity-pair>.sage-frame{grid-column:1;grid-row:1/span 3;align-self:center}
+  .intro-panel .deity-pair>.shiva-frame{grid-column:3}
+  .shiva-frame{aspect-ratio:540/908}
+  .shiva-frame .sage-photo{height:100%;object-fit:cover;object-position:50% 30%}
+  .intro-panel .intro-eyebrow,.intro-panel .intro-title{text-align:center}
+}
+@media(max-width:720px){
+  .intro-panel{grid-template-columns:72px 1fr 72px;gap:4px 10px;padding:14px 12px}
+  .intro-panel .thunai .thunai-text{white-space:normal;line-height:1.3}
+}

@@ -14,6 +14,11 @@ export function AgathiyarPortrait({ className = '' }) {
 
 /** Siva linga emblem: polished black granite lingam on its avudaiyar, with vibhuti, kumkum,
  *  bilva leaves and flowers. Soft lighting and a fine stone grain keep it natural. */
+/** Siva (meditating), shown on the right of the home banner, opposite Agathiyar. */
+export function ShivaPortrait({ className = '' }) {
+  return <img className={className} src={asset('shiva.jpg')} alt="சிவபெருமான்" width="494" height="530" decoding="async" />
+}
+
 export function SivaLingaEmblem({ className = '', title = 'சிவலிங்கம்', dhara = false }) {
   const u = useId().replace(/:/g, '')
   const id = (n) => `${n}${u}`
