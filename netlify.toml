@@ -1,0 +1,13 @@
+# Netlify: connect this GitHub repo in Netlify ("Add new site → Import from Git"); these settings are read from here.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The service worker must always be fetched fresh so new versions reach the phone.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
