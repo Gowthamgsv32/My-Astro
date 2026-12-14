@@ -72,7 +72,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.73: optional Supabase cloud copy + login (☁ Cloud in the side menu). Data is encrypted on the device with the login password before upload; one row per user protected by row-level security (`supabase/setup.sql`). Project URL and publishable key are entered in the app, nothing is committed.
 - V1.74: login is required on jothidaragathiyar.netlify.app (the app stays hidden until the device is connected to Supabase and signed in); the Supabase URL/key fields also accept the lines pasted from Supabase's Connect box.
 - V1.75: automatic logout after a chosen time without use (5 min – 4 h, default 30 min, or never; ☁ panel). Also checked when the app is reopened. Changes not yet uploaded stay on the device. The panel shows when this device signed in.
-- V1.76: dhara abhishekam on the Siva lingam emblem – water drops fall from a hanging copper pot onto the lingam's head and splash (still image when the device asks for reduced motion).
+- V1.76: dhara abhishekam on the Siva lingam emblem – water drops fall from a hanging copper pot onto the lingam's head and splash (still image when the device asks for reduced motion). Faster: one drop every 0.4 s.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

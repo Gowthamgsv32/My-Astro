@@ -102,10 +102,10 @@ export function SivaLingaEmblem({ className = '', title = 'சிவலிங்
           <path d="M68.8 -23 C68 -18 69.5 -14.5 72 -12.6" stroke="#fff" strokeOpacity=".35" strokeWidth="1.2" strokeLinecap="round" fill="none" />
           <path d="M76.4 -9.4 H79.6 L78.7 -5.6 H77.3 Z" fill="#8a4518" />
           {/* drops: form at the spout, fall, and splash on the head of the lingam */}
-          {[0, 1, 2].map((i) => (
+          {[0, 1, 2, 3].map((i) => (
             <path key={i} className={`dh-drop dh-d${i}`} d="M78 -5.2 C79.3 -3.2 80.2 -1.8 80.2 -.6 A2.2 2.2 0 0 1 75.8 -.6 C75.8 -1.8 76.7 -3.2 78 -5.2 Z" fill={url('drop')} />
           ))}
-          {[0, 1, 2].map((i) => (
+          {[0, 1, 2, 3].map((i) => (
             <g key={i} className={`dh-splash dh-s${i}`}>
               <ellipse cx="78" cy="24.6" rx="6" ry="1.4" fill="none" stroke="#bfe6ff" strokeWidth=".8" />
               <circle cx="72.5" cy="22.4" r=".75" fill="#d9f2ff" /><circle cx="83.5" cy="22.2" r=".75" fill="#d9f2ff" />
