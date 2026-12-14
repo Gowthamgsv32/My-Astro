@@ -1918,3 +1918,4 @@ body.customer-view #results .result-block{font-size:1.05em}
 .cloud-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .cloud-row button{flex:1 1 auto;margin:0}
 .cloud-x{position:absolute;top:10px;right:10px;border:0;background:none;font-size:24px;line-height:1;padding:4px 10px}
+.cloud-idle{margin:8px 0;font-size:14px}.cloud-idle select{margin-top:6px}

@@ -71,6 +71,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.72: 💬 ஆன்லைன் ஆலோசனை டேப் (AstroTalk / Astrolocal) – வாடிக்கையாளர் விவர screenshot (அல்லது paste) → தானாக ஜாதகம்; கேள்வியை paste செய்தால் விஷயம் கண்டறிந்து, ஜாதக விதிகளின்படி காரணம், காலம், பரிகாரம் – English / தமிழ் chat பதில் Copy, பதிவேட்டில் சேர்.
 - V1.73: optional Supabase cloud copy + login (☁ Cloud in the side menu). Data is encrypted on the device with the login password before upload; one row per user protected by row-level security (`supabase/setup.sql`). Project URL and publishable key are entered in the app, nothing is committed.
 - V1.74: login is required on jothidaragathiyar.netlify.app (the app stays hidden until the device is connected to Supabase and signed in); the Supabase URL/key fields also accept the lines pasted from Supabase's Connect box.
+- V1.75: automatic logout after a chosen time without use (5 min – 4 h, default 30 min, or never; ☁ panel). Also checked when the app is reopened. Changes not yet uploaded stay on the device. The panel shows when this device signed in.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

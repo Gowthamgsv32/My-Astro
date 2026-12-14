@@ -116,11 +116,12 @@ async function call(path, { method = 'GET', body, token, prefer } = {}) {
 }
 
 const keepSession = (j) => {
-  const s = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, user: j.user?.id, email: j.user?.email }
+  const s = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000, user: j.user?.id, email: j.user?.email, at: session()?.at || Date.now() }
   write(SES_KEY, s)
   return s
 }
 export const session = () => read(SES_KEY)
+export const lastEmail = () => session()?.email || read('astro.cloud.email') || ''
 
 async function token() {
   const s = session()
@@ -140,6 +141,8 @@ export async function unlocked() {
 }
 
 export async function signIn(email, password) {
+  write(SES_KEY, null)
+  touch(true)
   const s = keepSession(await call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email.trim().toLowerCase(), password } }))
   await storeKey(await deriveKey(password, s.user))
   await firstSync()
@@ -149,11 +152,37 @@ export async function signIn(email, password) {
 /** Sign out: send pending changes, then forget the login, the key and this device's copy. */
 export async function signOut({ keepLocal = false } = {}) {
   try { await flush() } catch { /* offline: the cloud keeps its last copy */ }
+  // Changes that could not be uploaded stay on the device and are joined at the next login.
+  if (meta().dirty) keepLocal = true
   const s = session()
+  if (s?.email) write('astro.cloud.email', s.email)
   if (s) call('/auth/v1/logout', { method: 'POST', token: s.access }).catch(() => {})
   write(SES_KEY, null); write(META_KEY, null)
   await dropKey()
   if (!keepLocal) try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
+}
+
+// ---------- automatic logout after a time without use ----------
+const IDLE_KEY = 'astro.cloud.idle' // minutes; 0 = never
+const ACT_KEY = 'astro.cloud.active'
+export const IDLE_CHOICES = [[5, '5 நிமிடம்'], [15, '15 நிமிடம்'], [30, '30 நிமிடம்'], [60, '1 மணி நேரம்'], [240, '4 மணி நேரம்'], [0, 'தானாக வெளியேற வேண்டாம்']]
+export const idleMinutes = () => { const v = read(IDLE_KEY); return Number.isFinite(v) ? v : 30 }
+export const setIdleMinutes = (m) => { write(IDLE_KEY, m); touch(true) }
+let lastTouch = 0
+/** Note that the app is being used (written at most every 15 s). */
+export function touch(force) {
+  const now = Date.now()
+  if (!force && now - lastTouch < 15000) return
+  lastTouch = now
+  write(ACT_KEY, now)
+}
+/** True when signed in and unused for longer than the chosen time. */
+export function idleExpired() {
+  const m = idleMinutes()
+  if (!m || !session()) return false
+  const last = read(ACT_KEY) || session().at
+  if (!last) return false
+  return Date.now() - last > m * 60000
 }
 
 // ---------- sync ----------

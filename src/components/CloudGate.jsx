@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { clearConfig, flush, getConfig, loginRequired, meta, onCloud, pull, session, setConfig, setupLink, signIn, signOut, takeSetupLink, unlocked } from '../lib/cloud.js'
+import { IDLE_CHOICES, lastEmail, clearConfig, flush, getConfig, idleExpired, idleMinutes, loginRequired, meta, setIdleMinutes, touch, onCloud, pull, session, setConfig, setupLink, signIn, signOut, takeSetupLink, unlocked } from '../lib/cloud.js'
 
 /** Shows the login page while cloud is set up on this device and nobody is signed in. */
 export default function CloudGate({ children }) {
@@ -8,16 +8,36 @@ export default function CloudGate({ children }) {
   useEffect(() => {
     takeSetupLink()
     let live = true
-    unlocked().then((ok) => live && setState(ok ? 'open' : getConfig() ? 'login' : loginRequired() ? 'setup' : 'open'))
+    const start = async () => {
+      if (idleExpired()) await signOut()
+      const ok = await unlocked()
+      if (live) setState(ok ? 'open' : getConfig() ? 'login' : loginRequired() ? 'setup' : 'open')
+    }
+    start()
     const off = onCloud((e) => e.type === 'signed-out' && setState('login'))
     return () => { live = false; off() }
   }, [])
   useEffect(() => {
     if (state !== 'open' || !session()) return
+    // Automatic logout: lock the app after the chosen time without use.
+    const lock = async () => { await signOut(); setState('login') }
+    const check = () => { if (idleExpired()) { lock(); return true } return false }
+    if (check()) return
+    touch(true)
     pull()
-    const onVis = () => { if (document.visibilityState === 'visible') pull(); else flush().catch(() => {}) }
+    const onUse = () => touch()
+    const onVis = () => {
+      if (document.visibilityState === 'visible') { if (!check()) { touch(true); pull() } } else flush().catch(() => {})
+    }
+    const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart']
+    evs.forEach((e) => window.addEventListener(e, onUse, { passive: true }))
     document.addEventListener('visibilitychange', onVis)
-    return () => document.removeEventListener('visibilitychange', onVis)
+    const t = setInterval(check, 20000)
+    return () => {
+      evs.forEach((e) => window.removeEventListener(e, onUse))
+      document.removeEventListener('visibilitychange', onVis)
+      clearInterval(t)
+    }
   }, [state])
   if (state === 'check') return null
   if (state === 'setup') return (
@@ -34,7 +54,7 @@ export default function CloudGate({ children }) {
 }
 
 function LoginPage({ onDone }) {
-  const [email, setEmail] = useState(() => session()?.email || '')
+  const [email, setEmail] = useState(lastEmail)
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -104,6 +124,8 @@ function CloudPanel({ st, onClose, notify }) {
         {cfg && s ? (
           <>
             <p>உள்நுழைந்தவர்: <b>{s.email}</b></p>
+            {s.at && <p className="muted">இந்த device-ல் உள்நுழைந்தது: {new Date(s.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>}
+            <IdlePick />
             <p className="muted">கடைசி ஒத்திசைவு: {ago(st.synced)}{st.dirty ? ' · அனுப்ப வேண்டிய மாற்றங்கள் உள்ளன' : ''}</p>
             {st.error && <p className="cloud-err">{st.error}</p>}
             <p className="muted">Data உங்கள் password-ஆல் இந்த device-லேயே encrypt செய்யப்பட்டு Cloud-க்கு அனுப்பப்படுகிறது. Supabase-க்குக் கூட அதைப் படிக்க முடியாது.</p>
@@ -140,5 +162,16 @@ function SetupForm() {
         {cfg && <button className="ghost" onClick={() => { clearConfig(); location.reload() }}>அமைப்பை நீக்கு</button>}
       </div>
     </>
+  )
+}
+
+function IdlePick() {
+  const [m, setM] = useState(idleMinutes)
+  return (
+    <label className="cloud-idle">⏱ பயன்படுத்தாமல் இருந்தால் தானாக வெளியேறு
+      <select value={m} onChange={(e) => { const v = Number(e.target.value); setM(v); setIdleMinutes(v) }}>
+        {IDLE_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </label>
   )
 }
