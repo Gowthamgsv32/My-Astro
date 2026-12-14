@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { tithiSpans } from '../lib/astro.js'
-import { ATG_NAME, ATG_RAHU_KETU, ATG_TEMPLE_DIFF, ATG_TRAITS, VT_NAME, VT_RULES, VT_TABLE, vidhiTithi, vtSource } from '../lib/vidhiTithi.js'
+import { ATG_NAME, ATG_RAHU_KETU, ATG_TRAITS, ETS_NAME, ETS_NOTES, TEMPLE_ALT, VT_NAME, VT_RULES, VT_TABLE, etsFor, vidhiTithi, vtSource } from '../lib/vidhiTithi.js'
+import { signName } from '../lib/i18n.js'
 import { karmaAnalysis } from '../lib/karma.js'
 
 const pg = (p) => <span className="page">(பக். {p})</span>
@@ -11,10 +12,12 @@ export default function VidhiTithiCard({ chart }) {
   const zone = chart.timeZone || 'Asia/Kolkata'
   const [next, setNext] = useState(null)
   const target = row?.worshipIndex
-  const rk = useMemo(() => {
+  const { rk, vakra } = useMemo(() => {
     const signs = karmaAnalysis(chart)?.soonya?.signs || []
-    return ['Rahu', 'Ketu'].filter((p) => signs.includes(chart.positions?.[p]?.sign))
+    const inS = (p) => signs.includes(chart.positions?.[p]?.sign)
+    return { rk: ['Rahu', 'Ketu'].filter(inS), vakra: ['Saturn', 'Mars'].filter((p) => inS(p) && chart.positions?.[p]?.retro) }
   }, [chart])
+  const ets = row ? etsFor(row.index) : []
   useEffect(() => {
     if (target == null) return undefined
     let live = true
@@ -61,6 +64,17 @@ export default function VidhiTithiCard({ chart }) {
             </div>
           )}
 
+          {ets.map((e) => (
+            <div key={e.sign} className="vt-palan vt-ets">
+              <h4>சூனிய ராசி {signName('ta', e.sign)} ({e.sign + 1}-ஆம் பாவம்) – ஈசன் மைய PDF-ன்படி</h4>
+              <p>{e.effects}</p>
+              <p><b>வாழ்வியல் பரிகாரம்:</b> {e.life}</p>
+              <small className="vt-src">{ETS_NAME}, பக். {e.page}</small>
+            </div>
+          ))}
+
+          {vakra.length > 0 && <p className="vt-good">✨ திதி சூன்ய ராசியில் வக்ர {vakra.map((p) => (p === 'Saturn' ? 'சனி' : 'செவ்வாய்')).join(', ')} உள்ளது – {ETS_NOTES[0][0]} <span className="page">({ETS_NAME}, பக். 1)</span></p>}
+
           {rk.length > 0 && <p className="vt-good">✨ திதி சூன்ய ராசியில் {rk.map((p) => (p === 'Rahu' ? 'ராகு' : 'கேது')).join(', ')} உள்ளது – {ATG_RAHU_KETU}</p>}
 
           <div className="vt-pair">
@@ -74,7 +88,7 @@ export default function VidhiTithiCard({ chart }) {
               <div className="vt-ico">🛕</div>
               <h4>கோயில் பரிகாரம்</h4>
               <p className="vt-temple">{row.temple}</p>
-              {ATG_TEMPLE_DIFF[row.index] && <small className="vt-diff">அட்டவணைத் தொகுப்பில்: {ATG_TEMPLE_DIFF[row.index]}</small>}
+              {TEMPLE_ALT[row.index] && <small className="vt-diff">{TEMPLE_ALT[row.index][0]}: {TEMPLE_ALT[row.index][1]}</small>}
               <p>செல்ல வேண்டிய நாள்: <b>{row.worshipLabel}</b> திதி</p>
               {next == null && <small className="muted">அடுத்த நாட்கள் கணக்கிடுகிறது…</small>}
               {next?.length > 0 && (
@@ -101,7 +115,7 @@ export default function VidhiTithiCard({ chart }) {
                   <td className="vt-n">{n + 1}</td>
                   <td><b>{r.label}</b>{row?.index === r.index && <span className="vt-you">நீங்கள்</span>}</td>
                   <td data-k="வாழ்வியல்">{r.life}</td>
-                  <td data-k="கோயில்"><b>{r.temple}</b><small>{r.worshipLabel} திதியில்</small>{ATG_TEMPLE_DIFF[r.index] && <small className="vt-diff">அட்டவணைத் தொகுப்பில்: {ATG_TEMPLE_DIFF[r.index]}</small>}</td>
+                  <td data-k="கோயில்"><b>{r.temple}</b><small>{r.worshipLabel} திதியில்</small>{TEMPLE_ALT[r.index] && <small className="vt-diff">{TEMPLE_ALT[r.index][0]}: {TEMPLE_ALT[r.index][1]}</small>}</td>
                 </tr>
               ))}
             </tbody>
@@ -110,7 +124,7 @@ export default function VidhiTithiCard({ chart }) {
       </details>
       <details className="vt-all">
         <summary>{VT_NAME} – அடிப்படை விதிகள் ({VT_RULES.length})</summary>
-        <ul>{VT_RULES.map(([t, p]) => <li key={t}>{t} {pg(p)}</li>)}<li>{ATG_RAHU_KETU} <span className="page">({ATG_NAME}, பக். 4)</span></li></ul>
+        <ul>{VT_RULES.map(([t, p]) => <li key={t}>{t} {pg(p)}</li>)}<li>{ATG_RAHU_KETU} <span className="page">({ATG_NAME}, பக். 4)</span></li>{ETS_NOTES.map(([t, p]) => <li key={t}>{t} <span className="page">({ETS_NAME}, பக். {p})</span></li>)}</ul>
       </details>
     </div>
   )

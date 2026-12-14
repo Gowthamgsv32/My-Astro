@@ -389,3 +389,5 @@ html[data-theme=dark] .cloud-err{color:#e58b86}
 html[data-theme=dark] .place-drop{background:#120f24;border-color:#33435d}
 html[data-theme=dark] .place-drop .place-choice{color:#c1d1ea;border-bottom-color:#2a3852}
 html[data-theme=dark] .place-drop .place-choice.hi,html[data-theme=dark] .place-drop .place-choice:hover{background:#2a2350}
+html[data-theme=dark] .vt-ets{background:#0c2233}
+html[data-theme=dark] .vt-ets h4{color:#8fd3ff}

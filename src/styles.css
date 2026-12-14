@@ -1977,3 +1977,7 @@ body.customer-view #results .result-block{font-size:1.05em}
 .place-spin{position:absolute;right:44px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid var(--line-2);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
 .today-place{display:inline-block;width:auto;margin:0 0 0 2px;padding:3px 26px 3px 10px;font:inherit;font-weight:800;color:var(--gold-2);background-color:#ffffff14;border:1px solid #ffffff33;border-radius:999px;cursor:pointer}
 .today-place option{color:#1c1f2e;background:#fff}
+.vt-ets{background:#f0f9ff;border-left-color:#0284c7}
+.vt-ets h4{color:#075985}
+.vt-ets p{margin:4px 0;line-height:1.6}
+.vt-ets .vt-src{display:block}
