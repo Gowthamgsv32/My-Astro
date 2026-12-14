@@ -1904,3 +1904,17 @@ body.customer-view #results .result-block{font-size:1.05em}
 .consult-drafts h4{margin:0 0 6px}
 .consult-drafts textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.55;padding:10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px}
 .consult .solve-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+
+/* V1.73: Supabase cloud login + sync */
+.cloud-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;margin:0;max-width:none;background:linear-gradient(160deg,#1d1747,#3d2c8d)}
+.cloud-card{position:relative;background:#fff;color:#1c1f2e;border-radius:16px;padding:24px;width:100%;max-width:420px;box-shadow:0 20px 60px #0005;display:grid;gap:4px}
+.cloud-card h1{color:#3d2c8d;font-size:22px}
+.cloud-card h2{margin:0 0 8px;font-size:18px;padding-right:30px}
+.cloud-card p{margin:4px 0;line-height:1.55;overflow-wrap:anywhere}
+.cloud-card button.primary{margin-top:10px}
+.cloud-card .linkish{background:none;border:0;color:#646a80;font-size:13px;text-decoration:underline;padding:6px}
+.cloud-err{color:#c2362f;font-size:14px}
+.cloud-back{position:fixed;inset:0;z-index:120;background:#07132cbb;display:flex;align-items:center;justify-content:center;padding:16px}
+.cloud-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cloud-row button{flex:1 1 auto;margin:0}
+.cloud-x{position:absolute;top:10px;right:10px;border:0;background:none;font-size:24px;line-height:1;padding:4px 10px}

@@ -20,9 +20,11 @@ import ConsultTab from './components/ConsultTab.jsx'
 import { calculateChart } from './lib/astro.js'
 import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
+import { CloudButton } from './components/CloudGate.jsx'
+import { onCloud, schedule as cloudSchedule } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.72'
+const VERSION = 'V1.73'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
@@ -132,6 +134,7 @@ export default function App() {
     const next = fn(db)
     try {
       saveDb(next)
+      cloudSchedule()
     } catch {
       notify('Storage full; backup and free space', true)
       return false
@@ -265,6 +268,9 @@ export default function App() {
     }
   }
 
+  // A newer copy arrived from the cloud (another device): show it.
+  useEffect(() => onCloud((e) => e.type === 'data' && setDb(e.db)), [])
+
   const due = dueCount(db.customers)
 
   return (
@@ -307,6 +313,7 @@ export default function App() {
         <div className="side-foot">
           <button className="ghost" onClick={() => exportBackup(db)}>⬇ Backup</button>
           <label className="button ghost">⬆ Restore <input type="file" accept="application/json" hidden onChange={restore} /></label>
+          <CloudButton notify={notify} />
           {isLocked() && <button className="ghost" onClick={logout}>🔒 வெளியேறு</button>}
           {ppHidden && <button className="ghost" onClick={() => togglePakshi(false)} title="மறைத்த பஞ்சபட்சி டேபை மீண்டும் காட்ட">🦅 பஞ்சபட்சி காட்டு</button>}
         </div>

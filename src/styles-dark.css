@@ -382,3 +382,7 @@ html[data-theme=dark] .vt-diff{color:#fbbf24}
 
 html[data-theme=dark] .consult-raw,html[data-theme=dark] .consult-q,html[data-theme=dark] .consult-drafts textarea{background:#1c1f26;color:#e8e6e1;border-color:#3a3f4a}
 html[data-theme=dark] .consult-asked{background:#2a2d35;color:#f1e7cf}
+html[data-theme=dark] .cloud-card{background:#120f24;color:#ccd0e1}
+html[data-theme=dark] .cloud-card h1{color:#aa9ee3}
+html[data-theme=dark] .cloud-card .linkish{color:#afb3c1}
+html[data-theme=dark] .cloud-err{color:#e58b86}

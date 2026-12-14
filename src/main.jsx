@@ -6,10 +6,13 @@ import './styles.css'
 import './styles-dark.css'
 import './styles-dark-extra.css'
 import App from './App.jsx'
+import CloudGate from './components/CloudGate.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <CloudGate>
+      <App />
+    </CloudGate>
   </StrictMode>,
 )
 
