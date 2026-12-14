@@ -1981,3 +1981,4 @@ body.customer-view #results .result-block{font-size:1.05em}
 .vt-ets h4{color:#075985}
 .vt-ets p{margin:4px 0;line-height:1.6}
 .vt-ets .vt-src{display:block}
+.sb-all{margin:12px 0}.sb-all summary{cursor:pointer;font-weight:600;color:var(--brand)}.sb-all .karma-table td.me{outline:2px solid var(--bad,#c0392b);outline-offset:-2px}

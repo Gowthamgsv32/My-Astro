@@ -6,6 +6,7 @@ import {
   DHUMAKETU_VINAYAGAR, NITHYA_BENEFIT, SOONYA_ALT_NOTE, SB_REMEDIES, SB_RULES, WEEKDAY_TITHI_BAD, WEEKDAY_TITHI_GOOD, soonyaBadhaka, tithiDhyana, trSource,
 } from '../lib/tithiRules.js'
 import { TS2_RULES, tithiSoonyaPdf, ts2Source } from '../lib/tithiSoonyaPdf.js'
+import { soonyaTable } from '../lib/karma.js'
 import VidhiTithiCard from './VidhiTithiCard.jsx'
 
 const tithiName = (n) => ['', 'பிரதமை', 'துவிதியை', 'திருதியை', 'சதுர்த்தி', 'பஞ்சமி', 'சஷ்டி', 'சப்தமி', 'அஷ்டமி', 'நவமி', 'தசமி', 'ஏகாதசி', 'துவாதசி', 'திரயோதசி', 'சதுர்த்தசி', 'பௌர்ணமி'][n] || 'அமாவாசை'
@@ -53,6 +54,29 @@ export default function TithiSoonyaSection({ chart, lang }) {
         <Fact k={en ? 'Tithi deity' : 'திதி அதிபதி'} v={birth.lord} />
         <Fact k={en ? 'Worship' : 'வழிபட வேண்டியது'} v={birth.worship} />
       </div>
+
+      <details className="sb-all">
+        <summary>{en ? 'Soonya rasi for every tithi (check table)' : 'எல்லா திதிகளுக்கும் சூன்ய ராசி – சரிபார்க்கும் அட்டவணை'}</summary>
+        <div className="table-scroll">
+          <table className="karma-table">
+            <thead><tr><th>திதி</th><th>வளர்பிறை (சுக்ல)</th><th>தேய்பிறை (கிருஷ்ண)</th></tr></thead>
+            <tbody>
+              {soonyaTable().map((r) => {
+                const mine = sb.tithi === r.n
+                const cell = (v, on) => <td className={on ? 'me' : ''}>{v ? v.map(S).join(', ') : '–'}</td>
+                return (
+                  <tr key={r.n} className={mine ? 'hi' : ''}>
+                    <td>{tithiName(r.n)}</td>
+                    {cell(r.shukla, mine && sb.shukla)}
+                    {cell(r.krishna, mine && !sb.shukla)}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="hint">ஈசன் மைய PDF-ன்படி. உங்கள் பிறந்த திதி வரி தடித்து, உரிய பக்ஷக் கட்டம் குறிக்கப்பட்டுள்ளது. தேய்பிறை திரயோதசி PDF-ல் இல்லை – பழைய புத்தகப்படி சிம்மம்.</p>
+      </details>
 
       <VidhiTithiCard chart={chart} />
 

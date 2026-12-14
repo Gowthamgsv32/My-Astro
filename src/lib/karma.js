@@ -93,6 +93,13 @@ const SOONYA_SIGNS = {
 const SOONYA_SHUKLA = { 1: [6], 2: [8], 3: [4], 4: [1], 5: [2], 6: [0], 7: [3], 8: [2], 9: [4], 10: [4], 11: [8], 12: [6], 13: [1], 14: [2, 5], 15: [4] }
 const SOONYA_KRISHNA = { 1: [9], 2: [11], 3: [9], 4: [10], 5: [5], 6: [4], 7: [8], 8: [5], 9: [7], 10: [7], 11: [11], 12: [9], 13: [4], 14: [8, 11], 30: [3] }
 
+/** All 30 tithis: n 1–14 with வளர்பிறை / தேய்பிறை signs, then பௌர்ணமி and அமாவாசை (for the check table). */
+export const soonyaTable = () => [
+  ...Array.from({ length: 14 }, (_, i) => ({ n: i + 1, shukla: SOONYA_SHUKLA[i + 1], krishna: SOONYA_KRISHNA[i + 1] })),
+  { n: 15, shukla: SOONYA_SHUKLA[15], krishna: null },
+  { n: 30, shukla: null, krishna: SOONYA_KRISHNA[30] },
+]
+
 /** திதி நித்ய தேவி (page 32; names as in the Thithi devathai slides): வளர்பிறை in order, தேய்பிறை in reverse. */
 export const nithyaDevi = (t) => NITHYA_DEVIS[deviForTithi(t)].name
 
