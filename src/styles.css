@@ -1919,3 +1919,32 @@ body.customer-view #results .result-block{font-size:1.05em}
 .cloud-row button{flex:1 1 auto;margin:0}
 .cloud-x{position:absolute;top:10px;right:10px;border:0;background:none;font-size:24px;line-height:1;padding:4px 10px}
 .cloud-idle{margin:8px 0;font-size:14px}.cloud-idle select{margin-top:6px}
+
+/* V1.76: dhara abhishekam – drops falling from a copper pot onto the Siva lingam */
+.thunai-linga.has-dhara{aspect-ratio:160/164;height:auto!important}
+.side-thunai .thunai-linga.has-dhara{width:min(170px,100%)}
+@media(max-width:1000px){.intro-panel .thunai .thunai-linga.has-dhara{width:84px}}
+.dhara .dh-drop,.dhara .dh-splash{opacity:0;transform-box:fill-box;transform-origin:50% 0}
+.dhara .dh-splash{transform-origin:50% 100%}
+.dhara .dh-drop{animation:dh-fall 2.4s cubic-bezier(.55,0,.9,.6) infinite}
+.dhara .dh-splash{animation:dh-splash 2.4s ease-out infinite}
+.dhara .dh-d1,.dhara .dh-s1{animation-delay:.8s}
+.dhara .dh-d2,.dhara .dh-s2{animation-delay:1.6s}
+.dhara .dh-wet{opacity:.35;animation:dh-glint 2.4s ease-in-out infinite}
+.dhara .dh-run{stroke-dasharray:6 40;stroke-dashoffset:6;opacity:.55;animation:dh-run 2.4s linear infinite}
+.dhara .dh-run2{animation-delay:1.2s}
+@keyframes dh-fall{
+  0%{opacity:0;transform:translateY(0) scale(.2)}
+  22%{opacity:1;transform:translateY(0) scale(1,1)}
+  34%{opacity:1;transform:translateY(.6px) scale(.9,1.15)}
+  62%{opacity:1;transform:translateY(29px) scale(.85,1.25)}
+  64%,100%{opacity:0;transform:translateY(29px) scale(1.4,.4)}
+}
+@keyframes dh-splash{
+  0%,61%{opacity:0;transform:scale(.2)}
+  66%{opacity:.95;transform:scale(.8)}
+  86%,100%{opacity:0;transform:scale(1.35)}
+}
+@keyframes dh-glint{0%,60%{opacity:.25}70%{opacity:.7}100%{opacity:.25}}
+@keyframes dh-run{0%,60%{stroke-dashoffset:6;opacity:0}66%{opacity:.6}100%{stroke-dashoffset:-40;opacity:0}}
+@media(prefers-reduced-motion:reduce){.dhara .dh-d0{opacity:1;transform:translateY(12px)}}
