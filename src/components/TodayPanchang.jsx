@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { panchangNow } from '../lib/astro.js'
-import { nakName, pick } from '../lib/i18n.js'
+import { nakName, pick, signName } from '../lib/i18n.js'
 import { TAMIL_MONTHS, TAMIL_YEARS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 import { karanaLabel, tithiLabel } from './BasicDetails.jsx'
 import { fmtTime, fmtWhen } from '../lib/when.js'
@@ -23,6 +23,10 @@ export function useTodayPanchang(on = true) {
   }, [loc, on])
   return { loc, setLoc, p }
 }
+
+/** சந்திராஷ்டமம்: people whose birth star is the 17th star back from the Moon's star (Moon in their 8th sign). */
+export const ashtamaStar = (moonNak) => (moonNak + 27 - 16) % 27
+const ashtamaSign = (nak, pada) => (Math.floor((nak * 4 + pada - 1) / 9) + 12 - 7) % 12
 
 /** Card: today's panchangam with ராகு காலம், எமகண்டம், குளிகை, live every minute. */
 export default function TodayPanchang({ lang = 'ta', today, onMore }) {
@@ -68,6 +72,7 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
             <div><span>கரணம்</span><b>{karanaLabel(lang, p.karana)}</b><small>{until(p.ends.karana)}</small></div>
             <div className="sun"><span>🌅 சூரிய உதயம்</span><b>{T(p.sunrise)}</b></div>
             <div className="sun"><span>🌇 அஸ்தமனம்</span><b>{T(p.sunset)}</b></div>
+            <div className="ashtama"><span>சந்திராஷ்டமம்</span><b>{nakName(lang, ashtamaStar(p.nakshatra))}</b><small>{until(p.ends.nakshatra)}{p.ends.nakshatra ? ` · பின்பு ${nakName(lang, ashtamaStar((p.nakshatra + 1) % 27))}` : ''} · {signName(lang, ashtamaSign(p.nakshatra, p.pada))} ராசி</small></div>
           </div>
           <div className="today-kalam">
             {kalams.map(([name, k, cls]) => (
