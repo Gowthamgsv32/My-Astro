@@ -75,6 +75,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.76: dhara abhishekam on the Siva lingam emblem – water drops fall from a hanging copper pot onto the lingam's head and splash (still image when the device asks for reduced motion).
 - V1.77: meditating Siva on the right of the home banner, opposite Agathiyar (side by side at equal height on wide screens; Agathiyar left, Siva right on phones).
 - V1.78: சந்திராஷ்டமம் in today's panchangam (birth star 17th back from the Moon's star, with the next one after the star changes, and the rasi). Times stay thirukanitham (sunrise-based Rahu / Yama / Kuligai).
+- V1.79: birthplace field suggests places in a drop-down while typing (Photon / OpenStreetMap, biased to Tamil Nadu, Nominatim fallback, built-in list instantly); the search button is gone. Today's panchangam has a place drop-down: Chennai, Dharmapuri, Coonoor, Ooty (remembered), plus 📍 my location.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

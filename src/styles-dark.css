@@ -386,3 +386,6 @@ html[data-theme=dark] .cloud-card{background:#120f24;color:#ccd0e1}
 html[data-theme=dark] .cloud-card h1{color:#aa9ee3}
 html[data-theme=dark] .cloud-card .linkish{color:#afb3c1}
 html[data-theme=dark] .cloud-err{color:#e58b86}
+html[data-theme=dark] .place-drop{background:#120f24;border-color:#33435d}
+html[data-theme=dark] .place-drop .place-choice{color:#c1d1ea;border-bottom-color:#2a3852}
+html[data-theme=dark] .place-drop .place-choice.hi,html[data-theme=dark] .place-drop .place-choice:hover{background:#2a2350}

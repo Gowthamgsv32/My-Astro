@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatOffset, localToUtc, offsetMinutesAt, timeZoneFor } from '../lib/time.js'
 
 // Shared birth-detail inputs used by the horoscope form and the porutham page.
@@ -93,43 +93,71 @@ export function TimeSelects({ form, setForm, idPrefix = '' }) {
   )
 }
 
-/** Birthplace input with explicit search (button or Enter), result list and time-zone line. */
-export function PlaceField({ form, setForm, notify, id }) {
+// Place suggestions while typing: Photon (OpenStreetMap data, made for type-ahead), biased to Tamil Nadu.
+// If it is unreachable, one Nominatim search is made instead; the built-in list matches instantly.
+const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i)
+async function suggestPlaces(q, signal) {
+  try {
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=7&lat=11.5&lon=78.5`, { signal })
+    if (!r.ok) throw Error('photon')
+    return (await r.json()).features.map(({ properties: p, geometry: g }) => ({
+      name: uniq([p.name, p.city, p.district, p.county, p.state, p.country]).join(', '),
+      lat: g.coordinates[1], lon: g.coordinates[0],
+    }))
+  } catch (e) {
+    if (e.name === 'AbortError') throw e
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=${encodeURIComponent(q)}`, { signal, headers: { Accept: 'application/json' } })
+    if (!r.ok) throw Error('Place service unavailable')
+    return (await r.json()).map((x) => ({ name: x.display_name, lat: x.lat, lon: x.lon }))
+  }
+}
+
+/** Birthplace input: matching places drop down below it while typing; pick one with a tap or the arrow keys + Enter. */
+export function PlaceField({ form, setForm, id }) {
   const [results, setResults] = useState([])
   const [searching, setSearching] = useState(false)
   const [status, setStatus] = useState('')
+  const [hi, setHi] = useState(0)
+  const typed = useRef(false)
 
   const choose = (item) => {
     const place = placeFromItem(item)
+    typed.current = false
     setResults([])
     setStatus('')
     setForm((f) => ({ ...f, placeText: place.name, place }))
   }
 
-  // Geocoding only happens on an explicit search; nothing is sent while typing.
-  const search = async () => {
-    const q = form.placeText.trim()
-    if (q.length < 3) return notify('குறைந்தது 3 எழுத்துகள் Type செய்யவும்', true)
-    setSearching(true)
-    setResults([])
-    setStatus('')
-    try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } })
-      if (!r.ok) throw Error('Place service unavailable')
-      const items = (await r.json()).map((x) => ({ name: x.display_name, lat: x.lat, lon: x.lon }))
-      if (items.length) setResults(items)
-      else setStatus('இடம் கிடைக்கவில்லை. ஊர் + மாவட்டம் + நாடு சேர்த்து முயற்சிக்கவும்.')
-    } catch {
-      const matches = locationChoices.filter((x) => x.name.toLowerCase().includes(q.toLowerCase()))
-      if (matches.length) {
-        setResults(matches)
-        setStatus('Online search unavailable. கீழே உள்ள இடங்களில் ஒன்றைத் தேர்வு செய்யலாம்.')
-      } else {
-        setStatus('இணையச் சேவை கிடைக்கவில்லை. பிறகு மீண்டும் முயற்சிக்கவும்.')
+  const q = form.placeText.trim()
+  useEffect(() => {
+    if (!typed.current || form.place || q.length < 3) { setResults([]); setSearching(false); return undefined }
+    const local = locationChoices.filter((x) => x.name.toLowerCase().includes(q.toLowerCase()))
+    setResults(local); setHi(0); setStatus('')
+    const ctl = new AbortController()
+    const t = setTimeout(async () => {
+      setSearching(true)
+      try {
+        const online = await suggestPlaces(q, ctl.signal)
+        const names = new Set(local.map((x) => x.name))
+        const all = [...local, ...online.filter((x) => !names.has(x.name))]
+        setResults(all)
+        if (!all.length) setStatus('இடம் கிடைக்கவில்லை. ஊர் + மாவட்டம் சேர்த்து முயற்சிக்கவும்.')
+      } catch (e) {
+        if (e.name === 'AbortError') return
+        if (!local.length) setStatus('இணையச் சேவை கிடைக்கவில்லை. பிறகு மீண்டும் முயற்சிக்கவும்.')
+      } finally {
+        if (!ctl.signal.aborted) setSearching(false)
       }
-    } finally {
-      setSearching(false)
-    }
+    }, 400)
+    return () => { clearTimeout(t); ctl.abort() }
+  }, [q, form.place])
+
+  const onKeyDown = (e) => {
+    if (!results.length) { if (e.key === 'Enter') e.preventDefault(); return }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => (h + 1) % results.length) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => (h - 1 + results.length) % results.length) }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(results[hi] || results[0]) }
+    else if (e.key === 'Escape') setResults([])
   }
 
   const bt = birthDateTime(form)
@@ -141,28 +169,35 @@ export function PlaceField({ form, setForm, notify, id }) {
 
   return (
     <>
-      <div className="place-row">
+      <div className="place-row place-ac">
         <ClearableInput
           id={id}
           value={form.placeText}
-          placeholder="ஊர், மாவட்டம் (உதா: Dharmapuri, Tamil Nadu)"
+          placeholder="ஊர் பெயரை type செய்யுங்கள் (உதா: Dharmapuri)"
           autoComplete="off"
+          role="combobox"
+          aria-expanded={results.length > 0}
+          aria-autocomplete="list"
           onChange={(e) => {
             const placeText = e.target.value
-            setResults([])
+            typed.current = true
             setStatus('')
             setForm((f) => ({ ...f, placeText, place: null }))
           }}
-          onClear={() => { setResults([]); setStatus(''); setForm((f) => ({ ...f, placeText: '', place: null })) }}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search() } }}
+          onClear={() => { typed.current = false; setResults([]); setStatus(''); setForm((f) => ({ ...f, placeText: '', place: null })) }}
+          onKeyDown={onKeyDown}
+          onBlur={() => setTimeout(() => setResults([]), 200)}
         />
-        <button type="button" className="search-btn" onClick={search} disabled={searching}>{searching ? '…' : '🔎 தேடு'}</button>
+        {searching && <span className="place-spin" aria-label="தேடுகிறது" />}
+        {results.length > 0 && (
+          <div className="place-results place-drop" role="listbox">
+            {results.map((item, i) => (
+              <button key={i} type="button" role="option" aria-selected={i === hi} className={`place-choice${i === hi ? ' hi' : ''}`}
+                onMouseDown={(e) => e.preventDefault()} onClick={() => choose(item)}>{item.name}</button>
+            ))}
+          </div>
+        )}
       </div>
-      {results.length > 0 && (
-        <div className="place-results" role="listbox">
-          {results.map((item, i) => <button key={i} type="button" className="place-choice" onClick={() => choose(item)}>{item.name}</button>)}
-        </div>
-      )}
       {status && <p className="hint">{status}</p>}
       {form.place && (
         <p className="hint place-ok">✓ {form.place.lat.toFixed(4)}°, {form.place.lon.toFixed(4)}° {tzLine && <>• நேர மண்டலம்: {tzLine}</>}</p>

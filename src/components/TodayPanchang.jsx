@@ -7,6 +7,13 @@ import { fmtTime, fmtWhen } from '../lib/when.js'
 
 const LOC_KEY = 'astro.todayLoc'
 const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
+// Quick choices for today's panchangam.
+const TODAY_PLACES = [
+  CHENNAI,
+  { lat: 12.1211, lon: 78.1582, timeZone: 'Asia/Kolkata', label: 'தர்மபுரி' },
+  { lat: 11.353, lon: 76.7959, timeZone: 'Asia/Kolkata', label: 'குன்னூர்' },
+  { lat: 11.4102, lon: 76.695, timeZone: 'Asia/Kolkata', label: 'ஊட்டி' },
+]
 const readLoc = () => { try { return JSON.parse(localStorage.getItem(LOC_KEY)) || CHENNAI } catch { return CHENNAI } }
 
 /** Today's panchangam for a saved location (Chennai by default), refreshed every minute. */
@@ -42,7 +49,12 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
       localStorage.setItem(LOC_KEY, JSON.stringify(l)); setLoc(l); setMsg('')
     }, () => setMsg('இட அனுமதி கிடைக்கவில்லை – சென்னை நேரம் காட்டப்படுகிறது'), { timeout: 10000 })
   }
-  const reset = () => { localStorage.removeItem(LOC_KEY); setLoc(CHENNAI) }
+  const pickPlace = (label) => {
+    const l = TODAY_PLACES.find((x) => x.label === label)
+    if (!l) return
+    if (l === CHENNAI) localStorage.removeItem(LOC_KEY); else localStorage.setItem(LOC_KEY, JSON.stringify(l))
+    setLoc(l); setMsg('')
+  }
 
   const T = (iso) => fmtTime(iso, p?.zone)
   const until = (iso) => (iso ? `${fmtWhen(iso, p?.zone)} வரை` : '')
@@ -53,12 +65,16 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
     <section className="today-card" aria-label="இன்றைய பஞ்சாங்கம்">
       <div className="today-head">
         <div>
-          <p className="today-eyebrow"><i className="live-dot" /> இன்றைய பஞ்சாங்கம் · {loc.label}</p>
+          <p className="today-eyebrow"><i className="live-dot" /> இன்றைய பஞ்சாங்கம் ·{' '}
+            <select className="today-place" aria-label="இடம்" value={loc.label} onChange={(e) => pickPlace(e.target.value)}>
+              {TODAY_PLACES.map((x) => <option key={x.label} value={x.label}>{x.label}</option>)}
+              {!TODAY_PLACES.some((x) => x.label === loc.label) && <option value={loc.label}>{loc.label}</option>}
+            </select>
+          </p>
           <h3>{p ? <>{pick(lang, WEEKDAYS[p.weekday])} <span>· {pick(lang, TAMIL_MONTHS[p.tamilMonth])} {p.tamilDay}, {pick(lang, TAMIL_YEARS[p.tamilYear])}</span></> : 'கணிக்கிறது…'}</h3>
         </div>
         <div className="today-loc">
           <button type="button" onClick={useMine}>📍 என் இடம்</button>
-          {loc.label !== 'சென்னை' && <button type="button" onClick={reset}>சென்னை</button>}
         </div>
       </div>
       {msg && <p className="today-msg">{msg}</p>}
