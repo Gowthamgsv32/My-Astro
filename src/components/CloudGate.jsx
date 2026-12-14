@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { clearConfig, flush, getConfig, meta, onCloud, pull, session, setConfig, setupLink, signIn, signOut, takeSetupLink, unlocked } from '../lib/cloud.js'
+import { clearConfig, flush, getConfig, loginRequired, meta, onCloud, pull, session, setConfig, setupLink, signIn, signOut, takeSetupLink, unlocked } from '../lib/cloud.js'
 
 /** Shows the login page while cloud is set up on this device and nobody is signed in. */
 export default function CloudGate({ children }) {
-  const [state, setState] = useState('check') // check | login | open
+  const [state, setState] = useState('check') // check | setup | login | open
   useEffect(() => {
     takeSetupLink()
     let live = true
-    unlocked().then((ok) => live && setState(!getConfig() || ok ? 'open' : 'login'))
+    unlocked().then((ok) => live && setState(ok ? 'open' : getConfig() ? 'login' : loginRequired() ? 'setup' : 'open'))
     const off = onCloud((e) => e.type === 'signed-out' && setState('login'))
     return () => { live = false; off() }
   }, [])
@@ -20,6 +20,15 @@ export default function CloudGate({ children }) {
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [state])
   if (state === 'check') return null
+  if (state === 'setup') return (
+    <main className="cloud-login">
+      <div className="cloud-card">
+        <h1>🔒 My Astrology AI</h1>
+        <p className="muted">இந்த device-ல் முதல் முறை: Cloud இணைப்பை அமைக்கவும் (அல்லது ஏற்கனவே உள்ள device-ல் இருந்து அமைப்பு link-ஐத் திறக்கவும்).</p>
+        <SetupForm />
+      </div>
+    </main>
+  )
   if (state === 'login') return <LoginPage onDone={() => setState('open')} />
   return children
 }
@@ -77,12 +86,6 @@ export function CloudButton({ notify }) {
 function CloudPanel({ st, onClose, notify }) {
   const cfg = getConfig()
   const s = session()
-  const [url, setUrl] = useState(cfg?.url || '')
-  const [key, setKey] = useState(cfg?.key || '')
-  const [err, setErr] = useState('')
-  const save = () => {
-    try { setConfig(url, key); location.reload() } catch (e) { setErr(e.message) }
-  }
   const syncNow = async () => {
     try { await flush(); await pull(); notify('Cloud-உடன் ஒத்திசைக்கப்பட்டது') } catch (e) { notify(e.message, true) }
   }
@@ -111,18 +114,31 @@ function CloudPanel({ st, onClose, notify }) {
             </div>
           </>
         ) : (
-          <>
-            <p className="muted">Supabase → Project Settings → API (அல்லது Connect) பக்கத்தில் உள்ள <b>Project URL</b>, <b>anon / publishable key</b> இரண்டையும் இங்கே ஒட்டுங்கள். (service_role / secret key-ஐ ஒருபோதும் இங்கே கொடுக்க வேண்டாம்.)</p>
-            <label>Project URL<input value={url} placeholder="https://xxxx.supabase.co" onChange={(e) => setUrl(e.target.value)} /></label>
-            <label>anon / publishable key<textarea rows={3} value={key} onChange={(e) => setKey(e.target.value)} /></label>
-            {err && <p className="cloud-err">{err}</p>}
-            <div className="cloud-row">
-              <button className="primary" onClick={save}>சேமித்து உள்நுழை</button>
-              {cfg && <button className="ghost" onClick={() => { clearConfig(); location.reload() }}>அமைப்பை நீக்கு</button>}
-            </div>
-          </>
+          <SetupForm />
         )}
       </div>
     </div>
+  )
+}
+
+function SetupForm() {
+  const cfg = getConfig()
+  const [url, setUrl] = useState(cfg?.url || '')
+  const [key, setKey] = useState(cfg?.key || '')
+  const [err, setErr] = useState('')
+  const save = () => {
+    try { setConfig(url, key); location.reload() } catch (e) { setErr(e.message) }
+  }
+  return (
+    <>
+      <p className="muted">Supabase → Connect (அல்லது Project Settings → API Keys) பக்கத்தில் உள்ள <b>Project URL</b>, <b>publishable / anon key</b> இரண்டையும் இங்கே ஒட்டுங்கள். <code>NEXT_PUBLIC_…=</code> உடன் முழு வரியை ஒட்டினாலும் போதும். (secret / service_role key-ஐ ஒருபோதும் கொடுக்க வேண்டாம்.)</p>
+      <label>Project URL<input value={url} placeholder="https://xxxx.supabase.co" onChange={(e) => setUrl(e.target.value)} /></label>
+      <label>publishable / anon key<textarea rows={3} value={key} onChange={(e) => setKey(e.target.value)} /></label>
+      {err && <p className="cloud-err">{err}</p>}
+      <div className="cloud-row">
+        <button className="primary" onClick={save}>சேமித்து உள்நுழை</button>
+        {cfg && <button className="ghost" onClick={() => { clearConfig(); location.reload() }}>அமைப்பை நீக்கு</button>}
+      </div>
+    </>
   )
 }

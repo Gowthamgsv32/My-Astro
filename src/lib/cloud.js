@@ -19,8 +19,15 @@ export const cleanUrl = (u) => String(u || '').trim().replace(/\/+(rest|auth)\/v
 export const validKey = (k) => /^(eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_publishable_[\w-]{10,})$/.test(String(k || '').trim())
 
 export const getConfig = () => { const c = read(CFG_KEY); return c && URL_RE.test(c.url) && validKey(c.key) ? c : null }
+// Sites where the app opens only after login (anyone else sees just the login page).
+export const LOGIN_HOSTS = ['jothidaragathiyar.netlify.app']
+export const loginRequired = () => typeof location !== 'undefined' && (LOGIN_HOSTS.includes(location.hostname) || window.__REQUIRE_LOGIN__ === true)
+
+/** Accepts the plain values or lines pasted from Supabase's .env box (NEXT_PUBLIC_SUPABASE_URL=… etc.). */
 export function setConfig(url, key) {
-  url = cleanUrl(url); key = String(key || '').trim()
+  const all = `${url || ''}\n${key || ''}`
+  url = all.match(/https:\/\/[a-z0-9-]+\.supabase\.co/)?.[0] || cleanUrl(url)
+  key = all.match(/sb_publishable_[\w-]{10,}|eyJ[\w-]+\.[\w-]+\.[\w-]+/)?.[0] || String(key || '').trim()
   if (!URL_RE.test(url)) throw Error('Project URL சரியில்லை (https://xxxx.supabase.co போல இருக்க வேண்டும்)')
   if (!validKey(key)) throw Error('anon / publishable key சரியில்லை')
   write(CFG_KEY, { url, key })

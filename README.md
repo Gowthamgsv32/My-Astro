@@ -70,6 +70,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.71: பஞ்சபட்சி நூல் முழு சரிபார்ப்பு – ஆரூட வினாடிப் பலன் 50 (போகர், பக். 395–419), ஆரூடக் குறிப்புகள் (காயம், ஆயுதம், தொகை, அங்கப் பட்சி, விரல், தொடுகுறி), சில்லறை விஷயங்கள் (பக். 433–434), குண்டலி வாசியோகம் ஏழு சக்கர அட்டவணை (பக். 357–381).
 - V1.72: 💬 ஆன்லைன் ஆலோசனை டேப் (AstroTalk / Astrolocal) – வாடிக்கையாளர் விவர screenshot (அல்லது paste) → தானாக ஜாதகம்; கேள்வியை paste செய்தால் விஷயம் கண்டறிந்து, ஜாதக விதிகளின்படி காரணம், காலம், பரிகாரம் – English / தமிழ் chat பதில் Copy, பதிவேட்டில் சேர்.
 - V1.73: optional Supabase cloud copy + login (☁ Cloud in the side menu). Data is encrypted on the device with the login password before upload; one row per user protected by row-level security (`supabase/setup.sql`). Project URL and publishable key are entered in the app, nothing is committed.
+- V1.74: login is required on jothidaragathiyar.netlify.app (the app stays hidden until the device is connected to Supabase and signed in); the Supabase URL/key fields also accept the lines pasted from Supabase's Connect box.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
