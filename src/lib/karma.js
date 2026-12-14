@@ -90,8 +90,8 @@ const SOONYA_SIGNS = {
   10: [4, 7], 11: [8, 11], 12: [6, 9], 13: [1, 4], 14: [2, 5, 8, 11], 15: [4], 30: [3],
 }
 // The sign that works by paksha (page 32 TSR/TSA table, page 24): வளர்பிறை the first, தேய்பிறை the second.
-const SOONYA_SHUKLA = { 1: [6], 2: [8], 3: [4], 4: [10], 5: [2], 6: [0], 7: [3], 8: [2], 9: [4], 10: [4], 11: [8], 12: [6], 13: [1], 14: [2, 5], 15: [4] }
-const SOONYA_KRISHNA = { 1: [9], 2: [11], 3: [9], 4: [1], 5: [5], 6: [4], 7: [8], 8: [5], 9: [7], 10: [7], 11: [11], 12: [9], 13: [4], 14: [8, 11], 30: [3] }
+const SOONYA_SHUKLA = { 1: [6], 2: [8], 3: [4], 4: [1], 5: [2], 6: [0], 7: [3], 8: [2], 9: [4], 10: [4], 11: [8], 12: [6], 13: [1], 14: [2, 5], 15: [4] }
+const SOONYA_KRISHNA = { 1: [9], 2: [11], 3: [9], 4: [10], 5: [5], 6: [4], 7: [8], 8: [5], 9: [7], 10: [7], 11: [11], 12: [9], 13: [4], 14: [8, 11], 30: [3] }
 
 /** திதி நித்ய தேவி (page 32; names as in the Thithi devathai slides): வளர்பிறை in order, தேய்பிறை in reverse. */
 export const nithyaDevi = (t) => NITHYA_DEVIS[deviForTithi(t)].name
@@ -324,8 +324,10 @@ export function karmaAnalysis(chart) {
   // --- திதி சூன்யம்
   const tn = tithiNumber(P.tithi)
   const shukla = P.tithi < 15
-  const sSigns = SOONYA_SIGNS[tn]
-  const primary = (shukla ? SOONYA_SHUKLA : SOONYA_KRISHNA)[tn] || sSigns
+  // ஈசன் மைய PDF: each paksha tithi has its own soonya sign(s); the generic pair is kept as allSigns.
+  const allSigns = SOONYA_SIGNS[tn]
+  const primary = (shukla ? SOONYA_SHUKLA : SOONYA_KRISHNA)[tn] || allSigns
+  const sSigns = primary
   const sLords = [...new Set(sSigns.map((s) => SIGN_LORDS[s]))]
   const primaryLord = SIGN_LORDS[primary[0]]
   const inSoonyaStars = ALL.filter((p) => sLords.includes(nakLord(nakOfP(p))))
@@ -366,7 +368,7 @@ export function karmaAnalysis(chart) {
       nivarthi,
     },
     soonya: {
-      tithi: P.tithi, n: tn, shukla, signs: sSigns, primary, lords: sLords, primaryLord,
+      tithi: P.tithi, n: tn, shukla, signs: sSigns, allSigns, primary, lords: sLords, primaryLord,
       houses: sSigns.map((s) => ({ sign: s, kp: s + 1, house: houseFrom(asc, s) })),
       text: TITHI_SOONYA_TEXT[tn], inSoonyaStars, lordPlaces, nithya: nithyaDevi(P.tithi),
       lordStar: nakOfP(primaryLord),
