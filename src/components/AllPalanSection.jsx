@@ -4,6 +4,8 @@ import { combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
 import { LAGNA_BHAVA } from '../lib/lagnaBhava.js'
 import { goldenPoints } from '../lib/goldenPoints.js'
 import { varudaGochara } from '../lib/varudaGochara.js'
+import { suyaPalan } from '../lib/suyaPalan.js'
+import { parikaraGuide } from '../lib/parikaraGuide.js'
 import { natalRahuKetu } from '../lib/rahuKetuDialogue.js'
 import { gocharaReport } from '../lib/gochara.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
@@ -38,6 +40,8 @@ export default function AllPalanSection({ chart }) {
   const rk = useMemo(() => natalRahuKetu(chart), [chart])
   const gp = useMemo(() => goldenPoints(chart), [chart])
   const vg = useMemo(() => varudaGochara(chart, transit), [chart, transit])
+  const sp = useMemo(() => suyaPalan(chart, transit), [chart, transit])
+  const pg = useMemo(() => parikaraGuide(chart).filter((g) => g.id !== 'kula'), [chart])
   const rahu = useMemo(() => (rt ? rahuLayer(chart, rt, { age: age(chart) }) : null), [chart, rt])
   const temples = useMemo(() => templesFor(chart), [chart])
   if (!Number.isInteger(chart.ascSign) || !chart.panchang) return null
@@ -103,6 +107,17 @@ export default function AllPalanSection({ chart }) {
           <div className="cp-box">
             <h3><Go sec="sec-golden" anchor="gp-points">நெத்தியடி பலன்கள் ({gp.length})</Go></h3>
             <ul>{gp.slice(0, 5).map((p) => <li key={p.n}>{p.text}</li>)}</ul>
+          </div>
+        )}
+
+        {sp && (
+          <div className="cp-box">
+            <h3><Go sec="sec-suya" anchor="suya-db">சுய பலன் & பரிகாரம்</Go></h3>
+            <ul>
+              {sp.db?.palan && <li className={sp.db.palan[0] === 'g' ? 'ap-good' : sp.db.palan[0] === 'b' ? 'ap-bad' : ''}><b>{N(sp.db.dasa)} – {N(sp.db.bhukti)}:</b> {sp.db.palan[1]}</li>}
+              {sp.gochara.filter((g) => ['Jupiter', 'Saturn', 'Rahu', 'Ketu'].includes(g.p)).map((g) => <li key={g.p} className={g.tone === 'g' ? 'ap-good' : g.tone === 'b' ? 'ap-bad' : ''}><b>{N(g.p)} ராசிக்கு {g.h}:</b> {first(g.text)}</li>)}
+              {pg.length > 0 && <li><Go sec="sec-suya" anchor="suya-parikara">பரிகாரம்: {pg.slice(0, 4).map((g) => g.title).join(' · ')} ›</Go></li>}
+            </ul>
           </div>
         )}
 

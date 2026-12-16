@@ -4,9 +4,10 @@
 // Houses are from lagna (whole sign). பாவ கிரகம் = சூரியன், செவ்வாய், சனி, ராகு, கேது.
 import { EXALTATION, OWN_SIGNS, SIGN_LORDS } from './tables.js'
 import { nakshatras } from './astro.js'
+import { goldenPoints2 } from './goldenPoints2.js'
 
-export const GP_SOURCE = 'நெத்தியடி – சுத்தமான ஜாதக பலன்கள் (250 golden points, கையெழுத்து குறிப்பு)'
-export const GP_NOTE = 'கையெழுத்து பிரதியிலிருந்து படித்தது – தெளிவாகப் படிக்க முடிந்த குறிப்புகள் மட்டும். உடல்நலக் குறிப்புகள் எச்சரிக்கைக்கு மட்டுமே; மருத்துவர் ஆலோசனை அவசியம்.'
+export const GP_SOURCE = 'நெத்தியடி ஜாதக அனுபவ பலன்கள் – Golden points பகுதி 1 (கையெழுத்து, 1–250) முதல் பகுதி 5 (1001–1250) வரை; சுருக்கமாக மாற்றி எழுதியது'
+export const GP_NOTE = 'ஜாதகத்தில் சரிபார்க்கக்கூடிய குறிப்புகள் மட்டும்; மரணம், ஆவி, பாலியல் போன்ற குறிப்புகள் சேர்க்கப்படவில்லை. ஒவ்வொன்றும் ஒரு அனுபவக் குறிப்பு – முழு ஜாதக பலத்துடன் சேர்த்தே முடிவு செய்யவும். உடல்நலக் குறிப்புகள் எச்சரிக்கைக்கு மட்டுமே; மருத்துவர் ஆலோசனை அவசியம்.'
 
 const MALEFIC = ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu']
 const BENEFIC = ['Jupiter', 'Venus', 'Mercury', 'Moon']
@@ -180,5 +181,10 @@ export function goldenPoints(chart) {
     try { ok = !!test(c) } catch { ok = false }
     if (ok) out.push({ n, cat, text })
   }
-  return out
+  const all = [...out, ...goldenPoints2(chart)]
+  const rank = (c) => { const i = GP_CAT_ORDER.indexOf(c); return i < 0 ? 99 : i }
+  return all.sort((a, b) => rank(a.cat) - rank(b.cat) || a.n - b.n)
 }
+
+export const GP_CAT_ORDER = ['குணம்', 'மனம்', 'பணம்', 'தொழில்', 'கல்வி', 'திருமணம்', 'குழந்தை', 'குடும்பம்', 'தந்தை', 'தாய்', 'உறவு',
+  'வீடு', 'சொத்து', 'உடல்', 'பழக்கம்', 'ஆன்மிகம்', 'முன்னோர்', 'சட்டம் / ஆவணம்', 'பயணம் / இடம்', 'யோகம்', 'வாழ்க்கை', 'பரிகாரம்']

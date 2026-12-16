@@ -2,6 +2,7 @@ import { goSection } from '../lib/nav.js'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AllPalanSection from './AllPalanSection.jsx'
 import GoldenSection from './GoldenSection.jsx'
+import SuyaSection from './SuyaSection.jsx'
 import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
@@ -99,6 +100,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <ProblemSolverSection chart={chart} name={heroName} customer={customer} onAddNote={call.onAddNote} />
           <AllPalanSection chart={chart} />
           <GoldenSection chart={chart} />
+          <SuyaSection chart={chart} />
           <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
           <RxSection chart={chart} />
           <GocharaSection chart={chart} lang={lang} />

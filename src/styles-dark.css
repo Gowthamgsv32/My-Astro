@@ -408,3 +408,7 @@ html[data-theme=dark] .gp-cat{background:#1b1e36}
 html[data-theme=dark] .gp-cat h4{color:#c7c2ff}
 html[data-theme=dark] .vg-list li.good{color:#86efac}
 html[data-theme=dark] .vg-list li.bad{color:#fda4af}
+html[data-theme=dark] .gp-count{background:#2c2a55;color:#d6d2ff}
+html[data-theme=dark] .suya-line.good{color:#86efac}
+html[data-theme=dark] .suya-line.bad,html[data-theme=dark] .suya-age.now{color:#fda4af}
+html[data-theme=dark] .suya-line.mid,html[data-theme=dark] .vg-list li.mid{color:#fcd34d}

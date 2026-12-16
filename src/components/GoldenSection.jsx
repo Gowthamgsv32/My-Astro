@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { planetName, signName } from '../lib/i18n.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { GP_NOTE, GP_SOURCE, GP_TIPS, goldenPoints } from '../lib/goldenPoints.js'
+import { GP2_TIPS } from '../lib/goldenPoints2.js'
 import { VG_DASA, VG_RULES, VG_SOURCE, varudaGochara } from '../lib/varudaGochara.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 
@@ -45,17 +46,21 @@ export default function GoldenSection({ chart }) {
       <div id="gp-points" className="gp-box">
         <h3>நெத்தியடி ஜாதக பலன்கள் – இந்த ஜாதகத்துக்குப் பொருந்துபவை ({pts.length})</h3>
         {!pts.length && <p className="muted">இந்த ஜாதகத்துக்குப் பொருந்தும் குறிப்பு இல்லை.</p>}
+        <p className="muted gp-hint">ஒவ்வொரு தலைப்பையும் தொட்டுத் திறக்கவும். ஒரே பலன் பல குறிப்புகளில் வந்தால் அது வலுவானது.</p>
         <div className="gp-cats">
-          {cats.map((c) => (
-            <div key={c} className="gp-cat">
-              <h4>{c}</h4>
-              <ul>{pts.filter((p) => p.cat === c).map((p) => <li key={p.n}>{p.text} <small className="muted">#{p.n}</small></li>)}</ul>
-            </div>
-          ))}
+          {cats.map((c, i) => {
+            const list = pts.filter((p) => p.cat === c)
+            return (
+              <details key={c} className="gp-cat" open={i < 2}>
+                <summary><h4>{c} <span className="gp-count">{list.length}</span></h4></summary>
+                <ul>{list.map((p) => <li key={p.n}>{p.text} <small className="muted">#{p.n}</small></li>)}</ul>
+              </details>
+            )
+          })}
         </div>
         <details>
-          <summary>பொது குறிப்புகள் (நாள், கடன், வாஸ்து)</summary>
-          <ul>{GP_TIPS.map(([n, t]) => <li key={n}>{t} <small className="muted">#{n}</small></li>)}</ul>
+          <summary>பொது குறிப்புகள் (நாள், கடன், கோச்சாரம், வாஸ்து)</summary>
+          <ul>{[...GP_TIPS, ...GP2_TIPS].map(([n, t]) => <li key={n}>{t} <small className="muted">#{n}</small></li>)}</ul>
         </details>
         <small className="muted">ஆதாரம்: {GP_SOURCE}. {GP_NOTE}</small>
       </div>
