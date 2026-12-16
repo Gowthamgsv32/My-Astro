@@ -2,6 +2,7 @@ import { planetName, signName } from '../lib/i18n.js'
 import { BHAVA_KARAKA, KARAKA_PLANETS, SRC_BHAVA, bhavaSource, bhavaTop } from '../lib/karakathuvam.js'
 import { SIGN_LORDS } from '../lib/tables.js'
 import { BHAVA, lordPalan } from '../lib/bhavaLords.js'
+import { LAGNA_BHAVA, LB_SOURCE } from '../lib/lagnaBhava.js'
 import { HOUSE_RELATIVES, HOUSE_WHY, MARRIAGE_NOTE, MARRIAGE_SOURCE, REL_SOURCE, seventhLordMarriage } from '../lib/relations.js'
 
 /** பாவ காரகத்துவம்: the 12 houses of this chart – sign, lord, planets in it, and what the house signifies. */
@@ -44,6 +45,12 @@ export default function BhavaSection({ chart, lang }) {
                 <small className="muted"> {MARRIAGE_NOTE} ({MARRIAGE_SOURCE})</small>
               </div>
             )}
+            {LAGNA_BHAVA[chart.ascSign].h[h]?.length > 0 && (
+              <details className="lb-box" open={h === 1}>
+                <summary>{signName(lang, chart.ascSign)} லக்ன பலன் – {h}-ம் பாவம் ({LAGNA_BHAVA[chart.ascSign].h[h].length})</summary>
+                <ul>{LAGNA_BHAVA[chart.ascSign].h[h].map((t) => <li key={t}>{t}</li>)}</ul>
+              </details>
+            )}
             {planets.length > 0 && <p className="bhava-planets">கிரகங்கள்: <b>{planets.map((p) => planetName(lang, p)).join(', ')}</b></p>}
             <div className="karaka-chips">{bhavaTop(h, 10).map((x) => <span key={x}>{x}</span>)}</div>
             {lordHouse && (
@@ -64,7 +71,13 @@ export default function BhavaSection({ chart, lang }) {
           </div>
         ))}
       </div>
-      <p className="muted">ஆதாரம்: {SRC_BHAVA}; உறவுகள்: {REL_SOURCE}. PDF-ஐ OCR மூலம் படித்ததால் சில சொற்களில் சிறு பிழை இருக்கலாம்.</p>
+      {LAGNA_BHAVA[chart.ascSign].extra && (
+        <div id="lb-extra" className="lb-extra">
+          <b>{signName(lang, chart.ascSign)} லக்னம் – பெயர்கள், அதிர்ஷ்ட நிறம் / எண் / கிழமை / மாதம்:</b>
+          <p>{LAGNA_BHAVA[chart.ascSign].extra}</p>
+        </div>
+      )}
+      <p className="muted">ஆதாரம்: {SRC_BHAVA}; லக்ன பாவ பலன்: {LB_SOURCE}; உறவுகள்: {REL_SOURCE}. PDF-ஐ OCR மூலம் படித்ததால் சில சொற்களில் சிறு பிழை இருக்கலாம்.</p>
     </section>
   )
 }

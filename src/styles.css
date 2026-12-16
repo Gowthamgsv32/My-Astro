@@ -2031,3 +2031,9 @@ html.scrolling *,html.scrolling *::before,html.scrolling *::after{animation-play
 @media (max-width:700px){.rk-cols{grid-template-columns:1fr}.rk-table{font-size:11.5px}}
 .rk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:700px){.rk-table{min-width:620px}}
+/* V1.89 லக்ன பாவ பலன் */
+.lb-box{margin:8px 0;border:1px solid var(--line);border-left:3px solid #5145b8;border-radius:10px;padding:6px 10px;background:#f7f7fc}
+.lb-box summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.lb-box ul{margin:6px 0 2px;padding-left:18px;font-size:13.5px;line-height:1.6}
+.lb-extra{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fffbea;font-size:13.5px;line-height:1.6}
+.lb-extra p{margin:4px 0 0}

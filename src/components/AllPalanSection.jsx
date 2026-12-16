@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { rahuTransit } from '../lib/astro.js'
 import { combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
+import { LAGNA_BHAVA } from '../lib/lagnaBhava.js'
 import { natalRahuKetu } from '../lib/rahuKetuDialogue.js'
 import { gocharaReport } from '../lib/gochara.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
@@ -74,6 +75,16 @@ export default function AllPalanSection({ chart }) {
             <p className="cp-sub">{S(rahu.transit.sign)} · லக்னத்திலிருந்து {rahu.house.house}-ம் இடம்</p>
             <p><b>{rahu.house.headline}</b></p>
             <ul>{rahu.house.items.slice(0, 3).map((l) => <li key={l.text}>{l.text}</li>)}</ul>
+          </div>
+        )}
+
+        {LAGNA_BHAVA[chart.ascSign] && (
+          <div className="cp-box">
+            <h3><Go sec="sec-bhava" anchor="bh-1">{S(chart.ascSign)} லக்னம் – குணம்</Go></h3>
+            <ul>{LAGNA_BHAVA[chart.ascSign].h[1].slice(0, 5).map((t) => <li key={t}>{t}</li>)}</ul>
+            {rel.length > 0 && <p className="cp-sub">முடக்கு / சூன்யம் / பாதக பாவங்கள்:</p>}
+            <ul>{rel.slice(0, 3).filter((h) => LAGNA_BHAVA[chart.ascSign].h[h]?.length).map((h) => <li key={h}><Go sec="sec-bhava" anchor={`bh-${h}`}>{h}-ம் பாவம்</Go>: {LAGNA_BHAVA[chart.ascSign].h[h][0]}</li>)}</ul>
+            <p><Go sec="sec-bhava" anchor="lb-extra">அதிர்ஷ்ட நிறம், எண், பெயர்கள் ›</Go></p>
           </div>
         )}
 
