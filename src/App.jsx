@@ -24,7 +24,7 @@ import { CloudButton } from './components/CloudGate.jsx'
 import { onCloud, schedule as cloudSchedule } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.91'
+const VERSION = 'V1.92'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],

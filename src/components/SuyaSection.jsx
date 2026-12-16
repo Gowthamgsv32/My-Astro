@@ -3,6 +3,9 @@ import { planetName, signName } from '../lib/i18n.js'
 import { SUYA_NOTE, SUYA_REMEDY, SUYA_SOURCE, suyaPalan } from '../lib/suyaPalan.js'
 import { PARIKARA_NOTE, PARIKARA_SOURCE, parikaraGuide } from '../lib/parikaraGuide.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
+import { SPEECH_NOTE, SPEECH_SOURCE, speechStyle } from '../lib/speechStyle.js'
+import { PADHIGAM_HOW, PADHIGAM_SOURCE, padhigamFor } from '../lib/padhigam.js'
+import { currentPeriod } from '../lib/dasa.js'
 
 const N = (p) => planetName('ta', p)
 const TONE = { g: 'good', b: 'bad', m: 'mid' }
@@ -19,6 +22,8 @@ export default function SuyaSection({ chart }) {
     return Object.fromEntries(Object.entries(transit.positions).map(([p, x]) => [p, ((x.sign - m + 12) % 12) + 1]))
   }, [chart, transit])
   const guide = useMemo(() => parikaraGuide(chart, moonTr), [chart, moonTr])
+  const speech = useMemo(() => speechStyle(chart), [chart])
+  const padh = useMemo(() => padhigamFor(chart, chart.dasa ? currentPeriod(chart.dasa) : null), [chart])
   if (!sp) return null
   const [nature, ages, karaka] = sp.lagna
   const ageNow = chart.utc ? Math.floor((Date.now() - new Date(chart.utc)) / 31557600000) : null
@@ -67,6 +72,33 @@ export default function SuyaSection({ chart }) {
         <small className="muted">இந்த வயதுகளில் உடல்நலம், பயணம், வருமானத்தில் சற்று கவனம் – பயமுறுத்த அல்ல, முன்னெச்சரிக்கைக்கு.</small>
       </div>
 
+      <div id="suya-speech" className="gp-box">
+        <h3>பேசும் விதம் – வாக்கு ஸ்தானம் (2-ம் பாவம்)</h3>
+        {speech.length === 0 && <p className="muted">2-ம் பாவத்தில் தனித்த குறிப்பு இல்லை – பேச்சு பொதுவாக இயல்பானது.</p>}
+        <ul className="vg-list">
+          {speech.map((x) => <li key={x.text} className={TONE[x.tone]}>{x.text}</li>)}
+        </ul>
+        <small className="muted">{SPEECH_NOTE}</small>
+      </div>
+
+      <div id="suya-padhigam" className="gp-box">
+        <h3>பாவ வாரியான திருப்பதிகம் – இந்த ஜாதகத்துக்கு ({padh.focus.length} பாவம்)</h3>
+        <div className="gp-cats">
+          {padh.focus.map((f, i) => (
+            <details key={f.house} className="gp-cat" open={i < 2}>
+              <summary><h4>{f.house}-ம் பாவம் <span className="gp-count">{f.hymns.length}</span></h4></summary>
+              <p className="muted suya-why">ஏன்: {f.why}</p>
+              <HymnList list={f.hymns} />
+            </details>
+          ))}
+        </div>
+        <details>
+          <summary>12 பாவங்களுக்கும் உரிய எல்லாப் பதிகங்களும் ({padh.all.length})</summary>
+          <HymnList list={padh.all} showHouse />
+        </details>
+        <small className="muted">{PADHIGAM_HOW}</small>
+      </div>
+
       <div id="suya-parikara" className="gp-box">
         <h3>பரிகார வழிகாட்டி – இந்த ஜாதகத்துக்குப் பொருந்துபவை ({guide.length})</h3>
         <div className="gp-cats">
@@ -90,7 +122,21 @@ export default function SuyaSection({ chart }) {
         )}
         <small className="muted">{PARIKARA_NOTE}</small>
       </div>
-      <small className="muted">ஆதாரம்: {SUYA_SOURCE}; {PARIKARA_SOURCE}.</small>
+      <small className="muted">ஆதாரம்: {SUYA_SOURCE}; {PARIKARA_SOURCE}; {PADHIGAM_SOURCE}; {SPEECH_SOURCE}.</small>
     </section>
+  )
+}
+
+function HymnList({ list, showHouse }) {
+  return (
+    <ul className="suya-hymns">
+      {list.map((x) => (
+        <li key={x.ref + x.purpose}>
+          <b>{showHouse ? x.house + '-ம் பாவம் · ' : ''}{x.purpose}</b>
+          <span>{x.first ? '“' + x.first + '…” – ' : ''}{x.author}{/^\d+\.\d+$/.test(x.ref) ? ', ' + x.ref.replace('.', '-ம் திருமுறை, ') + '-வது பதிகம்' : ''}</span>
+          <small className="muted">{x.temple}</small>
+        </li>
+      ))}
+    </ul>
   )
 }

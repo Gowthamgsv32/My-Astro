@@ -6,6 +6,7 @@ import { goldenPoints } from '../lib/goldenPoints.js'
 import { varudaGochara } from '../lib/varudaGochara.js'
 import { suyaPalan } from '../lib/suyaPalan.js'
 import { parikaraGuide } from '../lib/parikaraGuide.js'
+import { speechStyle } from '../lib/speechStyle.js'
 import { natalRahuKetu } from '../lib/rahuKetuDialogue.js'
 import { gocharaReport } from '../lib/gochara.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
@@ -42,6 +43,7 @@ export default function AllPalanSection({ chart }) {
   const vg = useMemo(() => varudaGochara(chart, transit), [chart, transit])
   const sp = useMemo(() => suyaPalan(chart, transit), [chart, transit])
   const pg = useMemo(() => parikaraGuide(chart).filter((g) => g.id !== 'kula'), [chart])
+  const speech = useMemo(() => speechStyle(chart), [chart])
   const rahu = useMemo(() => (rt ? rahuLayer(chart, rt, { age: age(chart) }) : null), [chart, rt])
   const temples = useMemo(() => templesFor(chart), [chart])
   if (!Number.isInteger(chart.ascSign) || !chart.panchang) return null
@@ -116,6 +118,7 @@ export default function AllPalanSection({ chart }) {
             <ul>
               {sp.db?.palan && <li className={sp.db.palan[0] === 'g' ? 'ap-good' : sp.db.palan[0] === 'b' ? 'ap-bad' : ''}><b>{N(sp.db.dasa)} – {N(sp.db.bhukti)}:</b> {sp.db.palan[1]}</li>}
               {sp.gochara.filter((g) => ['Jupiter', 'Saturn', 'Rahu', 'Ketu'].includes(g.p)).map((g) => <li key={g.p} className={g.tone === 'g' ? 'ap-good' : g.tone === 'b' ? 'ap-bad' : ''}><b>{N(g.p)} ராசிக்கு {g.h}:</b> {first(g.text)}</li>)}
+              {speech.length > 0 && <li><Go sec="sec-suya" anchor="suya-speech">பேச்சு: {speech.slice(0, 3).map((x) => x.text).join(' · ')} ›</Go></li>}
               {pg.length > 0 && <li><Go sec="sec-suya" anchor="suya-parikara">பரிகாரம்: {pg.slice(0, 4).map((g) => g.title).join(' · ')} ›</Go></li>}
             </ul>
           </div>
