@@ -7,7 +7,7 @@ import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
-import { sectionsFor } from '../lib/sections.js'
+import { SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
@@ -237,14 +237,36 @@ function FactLink({ k, v, tone, sec, anchor }) {
 /** Tiles for the result sections; each opens its section in a popup. */
 function SectionTiles({ chart, lang, onOpen }) {
   const en = lang === 'en'
+  const [q, setQ] = useState('')
+  const all = sectionsFor(chart)
+  const byId = Object.fromEntries(all.map((x) => [x[0], x]))
+  const placed = new Set(SECTION_GROUPS.flatMap(([, ids]) => ids))
+  const groups = [...SECTION_GROUPS.map(([g, ids]) => [g, ids.map((id) => byId[id]).filter(Boolean)]), ['மற்றவை', all.filter(([id]) => !placed.has(id))]]
+  const term = q.trim().toLowerCase()
+  const hit = ([, label, , , note]) => !term || `${label[0]} ${label[1]} ${note}`.toLowerCase().includes(term)
+  const tile = ([id, label, , icon, note]) => (
+    <button key={id} type="button" className={`sec-tile${id === 'sec-combined' || id === 'sec-all' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
+      <span className="sec-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></span>
+      <span><b>{label[en ? 1 : 0]}</b><small>{note}</small></span>
+    </button>
+  )
   return (
-    <div className="sec-tiles">
-      {sectionsFor(chart).map(([id, label, , icon, note]) => (
-        <button key={id} type="button" className={`sec-tile${id === 'sec-combined' || id === 'sec-all' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
-          <span className="sec-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></span>
-          <span><b>{label[en ? 1 : 0]}</b><small>{note}</small></span>
-        </button>
-      ))}
+    <div className="sec-tiles-wrap">
+      <label className="sec-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3" /></svg>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={en ? 'Find a section…' : 'பகுதியைத் தேடுங்கள்… (உதா: ராகு, முடக்கு, பரிகாரம்)'} aria-label="பகுதியைத் தேடு" />
+      </label>
+      {groups.map(([g, list]) => {
+        const shown = list.filter(hit)
+        if (!shown.length) return null
+        return (
+          <div key={g} className="sec-group">
+            <h3 className="sec-group-title">{g}</h3>
+            <div className="sec-tiles">{shown.map(tile)}</div>
+          </div>
+        )
+      })}
+      {term && !all.some(hit) && <p className="muted">"{q}" – பொருந்தும் பகுதி இல்லை.</p>}
     </div>
   )
 }

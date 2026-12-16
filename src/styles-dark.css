@@ -394,3 +394,6 @@ html[data-theme=dark] .vt-ets h4{color:#8fd3ff}
 html[data-theme=dark] .mk-or{color:#fdba74}
 html[data-theme=dark] .go-link{color:#b9a8ff}
 html[data-theme=dark] .fact-go span i{color:#b9a8ff}
+html[data-theme=dark] .sec-search{background:#1a1636;border-color:#2e2860}
+html[data-theme=dark] .sec-search input{color:#ece9ff}
+html[data-theme=dark] .sec-group-title{color:#cfc6ff}

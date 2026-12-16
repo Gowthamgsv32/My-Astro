@@ -26,4 +26,13 @@ export const SECTIONS = [
   ['sec-remedy', ['எளிய பரிகாரங்கள்', 'Simple Remedies'], () => true, 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', '100 எளிய + பளிச் பரிகாரங்கள்'],
 ]
 
+/** Tile groups for the result page (every section belongs to one). */
+export const SECTION_GROUPS = [
+  ['⭐ முக்கிய பலன்', ['sec-quick', 'sec-solve', 'sec-kelvi', 'sec-all', 'sec-combined']],
+  ['🪐 கோச்சாரம் & தசை', ['sec-gochara', 'sec-rahu', 'sec-dasa']],
+  ['🧘 கர்மா, திதி & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-temple', 'sec-nakw', 'sec-rx', 'sec-remedy']],
+  ['📜 ஜாதக விவரம்', ['sec-charts', 'sec-planets', 'sec-basic', 'sec-dosha', 'sec-kp', 'sec-palan']],
+  ['📚 காரகத்துவம் & டிப்ஸ்', ['sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-tips']],
+]
+
 export const sectionsFor = (chart) => (chart ? SECTIONS.filter(([, , show]) => show(chart)) : [])

@@ -1992,3 +1992,25 @@ body.customer-view #results .result-block{font-size:1.05em}
 .bh-rel{margin:8px 0;font-size:13px;line-height:1.6}.bh-marriage{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--brand-soft);font-size:13.5px;line-height:1.6}
 .ap-grid{grid-auto-flow:dense}.sec-stack [id]{scroll-margin-top:84px}
 .pop-bar{background:linear-gradient(180deg,rgba(20,12,48,.96) 70%,rgba(20,12,48,0));padding-left:10px;padding-right:10px;border-radius:0 0 14px 14px}.pop-bar b{flex:1}.pop-back{color:#fff;border-color:rgba(255,255,255,.35)}
+/* performance: no looping animation while scrolling; sections off screen are not painted */
+html.scrolling *,html.scrolling *::before,html.scrolling *::after{animation-play-state:paused!important}
+.result-block{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.sec-stack.pop-mode .result-block.is-open{content-visibility:visible}
+@media print{.result-block{content-visibility:visible!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* section tiles: groups + search */
+.sec-tiles-wrap{display:grid;gap:14px}
+.sec-search{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.sec-search svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.sec-search input{flex:1;border:0;background:transparent;font:inherit;font-size:15px;outline:none;color:var(--ink);padding:2px 0;min-width:0}
+.sec-group-title{margin:6px 2px 8px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--brand-ink);display:flex;align-items:center;gap:10px}
+.sec-group-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.fact{backdrop-filter:none!important}
+.fact-go:active{transform:scale(.98)}
+@media(max-width:720px){
+  .facts{gap:8px;margin-top:14px}.fact{padding:9px 11px}.fact strong,.karma-row .fact strong{font-size:15px;line-height:1.3}.fact span{font-size:11.5px}
+  .facts.karma-row{grid-template-columns:1fr 1fr;margin-top:8px}
+  .chip{font-size:12px;padding:4px 10px}
+  .sec-group-title{font-size:13px}
+}
+.sec-stack.pop-mode.open{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:radial-gradient(800px 500px at 50% 0,#4b36b855,transparent 70%),#0b0820ee}
