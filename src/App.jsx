@@ -21,10 +21,10 @@ import { calculateChart } from './lib/astro.js'
 import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
 import { CloudButton } from './components/CloudGate.jsx'
-import { onCloud, schedule as cloudSchedule } from './lib/cloud.js'
+import { onCloud, schedule as cloudSchedule, getConfig as cloudConfig, session as cloudSession } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.93'
+const VERSION = 'V1.94'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
@@ -397,7 +397,7 @@ export default function App() {
       )}
       <button type="button" className={`to-top${showTop ? ' show' : ''}`} aria-label="மேலே செல்" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
       <div id="toast" role="status" className={toast?.error ? 'error' : ''}>{toast?.text}</div>
-      <footer>{VERSION} • Browser local storage • ஜோதிட விளக்கங்கள் உங்கள் சொந்த விதிகளிலிருந்து மட்டுமே உருவாகும். இது அறிவியல் ரீதியாக உறுதிப்படுத்தப்பட்ட கணிப்பு அல்ல.</footer>
+      <footer>{VERSION} • {cloudConfig() && cloudSession() ? 'Cloud sync (encrypted) + device copy' : 'இந்த device-ல் மட்டும் சேமிப்பு'} • ஜோதிட விளக்கங்கள் உங்கள் சொந்த விதிகளிலிருந்து மட்டுமே உருவாகும். இது அறிவியல் ரீதியாக உறுதிப்படுத்தப்பட்ட கணிப்பு அல்ல.</footer>
       </div>
     </>
   )
