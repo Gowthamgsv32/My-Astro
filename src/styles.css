@@ -1983,3 +1983,4 @@ body.customer-view #results .result-block{font-size:1.05em}
 .vt-ets .vt-src{display:block}
 .sb-all{margin:12px 0}.sb-all summary{cursor:pointer;font-weight:600;color:var(--brand)}.sb-all .karma-table td.me{outline:2px solid var(--bad,#c0392b);outline-offset:-2px}
 .mk-temple{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--brand-soft)}.mk-temple h4{margin-top:0}.mk-alt{color:var(--muted,#666);font-weight:400}.mk-all summary{cursor:pointer;font-weight:600;color:var(--brand)}.mk-table{font-size:12.5px}.mk-table td{min-width:120px;vertical-align:top}.mk-table td:first-child{min-width:0;text-align:center}.karma-table td.me{outline:2px solid var(--bad,#c0392b);outline-offset:-2px}
+.mk-or{color:#c2410c;font-weight:600}.mk-pdf{color:inherit}.mk-table .mk-or{font-weight:600}

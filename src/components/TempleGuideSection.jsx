@@ -88,10 +88,11 @@ export function templesFor(chart) {
   const mk = k ? mudakkuTemples(chart, k.mudakku) : null
   if (mk) {
     const sn = signName('ta', mk.sign)
+    const nm = (x) => (x.alt ? `${x.t} / ${x.alt}` : x.t)
     const note = (x) => (x.tbl ? ` அட்டவணைக் குறிப்பு: ${x.tbl}.` : '')
-    push({ id: 'tg:mudakku', kind: 'முடக்கு', why: `முடக்கு ராசி ${sn} – ${mk.house}-ம் பாவம்`, deity: '', temple: mk.temple.t, place: '', todo: 'முடக்கு நீங்க இக்கோவில் சென்று வழிபடவும்.' + note(mk.temple), src: MK_SOURCE, freq: '1 முறை' })
-    if (mk.rahu) push({ id: 'tg:mk-rahu', kind: 'ராகு', why: `முடக்கு ராசி ${sn}-ல் ராகு`, deity: 'ராகு', temple: mk.rahu.t, place: '', todo: 'ராகு காலத்தில் வழிபடவும்.' + note(mk.rahu), src: MK_SOURCE, time: 'ராகு காலம்', freq: '1 முறை' })
-    if (mk.ketu) push({ id: 'tg:mk-ketu', kind: 'கேது', why: `முடக்கு ராசி ${sn}-ல் கேது`, deity: 'கேது', temple: mk.ketu.t, place: '', todo: 'விநாயகர் வழிபாடு.' + note(mk.ketu), src: MK_SOURCE, freq: '1 முறை' })
+    push({ id: 'tg:mudakku', kind: 'முடக்கு', why: `முடக்கு ராசி ${sn} – ${mk.house}-ம் பாவம்`, deity: '', temple: nm(mk.temple), place: '', todo: 'முடக்கு நீங்க இக்கோவில் சென்று வழிபடவும்.' + note(mk.temple), src: MK_SOURCE, freq: '1 முறை' })
+    if (mk.rahu) push({ id: 'tg:mk-rahu', kind: 'ராகு', why: `முடக்கு ராசி ${sn}-ல் ராகு`, deity: 'ராகு', temple: nm(mk.rahu), place: '', todo: 'ராகு காலத்தில் வழிபடவும்.' + note(mk.rahu), src: MK_SOURCE, time: 'ராகு காலம்', freq: '1 முறை' })
+    if (mk.ketu) push({ id: 'tg:mk-ketu', kind: 'கேது', why: `முடக்கு ராசி ${sn}-ல் கேது`, deity: 'கேது', temple: nm(mk.ketu), place: '', todo: 'விநாயகர் வழிபாடு.' + note(mk.ketu), src: MK_SOURCE, freq: '1 முறை' })
   }
 
   const rk = sb?.temples?.rahuKetu

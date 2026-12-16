@@ -256,7 +256,14 @@ function TithiGuide({ chart, lang, onDevi }) {
   )
 }
 
-const Alt = ({ x }) => (x.tbl ? <span className="mk-alt"> ({x.tbl})</span> : null)
+/** A temple: the 12-page PDF's name, "/ the table's other temple" in another colour, and the table's note. */
+const MkCell = ({ x, small }) => (
+  <>
+    <span className="mk-pdf">{x.t}</span>
+    {x.alt && <> / <span className="mk-or">{x.alt}</span></>}
+    {x.tbl && (small ? <small className="mk-alt"><br />({x.tbl})</small> : <span className="mk-alt"> ({x.tbl})</span>)}
+  </>
+)
 
 /** முடக்கு ராசி பரிகாரக் கோவில் (by பாவம் + ராசி), ராகு / கேது in the முடக்கு ராசி, and the full table to check. */
 function MudakkuTemple({ chart, m, S }) {
@@ -266,9 +273,9 @@ function MudakkuTemple({ chart, m, S }) {
   return (
     <div className="mk-temple">
       <h4>🛕 முடக்கு பரிகாரக் கோவில் {src}</h4>
-      <p>முடக்கு ராசி {S(t.sign)} – {t.house}-ம் பாவம்{t.house > 1 ? ` (${t.group})` : ' (லக்னமே முடக்கு – எல்லா ராசிக்கும்)'}: <b>{t.temple.t}</b><Alt x={t.temple} /></p>
-      {t.rahu && <p>முடக்கு ராசியில் ராகு இருப்பதால்: <b>{t.rahu.t}</b><Alt x={t.rahu} /></p>}
-      {t.ketu && <p>முடக்கு ராசியில் கேது இருப்பதால்: <b>{t.ketu.t}</b><Alt x={t.ketu} /></p>}
+      <p>முடக்கு ராசி {S(t.sign)} – {t.house}-ம் பாவம்{t.house > 1 ? ` (${t.group})` : ' (லக்னமே முடக்கு – எல்லா ராசிக்கும்)'}: <b><MkCell x={t.temple} /></b></p>
+      {t.rahu && <p>முடக்கு ராசியில் ராகு இருப்பதால்: <b><MkCell x={t.rahu} /></b></p>}
+      {t.ketu && <p>முடக்கு ராசியில் கேது இருப்பதால்: <b><MkCell x={t.ketu} /></b></p>}
       <details className="mk-all">
         <summary>12 பாவங்களுக்கும் முடக்கு கோவில் – சரிபார்க்கும் அட்டவணை</summary>
         <div className="table-scroll">
@@ -289,16 +296,16 @@ function MudakkuTemple({ chart, m, S }) {
                 return (
                   <tr key={h} className={mine ? 'hi' : ''}>
                     <td>{h}</td>
-                    {r.signs.map((x, i) => <td key={i} className={mine && i === g ? 'me' : ''}>{x.t}{x.tbl && <small className="mk-alt"><br />({x.tbl})</small>}</td>)}
-                    <td className={mine && t.rahu ? 'me' : ''}>{r.rahu.t}{r.rahu.tbl && <small className="mk-alt"><br />({r.rahu.tbl})</small>}</td>
-                    <td className={mine && t.ketu ? 'me' : ''}>{r.ketu.t}{r.ketu.tbl && <small className="mk-alt"><br />({r.ketu.tbl})</small>}</td>
+                    {r.signs.map((x, i) => <td key={i} className={mine && i === g ? 'me' : ''}><MkCell x={x} small /></td>)}
+                    <td className={mine && t.rahu ? 'me' : ''}><MkCell x={r.rahu} small /></td>
+                    <td className={mine && t.ketu ? 'me' : ''}><MkCell x={r.ketu} small /></td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
         </div>
-        <p className="hint">பாவம் = லக்னத்திலிருந்து முடக்கு ராசி விழும் இடம். அடைப்புக்குறிக்குள் இருப்பது ஒரு பக்க அட்டவணையின் குறிப்பு; "அட்டவணையில்:" என்று உள்ளவை அட்டவணை வேறு கோவிலைச் சொல்லும் இடங்கள்.</p>
+        <p className="hint">பாவம் = லக்னத்திலிருந்து முடக்கு ராசி விழும் இடம். <span className="mk-pdf">இந்த நிறம்</span> = 12 பக்க PDF; <span className="mk-or">இந்த நிறம்</span> = ஒரு பக்க அட்டவணை (இரண்டும் வேறுபடும் இடங்களில் " / " போட்டு இரண்டும்). அடைப்புக்குறிக்குள் = அட்டவணையின் கூடுதல் குறிப்பு.</p>
       </details>
     </div>
   )

@@ -80,6 +80,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.81: திதி சூன்ய ராசி இப்போது ஈசன் மைய PDF-ன்படி பிறந்த பக்ஷத் திதிக்கு உரிய ராசி மட்டும் (உதா: வளர்பிறை துவிதியை → தனுசு); சதுர்த்தி: வளர் → ரிஷபம், தேய் → கும்பம்.
 - V1.82: திதி சூன்யம் card-ல் "எல்லா திதிகளுக்கும் சூன்ய ராசி" சரிபார்க்கும் அட்டவணை (வளர்பிறை / தேய்பிறை தனித்தனி; பிறந்த திதி குறிக்கப்படும்).
 - V1.83: முடக்கு பரிகாரக் கோவில் (12 பாவம் × ராசி, ராகு / கேது) – முடக்கு card-லும் கோவில் வழிகாட்டியிலும்; 12 பாவ சரிபார்க்கும் அட்டவணை.
+- V1.84: முடக்கு கோவில் – இரண்டு PDF-கள் வேறுபடும் இடங்களில் இரண்டும் " / " போட்டு, அட்டவணையின் கோவில் வேறு நிறத்தில்.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
