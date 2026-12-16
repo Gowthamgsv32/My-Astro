@@ -3,6 +3,7 @@ import { karmaAnalysis } from '../lib/karma.js'
 import { NAK_INFO, NW_SOURCE } from '../lib/nakshatraWorship.js'
 import { YOGAS } from '../lib/tables.js'
 import { KARANA_INFO, MANDHI_PAGE, YOGA_TEMPLES, MANDHI_TEMPLES, TR_FILES, karanaInfoIndex, soonyaBadhaka, tithiDhyana, tithiTemple } from '../lib/tithiRules.js'
+import { MK_SOURCE, mudakkuTemples } from '../lib/mudakkuTemples.js'
 import { RxAdd } from './RxSection.jsx'
 import { useRx } from '../lib/rx.js'
 
@@ -82,6 +83,15 @@ export function templesFor(chart) {
       todo: `திதி சூன்யம் குறைய – ${k.remedy.when} நாட்களில் இக்கோவில் சென்று வழிபடவும்.`,
       src: `${KARMA_PDF} பக். 22`, freq: '1 முறை',
     })
+  }
+
+  const mk = k ? mudakkuTemples(chart, k.mudakku) : null
+  if (mk) {
+    const sn = signName('ta', mk.sign)
+    const note = (x) => (x.tbl ? ` அட்டவணைக் குறிப்பு: ${x.tbl}.` : '')
+    push({ id: 'tg:mudakku', kind: 'முடக்கு', why: `முடக்கு ராசி ${sn} – ${mk.house}-ம் பாவம்`, deity: '', temple: mk.temple.t, place: '', todo: 'முடக்கு நீங்க இக்கோவில் சென்று வழிபடவும்.' + note(mk.temple), src: MK_SOURCE, freq: '1 முறை' })
+    if (mk.rahu) push({ id: 'tg:mk-rahu', kind: 'ராகு', why: `முடக்கு ராசி ${sn}-ல் ராகு`, deity: 'ராகு', temple: mk.rahu.t, place: '', todo: 'ராகு காலத்தில் வழிபடவும்.' + note(mk.rahu), src: MK_SOURCE, time: 'ராகு காலம்', freq: '1 முறை' })
+    if (mk.ketu) push({ id: 'tg:mk-ketu', kind: 'கேது', why: `முடக்கு ராசி ${sn}-ல் கேது`, deity: 'கேது', temple: mk.ketu.t, place: '', todo: 'விநாயகர் வழிபாடு.' + note(mk.ketu), src: MK_SOURCE, freq: '1 முறை' })
   }
 
   const rk = sb?.temples?.rahuKetu

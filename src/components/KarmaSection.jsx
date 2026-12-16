@@ -8,6 +8,7 @@ import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
 import { NITHYA_DEVIS, deviForTithi, deviPhoto } from '../lib/nithya.js'
 import { tithiTemple, tithiToday, trSource } from '../lib/tithiRules.js'
+import { MK_GROUPS, MK_SOURCE, MUDAKKU_TEMPLES, mudakkuTemples } from '../lib/mudakkuTemples.js'
 import { DASA_ORDER, SIGN_LORDS, TAMIL_MONTHS, TITHIS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -63,6 +64,7 @@ export default function KarmaSection({ chart, lang }) {
             <p>{m.houseInfo.cause}</p>
           </>
         )}
+        <MudakkuTemple chart={chart} m={m} S={S} />
         {m.severe && <p className="muted">1, 5, 9, 10, 11 பாவங்கள் முடக்கு ராசியானால் அதிக பாதிப்பு – அந்த பாவாதிபதிகள் வலுப்பெற்றாலும் சுப பலன் தராது; பஞ்ச மகா புருஷ பாதக தோஷம் இருந்தால் மட்டுமே இவை முழுமையாகப் பாதிக்கும். {pg('4–5')}</p>}
 
         <h4>முடக்கின் வீரியம் {pg('8–9')}</h4>
@@ -250,6 +252,54 @@ function TithiGuide({ chart, lang, onDevi }) {
           <p className="muted">சதுர்த்தி, அஷ்டமி, நவமி, சதுர்த்தசி, அமாவாசை, பௌர்ணமி – இந்த ஆறு திதிகளில் சுப காரியங்கள் ஆகாது (பக்கம் 30).</p>
         </>
       )}
+    </div>
+  )
+}
+
+const Alt = ({ x }) => (x.tbl ? <span className="mk-alt"> ({x.tbl})</span> : null)
+
+/** முடக்கு ராசி பரிகாரக் கோவில் (by பாவம் + ராசி), ராகு / கேது in the முடக்கு ராசி, and the full table to check. */
+function MudakkuTemple({ chart, m, S }) {
+  const t = mudakkuTemples(chart, m)
+  if (!t) return null
+  const src = <span className="page">({MK_SOURCE})</span>
+  return (
+    <div className="mk-temple">
+      <h4>🛕 முடக்கு பரிகாரக் கோவில் {src}</h4>
+      <p>முடக்கு ராசி {S(t.sign)} – {t.house}-ம் பாவம்{t.house > 1 ? ` (${t.group})` : ' (லக்னமே முடக்கு – எல்லா ராசிக்கும்)'}: <b>{t.temple.t}</b><Alt x={t.temple} /></p>
+      {t.rahu && <p>முடக்கு ராசியில் ராகு இருப்பதால்: <b>{t.rahu.t}</b><Alt x={t.rahu} /></p>}
+      {t.ketu && <p>முடக்கு ராசியில் கேது இருப்பதால்: <b>{t.ketu.t}</b><Alt x={t.ketu} /></p>}
+      <details className="mk-all">
+        <summary>12 பாவங்களுக்கும் முடக்கு கோவில் – சரிபார்க்கும் அட்டவணை</summary>
+        <div className="table-scroll">
+          <table className="karma-table mk-table">
+            <thead><tr><th>பாவம்</th>{MK_GROUPS.map(([, n]) => <th key={n}>{n}</th>)}<th>ராகு இருந்தால்</th><th>கேது இருந்தால்</th></tr></thead>
+            <tbody>
+              {Object.entries(MUDAKKU_TEMPLES).map(([h, r]) => {
+                const mine = +h === t.house
+                const g = MK_GROUPS.findIndex(([s]) => s.includes(t.sign))
+                if (+h === 1) {
+                  return (
+                    <tr key={h} className={mine ? 'hi' : ''}>
+                      <td>1</td><td colSpan={7} className={mine ? 'me' : ''}>{r.signs[0].t}</td>
+                      <td className={mine && t.rahu ? 'me' : ''}>{r.rahu.t}</td><td className={mine && t.ketu ? 'me' : ''}>{r.ketu.t}</td>
+                    </tr>
+                  )
+                }
+                return (
+                  <tr key={h} className={mine ? 'hi' : ''}>
+                    <td>{h}</td>
+                    {r.signs.map((x, i) => <td key={i} className={mine && i === g ? 'me' : ''}>{x.t}{x.tbl && <small className="mk-alt"><br />({x.tbl})</small>}</td>)}
+                    <td className={mine && t.rahu ? 'me' : ''}>{r.rahu.t}{r.rahu.tbl && <small className="mk-alt"><br />({r.rahu.tbl})</small>}</td>
+                    <td className={mine && t.ketu ? 'me' : ''}>{r.ketu.t}{r.ketu.tbl && <small className="mk-alt"><br />({r.ketu.tbl})</small>}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="hint">பாவம் = லக்னத்திலிருந்து முடக்கு ராசி விழும் இடம். அடைப்புக்குறிக்குள் இருப்பது ஒரு பக்க அட்டவணையின் குறிப்பு; "அட்டவணையில்:" என்று உள்ளவை அட்டவணை வேறு கோவிலைச் சொல்லும் இடங்கள்.</p>
+      </details>
     </div>
   )
 }
