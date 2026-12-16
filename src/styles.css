@@ -2014,3 +2014,20 @@ html.scrolling *,html.scrolling *::before,html.scrolling *::after{animation-play
   .sec-group-title{font-size:13px}
 }
 .sec-stack.pop-mode.open{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:radial-gradient(800px 500px at 50% 0,#4b36b855,transparent 70%),#0b0820ee}
+/* V1.88 ராகு – கேது உரையாடல் */
+.rk-box{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.rk-box h3{margin:0 0 6px;font-size:16px}
+.rk-pair h4{margin:12px 0 6px;font-size:14px}
+.rk-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rk-col{border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.rk-col.rahu{background:#f5f3ff;border-left:3px solid #5145b8}
+.rk-col.ketu{background:#fff7ed;border-left:3px solid #c2410c}
+.rk-head{margin:0 0 4px;font-weight:600;font-size:13.5px}
+.rk-col ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.rk-all{margin-top:10px}
+.rk-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.rk-table th,.rk-table td{border:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left}
+.rk-table tr.hi td{background:#fef9c3}
+@media (max-width:700px){.rk-cols{grid-template-columns:1fr}.rk-table{font-size:11.5px}}
+.rk-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:700px){.rk-table{min-width:620px}}

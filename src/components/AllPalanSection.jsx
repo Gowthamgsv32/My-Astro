@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { rahuTransit } from '../lib/astro.js'
 import { combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
+import { natalRahuKetu } from '../lib/rahuKetuDialogue.js'
 import { gocharaReport } from '../lib/gochara.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { karmaAnalysis } from '../lib/karma.js'
@@ -31,6 +32,7 @@ export default function AllPalanSection({ chart }) {
   const r = useMemo(() => combinedPalan(chart, null), [chart])
   const sb = useMemo(() => (Number.isInteger(chart.ascSign) && chart.panchang ? soonyaBadhaka(chart) : null), [chart])
   const go = useMemo(() => gocharaReport(chart, transit, { age: age(chart) }), [chart, transit])
+  const rk = useMemo(() => natalRahuKetu(chart), [chart])
   const rahu = useMemo(() => (rt ? rahuLayer(chart, rt, { age: age(chart) }) : null), [chart, rt])
   const temples = useMemo(() => templesFor(chart), [chart])
   if (!Number.isInteger(chart.ascSign) || !chart.panchang) return null
@@ -72,6 +74,17 @@ export default function AllPalanSection({ chart }) {
             <p className="cp-sub">{S(rahu.transit.sign)} · லக்னத்திலிருந்து {rahu.house.house}-ம் இடம்</p>
             <p><b>{rahu.house.headline}</b></p>
             <ul>{rahu.house.items.slice(0, 3).map((l) => <li key={l.text}>{l.text}</li>)}</ul>
+          </div>
+        )}
+
+        {rk && (
+          <div className="cp-box">
+            <h3><Go sec="sec-rahu" anchor="rk-dialogue">ராகு – கேது: ஆசை / பற்றின்மை</Go></h3>
+            <p className="cp-sub">ஜனன ராகு {rk.rahuHouse}-ம் பாவம் · கேது {rk.ketuHouse}-ம் பாவம்</p>
+            <ul>
+              {rk.rahu.slice(0, 2).map((t) => <li key={'r' + t.n}><b>ராகு – {t.title}:</b> {t.rahu}</li>)}
+              {rk.ketu.slice(0, 2).map((t) => <li key={'k' + t.n}><b>கேது – {t.title}:</b> {t.ketu}</li>)}
+            </ul>
           </div>
         )}
 

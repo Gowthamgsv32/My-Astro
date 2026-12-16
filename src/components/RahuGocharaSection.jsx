@@ -7,6 +7,7 @@ import {
 } from '../lib/rahuGochara.js'
 import { conditionalRules, extraRules } from '../lib/rahuExtra.js'
 import { currentPeriod } from '../lib/dasa.js'
+import RahuKetuDialogue from './RahuKetuDialogue.jsx'
 import { ageStage, byAge, headlineFor, suitsAge } from '../lib/ageFilter.js'
 
 const today = () => {
@@ -183,6 +184,7 @@ export default function RahuGocharaSection({ chart, lang, children }) {
             </ul>
             <p className="muted">{en ? 'Source' : 'ஆதாரம்'}: {RAHU_SOURCE}</p>
           </details>
+          <RahuKetuDialogue chart={chart} transit={transit} />
         </>
       )}
       {children}
