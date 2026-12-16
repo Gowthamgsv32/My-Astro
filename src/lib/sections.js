@@ -28,11 +28,11 @@ export const SECTIONS = [
 
 /** Tile groups for the result page (every section belongs to one). */
 export const SECTION_GROUPS = [
-  ['⭐ முக்கிய பலன்', ['sec-quick', 'sec-solve', 'sec-kelvi', 'sec-all', 'sec-combined']],
-  ['🪐 கோச்சாரம் & தசை', ['sec-gochara', 'sec-rahu', 'sec-dasa']],
-  ['🧘 கர்மா, திதி & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-temple', 'sec-nakw', 'sec-rx', 'sec-remedy']],
-  ['📜 ஜாதக விவரம்', ['sec-charts', 'sec-planets', 'sec-basic', 'sec-dosha', 'sec-kp', 'sec-palan']],
-  ['📚 காரகத்துவம் & டிப்ஸ்', ['sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-tips']],
+  ['முக்கிய பலன்', ['sec-quick', 'sec-solve', 'sec-kelvi', 'sec-all', 'sec-combined']],
+  ['கோச்சாரம் & தசை', ['sec-gochara', 'sec-rahu', 'sec-dasa']],
+  ['கர்மா, திதி & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-temple', 'sec-nakw', 'sec-rx', 'sec-remedy']],
+  ['ஜாதக விவரம்', ['sec-charts', 'sec-planets', 'sec-basic', 'sec-dosha', 'sec-kp', 'sec-palan']],
+  ['காரகத்துவம் & டிப்ஸ்', ['sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-tips']],
 ]
 
 export const sectionsFor = (chart) => (chart ? SECTIONS.filter(([, , show]) => show(chart)) : [])
