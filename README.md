@@ -81,6 +81,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.82: திதி சூன்யம் card-ல் "எல்லா திதிகளுக்கும் சூன்ய ராசி" சரிபார்க்கும் அட்டவணை (வளர்பிறை / தேய்பிறை தனித்தனி; பிறந்த திதி குறிக்கப்படும்).
 - V1.83: முடக்கு பரிகாரக் கோவில் (12 பாவம் × ராசி, ராகு / கேது) – முடக்கு card-லும் கோவில் வழிகாட்டியிலும்; 12 பாவ சரிபார்க்கும் அட்டவணை.
 - V1.84: முடக்கு கோவில் – இரண்டு PDF-கள் வேறுபடும் இடங்களில் இரண்டும் " / " போட்டு, அட்டவணையின் கோவில் வேறு நிறத்தில்.
+- V1.85: "முழு பலன் – ஒரே இடத்தில்" (கோச்சாரம், ராகு, முடக்கு, திதி சூன்யம், யோகி, திருமணம், உறவுகள், கோவில்கள்); பாவ வாரியாக உறவுகள் + 7-ம் அதிபதி திருமண விதி; hero facts / தலைப்புகளைத் தொட்டால் அந்தப் பகுதிக்குச் செல்லும், "← முந்தைய" பொத்தான்.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

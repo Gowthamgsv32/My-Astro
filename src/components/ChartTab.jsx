@@ -1,4 +1,6 @@
+import { goSection } from '../lib/nav.js'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import AllPalanSection from './AllPalanSection.jsx'
 import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
@@ -38,7 +40,7 @@ import { rahuTransit, signs } from '../lib/astro.js'
 
 const TodayPanchangM = memo(TodayPanchang)
 
-export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onPanchang, customer, onAddNote }) {
+export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onBack, onPanchang, customer, onAddNote }) {
   const [transitSign, setTransitSign] = useState('')
   const [category, setCategory] = useState('')
 
@@ -54,12 +56,13 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
   // App re-creates its handlers on every render; the results below call the latest ones through
   // this ref so the (large) results tree can be memoized and is not rebuilt on each keystroke.
   const fns = useRef({})
-  fns.current = { onSaveCustomer, onPredict, onSaveReport, onOpen, onClose, onPanchang, onAddNote }
+  fns.current = { onSaveCustomer, onPredict, onSaveReport, onOpen, onClose, onBack, onPanchang, onAddNote }
   const call = useMemo(() => {
     const f = (k) => (...a) => fns.current[k](...a)
-    return { onSaveCustomer: f('onSaveCustomer'), onPredict: f('onPredict'), onSaveReport: f('onSaveReport'), onOpen: f('onOpen'), onClose: f('onClose'), onPanchang: f('onPanchang'), onAddNote: f('onAddNote') }
+    return { onSaveCustomer: f('onSaveCustomer'), onPredict: f('onPredict'), onSaveReport: f('onSaveReport'), onOpen: f('onOpen'), onClose: f('onClose'), onBack: f('onBack'), onPanchang: f('onPanchang'), onAddNote: f('onAddNote') }
   }, [])
   const heroName = chart?.name || form.name
+  const canBack = !!onBack
 
   // Fill today's transit Rahu sign once a chart is shown (the user can still change it).
   const hasChart = !!chart
@@ -86,12 +89,14 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
         >
           {openSec && view === 'popup' && (
             <div className="pop-bar">
+              {canBack && <button type="button" className="pop-back" onClick={call.onBack} aria-label="முந்தைய பகுதி">← முந்தைய</button>}
               <b>{sectionsFor(chart).find(([id]) => id === openSec)?.[1][lang === 'en' ? 1 : 0]}</b>
               <button type="button" className="pop-close" onClick={call.onClose} aria-label="மூடு">✕ மூடு</button>
             </div>
           )}
           <QuickReadingSection chart={chart} name={heroName} lang={lang} />
           <ProblemSolverSection chart={chart} name={heroName} customer={customer} onAddNote={call.onAddNote} />
+          <AllPalanSection chart={chart} />
           <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
           <RxSection chart={chart} />
           <GocharaSection chart={chart} lang={lang} />
@@ -134,7 +139,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
       </article>
       {!openSec && <RxFab chart={chart} onOpen={() => (view === 'popup' ? call.onOpen('sec-rx') : document.getElementById('sec-rx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />}
     </div>
-  ), [chart, heroName, lang, view, openSec, prediction, transitSign, category, todayRahu, call, customer])
+  ), [chart, heroName, lang, view, openSec, prediction, transitSign, category, todayRahu, call, customer, canBack])
 
   return (
     <section id="chart" className={`tab${hidden ? ' hidden' : ''}`}>
@@ -165,23 +170,23 @@ function ResultHero({ chart, name, lang, onSave }) {
   const now = chart.dasa ? currentPeriod(chart.dasa) : null
   const moon = chart.positions.Moon?.sign
   const facts = [
-    [en ? 'Rasi (Moon sign)' : 'ராசி', Number.isInteger(moon) ? signName(lang, moon) : '—'],
-    [en ? 'Nakshatra' : 'நட்சத்திரம்', P ? `${nakName(lang, P.nakshatra)} • ${P.pada + 1}` : '—'],
-    [en ? 'Lagna' : 'லக்னம்', Number.isInteger(chart.ascSign) ? signName(lang, chart.ascSign) : '—'],
-    [en ? 'Current Dasa / Bhukti' : 'நடப்பு தசை / புத்தி', now ? `${planetName(lang, now.dasa)} / ${planetName(lang, now.bhukti)}` : '—'],
+    [en ? 'Rasi (Moon sign)' : 'ராசி', Number.isInteger(moon) ? signName(lang, moon) : '—', '', 'sec-charts'],
+    [en ? 'Nakshatra' : 'நட்சத்திரம்', P ? `${nakName(lang, P.nakshatra)} • ${P.pada + 1}` : '—', '', 'sec-nakw'],
+    [en ? 'Lagna' : 'லக்னம்', Number.isInteger(chart.ascSign) ? signName(lang, chart.ascSign) : '—', '', 'sec-charts'],
+    [en ? 'Current Dasa / Bhukti' : 'நடப்பு தசை / புத்தி', now ? `${planetName(lang, now.dasa)} / ${planetName(lang, now.bhukti)}` : '—', '', 'sec-dasa'],
   ]
   const k = karmaAnalysis(chart)
   const S = (x) => signName(lang, x)
   const karmaFacts = k ? [
-    [en ? 'Mudakku rasi' : 'முடக்கு ராசி', `${S(k.mudakku.sign)} · ${k.mudakku.house}${en ? 'th house' : 'ம் பாவம்'}`, 'bad'],
-    [en ? 'Mudakku lord' : 'முடக்கு அதிபதி', `${planetName(lang, k.mudakku.lord)}${k.mudakku.strength.pct ? ` · ${k.mudakku.strength.pct}%` : ''}`],
-    [en ? 'Tithi soonya rasi' : 'திதி சூன்ய ராசி', k.soonya.signs.map(S).join(', '), 'bad'],
-    [en ? 'Yogi / Avayogi' : 'யோகி / அவயோகி', `${planetName(lang, k.yogi.yogi)} (${nakName(lang, k.yogi.nak)}) / ${planetName(lang, k.yogi.avayogi)} (${nakName(lang, k.yogi.avayogiNak)})`],
-    [en ? 'Vainasika star' : 'வைநாசிக நட்சத்திரம்', nakName(lang, k.yogi.vainasika)],
-    [en ? "Sun's star" : 'சூரியன் நட்சத்திரம்', nakName(lang, k.mudakku.sunNak)],
+    [en ? 'Mudakku rasi' : 'முடக்கு ராசி', `${S(k.mudakku.sign)} · ${k.mudakku.house}${en ? 'th house' : 'ம் பாவம்'}`, 'bad', 'sec-karma', 'k-mudakku'],
+    [en ? 'Mudakku lord' : 'முடக்கு அதிபதி', `${planetName(lang, k.mudakku.lord)}${k.mudakku.strength.pct ? ` · ${k.mudakku.strength.pct}%` : ''}`, '', 'sec-karma', 'k-mudakku'],
+    [en ? 'Tithi soonya rasi' : 'திதி சூன்ய ராசி', k.soonya.signs.map(S).join(', '), 'bad', 'sec-tithi'],
+    [en ? 'Yogi / Avayogi' : 'யோகி / அவயோகி', `${planetName(lang, k.yogi.yogi)} (${nakName(lang, k.yogi.nak)}) / ${planetName(lang, k.yogi.avayogi)} (${nakName(lang, k.yogi.avayogiNak)})`, '', 'sec-karma', 'k-yogi'],
+    [en ? 'Vainasika star' : 'வைநாசிக நட்சத்திரம்', nakName(lang, k.yogi.vainasika), '', 'sec-temple'],
+    [en ? "Sun's star" : 'சூரியன் நட்சத்திரம்', nakName(lang, k.mudakku.sunNak), '', 'sec-karma', 'k-mudakku'],
   ] : []
   const nameL = P ? lettersFor(P.nakshatra, P.pada) : null
-  if (nameL?.pada) karmaFacts.push([en ? 'Name letters (pada / star)' : 'பெயர் முதல் எழுத்து', `${nameL.pada} · (${nameL.star.join(', ')})`])
+  if (nameL?.pada) karmaFacts.push([en ? 'Name letters (pada / star)' : 'பெயர் முதல் எழுத்து', `${nameL.pada} · (${nameL.star.join(', ')})`, '', 'sec-basic'])
   return (
     <div className="result-hero">
       <div className="hero-top">
@@ -207,14 +212,25 @@ function ResultHero({ chart, name, lang, onSave }) {
         </div>
       </div>
       <div className="facts">
-        {facts.map(([k, v]) => <div key={k} className="fact"><span>{k}</span><strong>{v}</strong></div>)}
+        {facts.map(([k, v, tone, sec, anc]) => <FactLink key={k} k={k} v={v} tone={tone} sec={sec} anchor={anc} />)}
       </div>
       {karmaFacts.length > 0 && (
         <div className="facts karma-row" aria-label={en ? 'Karma summary' : 'கர்மா சுருக்கம்'}>
-          {karmaFacts.map(([key, v, tone]) => <div key={key} className={`fact${tone ? ' ' + tone : ''}`}><span>{key}</span><strong>{v}</strong></div>)}
+          {karmaFacts.map(([key, v, tone, sec, anc]) => <FactLink key={key} k={key} v={v} tone={tone} sec={sec} anchor={anc} />)}
         </div>
       )}
     </div>
+  )
+}
+
+/** A hero fact; with a section it is a button that opens that section (and anchor). */
+function FactLink({ k, v, tone, sec, anchor }) {
+  const cls = `fact${tone ? ' ' + tone : ''}`
+  if (!sec) return <div className={cls}><span>{k}</span><strong>{v}</strong></div>
+  return (
+    <button type="button" className={`${cls} fact-go`} onClick={() => goSection(sec, anchor)} title="விவரம் பார்க்க">
+      <span>{k} <i aria-hidden="true">›</i></span><strong>{v}</strong>
+    </button>
   )
 }
 
@@ -224,7 +240,7 @@ function SectionTiles({ chart, lang, onOpen }) {
   return (
     <div className="sec-tiles">
       {sectionsFor(chart).map(([id, label, , icon, note]) => (
-        <button key={id} type="button" className={`sec-tile${id === 'sec-combined' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
+        <button key={id} type="button" className={`sec-tile${id === 'sec-combined' || id === 'sec-all' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
           <span className="sec-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></span>
           <span><b>{label[en ? 1 : 0]}</b><small>{note}</small></span>
         </button>

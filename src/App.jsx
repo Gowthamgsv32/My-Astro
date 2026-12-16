@@ -24,7 +24,7 @@ import { CloudButton } from './components/CloudGate.jsx'
 import { onCloud, schedule as cloudSchedule } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V1.84'
+const VERSION = 'V1.85'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
@@ -85,6 +85,39 @@ export default function App() {
     if (view === 'popup') return setOpenSec(id)
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30)
   }
+  // Links between sections (goSection): remember where we came from so the popup can go back.
+  const [secBack, setSecBack] = useState([])
+  const navRef = useRef({})
+  navRef.current = { openSec, view, openSection }
+  useEffect(() => {
+    const onGo = (e) => {
+      const { sec, anchor } = e.detail || {}
+      const { openSec: cur, view: v, openSection: open } = navRef.current
+      if (!sec) return
+      if (v === 'popup' && cur && cur !== sec) setSecBack((b) => [...b.slice(-9), cur])
+      if (v === 'popup' && cur === sec && !anchor) return
+      open(sec)
+      if (anchor || v === 'popup') {
+        setTimeout(() => {
+          const el = anchor && document.getElementById(anchor)
+          if (!el) return
+          for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true
+          if (el.tagName === 'DETAILS') el.open = true
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          el.classList.add('go-flash')
+          setTimeout(() => el.classList.remove('go-flash'), 1600)
+        }, 180)
+      }
+    }
+    window.addEventListener('astro:go', onGo)
+    return () => window.removeEventListener('astro:go', onGo)
+  }, [])
+  const secGoBack = () => {
+    const prev = secBack[secBack.length - 1]
+    setSecBack(secBack.slice(0, -1))
+    if (prev) setOpenSec(prev)
+  }
+  useEffect(() => { if (!openSec) setSecBack([]) }, [openSec])
 
   // Esc closes the popup or the drawer; the page behind does not scroll while one is open.
   useEffect(() => {
@@ -333,7 +366,7 @@ export default function App() {
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
           customer={currentId ? db.customers.find((c) => c.id === currentId) : null} onAddNote={addNote}
-          view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onPanchang={() => goTab('panchang')}
+          view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onBack={secBack.length ? secGoBack : null} onPanchang={() => goTab('panchang')}
         />
         <ConsultTab
           hidden={tab !== 'consult'} form={form} setForm={setForm} chart={chart} busy={busy} notify={notify}

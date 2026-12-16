@@ -6,6 +6,7 @@ import { soonyaBadhaka, soonyaBadhakaSummary } from '../lib/tithiRules.js'
 import { remediesForChart } from '../lib/simpleRemedies.js'
 import { useSaturnToday } from './SimpleRemediesSection.jsx'
 import { palichForChart } from '../lib/palichRemedies.js'
+import Go from './Go.jsx'
 import { NAK_INFO } from '../lib/nakshatraWorship.js'
 
 const N = (p) => names[p] || p
@@ -96,8 +97,8 @@ export default function CombinedPalanSection({ chart }) {
         <div className="cp-box remedy">
           <h3>பரிகாரம்</h3>
           {r.remedyFor.length ? r.remedyFor.map((x) => <p key={x.planet}><b>{N(x.planet)}:</b> {x.remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>) : !onRahu.length && <p>தனி பரிகாரம் தேவையில்லை – குலதெய்வ வழிபாடு போதும்.</p>}
-          {easy.length > 0 && <p><b>எளிய பரிகாரம்:</b> {easy.map((x) => `${x.no}. ${x.title}`).join(' · ')} <a href="#sec-remedy">மேலும் ↓</a></p>}
-          {nak && <p><b>ஜென்ம நட்சத்திர வழிபாடு:</b> அதிதேவதை {nak.deity}{nak.tree ? `; விருட்சம் ${nak.tree}` : ''}{nak.temple ? `; ${nak.temple}` : ''} <a href="#sec-nakw">தாரை நாட்கள் ↓</a></p>}
+          {easy.length > 0 && <p><b>எளிய பரிகாரம்:</b> {easy.map((x) => `${x.no}. ${x.title}`).join(' · ')} <Go sec="sec-remedy">மேலும் ›</Go></p>}
+          {nak && <p><b>ஜென்ம நட்சத்திர வழிபாடு:</b> அதிதேவதை {nak.deity}{nak.tree ? `; விருட்சம் ${nak.tree}` : ''}{nak.temple ? `; ${nak.temple}` : ''} <Go sec="sec-nakw">தாரை நாட்கள் ›</Go></p>}
           {onRahu.filter((p) => rahu.byPlanet[p].remedies.length).map((p) => <p key={'r' + p}><b>{N(p)} மேல் ராகு:</b> {rahu.byPlanet[p].remedies.slice(0, 3).map((m) => m.text).join(', ')}</p>)}
         </div>
         {rahu && (
@@ -115,7 +116,7 @@ export default function CombinedPalanSection({ chart }) {
             <p className="cp-sub">சூன்ய ராசி {sb.signs.map((x) => signs[x]).join(', ')} · பாதகாதிபதி {N(sb.badhaka.lord)} ({sb.badhaka.house}-ம் இடத்து அதிபதி)</p>
             {sbLines.length ? <ul>{sbLines.map((l) => <li key={l.text}>{l.planet && <b>{N(l.planet)}: </b>}{l.text}</li>)}</ul>
               : <p>சூன்யாதிபதிகளுக்குப் பாதகாதிபதி தொடர்பு இல்லை அல்லது விதிவிலக்கு உண்டு – பாதிப்பு குறைவு.</p>}
-            <p><a href="#sec-tithi">முழு விவரம் ↓</a></p>
+            <p><Go sec="sec-tithi">முழு விவரம் ›</Go></p>
           </div>
         )}
       </div>

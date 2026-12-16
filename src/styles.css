@@ -1984,3 +1984,11 @@ body.customer-view #results .result-block{font-size:1.05em}
 .sb-all{margin:12px 0}.sb-all summary{cursor:pointer;font-weight:600;color:var(--brand)}.sb-all .karma-table td.me{outline:2px solid var(--bad,#c0392b);outline-offset:-2px}
 .mk-temple{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--brand-soft)}.mk-temple h4{margin-top:0}.mk-alt{color:var(--muted,#666);font-weight:400}.mk-all summary{cursor:pointer;font-weight:600;color:var(--brand)}.mk-table{font-size:12.5px}.mk-table td{min-width:120px;vertical-align:top}.mk-table td:first-child{min-width:0;text-align:center}.karma-table td.me{outline:2px solid var(--bad,#c0392b);outline-offset:-2px}
 .mk-or{color:#c2410c;font-weight:600}.mk-pdf{color:inherit}.mk-table .mk-or{font-weight:600}
+.go-link{color:var(--brand);font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor;cursor:pointer}.go-link:hover{border-bottom-style:solid}
+.fact-go{font:inherit;text-align:left;cursor:pointer;color:inherit;appearance:none;-webkit-appearance:none;width:100%}.fact-go:hover{border-color:var(--brand);box-shadow:0 2px 10px rgba(80,60,180,.12)}.fact-go span i{font-style:normal;color:var(--brand);font-weight:700}
+.go-flash{animation:goflash 1.6s ease}@keyframes goflash{0%,40%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:0 0 0 0 transparent}}
+.pop-back{margin-right:8px;background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;font:inherit;color:var(--brand)}
+.ap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}.ap-grid ul{margin:6px 0;padding-left:18px;font-size:13.5px;line-height:1.6}.ap-bad{color:var(--bad)}.ap-good{color:var(--good)}
+.bh-rel{margin:8px 0;font-size:13px;line-height:1.6}.bh-marriage{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--brand-soft);font-size:13.5px;line-height:1.6}
+.ap-grid{grid-auto-flow:dense}.sec-stack [id]{scroll-margin-top:84px}
+.pop-bar{background:linear-gradient(180deg,rgba(20,12,48,.96) 70%,rgba(20,12,48,0));padding-left:10px;padding-right:10px;border-radius:0 0 14px 14px}.pop-bar b{flex:1}.pop-back{color:#fff;border-color:rgba(255,255,255,.35)}

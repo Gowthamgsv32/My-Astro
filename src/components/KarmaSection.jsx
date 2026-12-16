@@ -48,7 +48,7 @@ export default function KarmaSection({ chart, lang }) {
         <Fact k={en ? 'Vainasika star' : 'வைநாசிக நட்சத்திரம்'} v={nakName(lang, y.vainasika)} />
       </div>
 
-      <div className="palan-card bad">
+      <div id="k-mudakku" className="palan-card bad">
         <h3>{en ? 'Mudakku (past-birth block)' : 'முடக்கு'} {pg(PG.mudakku)}</h3>
         <ol className="karma-steps">
           <li>சூரியன் நின்ற நட்சத்திரம்: <b>{nakName(lang, m.sunNak)}</b></li>
@@ -100,7 +100,7 @@ export default function KarmaSection({ chart, lang }) {
         <ul>{MUDAKKU_TIPS.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
 
-      <div className="palan-card bad">
+      <div id="k-soonya" className="palan-card bad">
         <h3>{en ? 'Tithi Soonyam' : 'திதி சூன்யம்'}: {tithiLabel(lang, s.tithi)} {pg(PG.soonya)}</h3>
         <p>நித்ய தேவி: <a href="#nithya-card" onClick={() => setDevi(deviForTithi(s.tithi))}><b>{s.nithya}</b></a> – படம், மந்திரம் கீழே {pg(32)}</p>
         <div className="table-scroll">
@@ -129,7 +129,7 @@ export default function KarmaSection({ chart, lang }) {
       </div>
 
       <div className="palan-grid">
-        <div className="palan-card">
+        <div id="k-yogi" className="palan-card">
           <h3>{en ? 'Yogi / Avayogi' : 'யோகி / அவயோகி'} {pg(PG.yogi)}</h3>
           <ul>
             <li>யோகி புள்ளி: {S(Math.floor(y.point / 30))} {(y.point % 30).toFixed(2)}° – {nakName(lang, y.nak)}</li>
@@ -271,7 +271,7 @@ function MudakkuTemple({ chart, m, S }) {
   if (!t) return null
   const src = <span className="page">({MK_SOURCE})</span>
   return (
-    <div className="mk-temple">
+    <div id="mk-temple" className="mk-temple">
       <h4>🛕 முடக்கு பரிகாரக் கோவில் {src}</h4>
       <p>முடக்கு ராசி {S(t.sign)} – {t.house}-ம் பாவம்{t.house > 1 ? ` (${t.group})` : ' (லக்னமே முடக்கு – எல்லா ராசிக்கும்)'}: <b><MkCell x={t.temple} /></b></p>
       {t.rahu && <p>முடக்கு ராசியில் ராகு இருப்பதால்: <b><MkCell x={t.rahu} /></b></p>}
