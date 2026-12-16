@@ -1993,7 +1993,6 @@ body.customer-view #results .result-block{font-size:1.05em}
 .ap-grid{grid-auto-flow:dense}.sec-stack [id]{scroll-margin-top:84px}
 .pop-bar{background:linear-gradient(180deg,rgba(20,12,48,.96) 70%,rgba(20,12,48,0));padding-left:10px;padding-right:10px;border-radius:0 0 14px 14px}.pop-bar b{flex:1}.pop-back{color:#fff;border-color:rgba(255,255,255,.35)}
 /* performance: no looping animation while scrolling; sections off screen are not painted */
-html.scrolling *,html.scrolling *::before,html.scrolling *::after{animation-play-state:paused!important}
 .result-block{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .sec-stack.pop-mode .result-block.is-open{content-visibility:visible}
 @media print{.result-block{content-visibility:visible!important}}
@@ -2066,3 +2065,46 @@ html.scrolling *,html.scrolling *::before,html.scrolling *::after{animation-play
 .suya-hymns{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.5rem}
 .suya-hymns li{display:flex;flex-direction:column;gap:.1rem;padding:.45rem .6rem;border-left:3px solid #c9a227;background:rgba(201,162,39,.07);border-radius:6px}
 .suya-hymns li span{font-size:.92em}
+
+/* ===== V1.93 – smooth scroll + cleaner mobile UI ===== */
+html{scroll-padding-top:calc(var(--appbar-h,0px) + 56px)}
+.sec-stack.pop-mode.open{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* floating buttons slide away while reading downwards */
+.rx-fab,.to-top.show{transition:transform .25s ease,opacity .25s ease}
+html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px);opacity:0;pointer-events:none}
+/* popup header: solid bar, single-line title, no duplicate heading inside */
+.pop-bar{background:#140c30!important;box-shadow:0 8px 20px #0006;border-radius:0 0 14px 14px}
+.pop-bar b{flex:1 1 0;width:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-stack.pop-mode.open>.is-open>.result-title,.sec-stack.pop-mode.open>.is-open .result-block>.result-title:first-child{display:none}
+@media (min-width:1200px){.sec-stack.pop-mode.open>.is-open,.pop-bar{max-width:1180px}}
+@media (max-width:900px){
+  /* GPU-heavy blur re-renders on every scroll frame on phones – use solid glass instead */
+  nav[aria-label=Sections],header .ghost,.section-dock,.topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  nav[aria-label=Sections]{background:#fffffff7}
+  .section-dock{background:#1d1550}
+  .topbar{background:linear-gradient(120deg,#120d2e,#2d1f7a 70%,#4b36b8)!important}
+  body::before{animation:none;opacity:.55}
+  .rx-fab.has{animation:none}
+  .sec-tile:hover{transform:none}
+}
+@media (max-width:560px){
+  #results{padding-bottom:84px}
+  .rx-fab{width:46px;height:46px;border-radius:15px;font-size:23px;left:12px;bottom:14px}
+  .to-top{width:42px;height:42px;right:12px;bottom:14px}
+  /* section tiles become a compact list: icon · title/note · chevron */
+  .sec-tiles{grid-template-columns:minmax(0,1fr);gap:6px}
+  .sec-tile{min-width:0}
+  .sec-tile{flex-direction:row;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;box-shadow:0 1px 2px #1d17470f;position:relative;padding-right:34px}
+  .sec-tile::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-52%);font-size:22px;line-height:1;color:var(--muted);opacity:.7}
+  .sec-tile>span:last-child{min-width:0}
+  .sec-tile b{font-size:14.5px}
+  .sec-tile small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sec-tile-icon{width:36px;height:36px;border-radius:11px;box-shadow:none}
+  .sec-tile-icon svg{width:18px;height:18px}
+  .sec-tile.featured{padding:14px 34px 14px 14px}
+  .sec-tile.featured::after{color:#fff}
+  .sec-tile.featured small{white-space:normal}
+  .sec-tile:active{transform:scale(.985)}
+  .pop-bar b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){body::before,.rx-fab.has{animation:none}html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:none;opacity:1;pointer-events:auto}}

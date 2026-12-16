@@ -413,3 +413,8 @@ html[data-theme=dark] .suya-line.good{color:#86efac}
 html[data-theme=dark] .suya-line.bad,html[data-theme=dark] .suya-age.now{color:#fda4af}
 html[data-theme=dark] .suya-line.mid,html[data-theme=dark] .vg-list li.mid{color:#fcd34d}
 html[data-theme=dark] .suya-hymns li{background:rgba(201,162,39,.12);border-left-color:#d8b64a}
+
+/* V1.93 */
+@media (max-width:900px){html[data-theme=dark] nav[aria-label=Sections]{background:#151027f7}}
+@media (max-width:560px){html[data-theme=dark] .sec-tile{box-shadow:none}}
+html[data-theme=dark] .pop-bar{background:#0f0a24!important}

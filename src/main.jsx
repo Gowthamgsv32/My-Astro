@@ -17,14 +17,25 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-// Smooth scrolling: pause the decorative looping animations while the page (or a popup) scrolls.
+// Scroll helpers. Only a cheap class on <html> (no `*` selector) so toggling it never restyles the whole page:
+// `scroll-down` hides the floating buttons while reading downwards, they return on the first upward move.
 {
-  let t
   const root = document.documentElement
-  window.addEventListener('scroll', () => {
-    if (!root.classList.contains('scrolling')) root.classList.add('scrolling')
-    clearTimeout(t)
-    t = setTimeout(() => root.classList.remove('scrolling'), 180)
+  const last = new WeakMap()
+  let down = false, raf = 0, target = null
+  const tick = () => {
+    raf = 0
+    const el = target === document ? document.scrollingElement : target
+    if (!el) return
+    const y = el.scrollTop, prev = last.get(el) ?? y
+    last.set(el, y)
+    const d = y - prev
+    const next = y < 120 ? false : d > 6 ? true : d < -6 ? false : down
+    if (next !== down) { down = next; root.classList.toggle('scroll-down', down) }
+  }
+  window.addEventListener('scroll', (e) => {
+    target = e.target
+    if (!raf) raf = requestAnimationFrame(tick)
   }, { capture: true, passive: true })
 }
 

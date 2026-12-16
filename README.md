@@ -89,6 +89,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.90: நெத்தியடி பலன்கள் (250 golden points கையெழுத்து குறிப்பிலிருந்து ~110 விதிகள், ஜாதகத்துக்குப் பொருந்துபவை தானாக) + வருட கிரக (குரு, சனி, ராகு, கேது) கோச்சாரம் ஜனன கிரகம் மேல் – பலன், தசா புக்தி நாதர் குறி.
 - V1.91: நெத்தியடி பலன்கள் Part 2–5 (புள்ளி 251–1250) ஜாதக விதிகளாக (சுமார் 570) – தலைப்பு வாரியாக மடிக்கக்கூடிய பட்டியல், கோச்சாரக் குறிப்புகள்; புதிய "சுய பலன் & பரிகாரம்" பகுதி – 81 தசா புக்தி பலன், ஜனன கிரக பாவ பலன், ராசியிலிருந்து நேரடி கோசாரம், லக்ன இயல்பு & கவனிக்க வேண்டிய வயதுகள், பிரச்சனை வாரியான பரிகார வழிகாட்டி (ஜாதக அமைப்புடன்); முழு பலனில் புதிய அட்டை.
 - V1.92: சுய பலன் பகுதியில் "பேசும் விதம்" (2-ம் பாவம் வழி பேச்சுப் போக்குகள்) மற்றும் "பாவ வாரியான திருப்பதிகம்" (பலவீனமான பாவங்கள், நடப்பு தசா–புக்தி பாவங்களுக்குப் பதிகப் பரிகாரம்); முழு பலன் அட்டையில் பேச்சுச் சுருக்கம்.
+- V1.93: Smoother scrolling and a cleaner mobile UI. Each scroll start used to restyle the whole page (~50–85 ms jank); now about 5 ms. No glass-blur on the sticky bars on phones, and the background aurora is still. Floating buttons hide while scrolling down. The popup header is solid with a one-line title and no duplicate heading. Section tiles on phones are now a compact list.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
