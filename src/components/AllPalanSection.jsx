@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { rahuTransit } from '../lib/astro.js'
 import { combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
 import { LAGNA_BHAVA } from '../lib/lagnaBhava.js'
+import { goldenPoints } from '../lib/goldenPoints.js'
+import { varudaGochara } from '../lib/varudaGochara.js'
 import { natalRahuKetu } from '../lib/rahuKetuDialogue.js'
 import { gocharaReport } from '../lib/gochara.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
@@ -34,6 +36,8 @@ export default function AllPalanSection({ chart }) {
   const sb = useMemo(() => (Number.isInteger(chart.ascSign) && chart.panchang ? soonyaBadhaka(chart) : null), [chart])
   const go = useMemo(() => gocharaReport(chart, transit, { age: age(chart) }), [chart, transit])
   const rk = useMemo(() => natalRahuKetu(chart), [chart])
+  const gp = useMemo(() => goldenPoints(chart), [chart])
+  const vg = useMemo(() => varudaGochara(chart, transit), [chart, transit])
   const rahu = useMemo(() => (rt ? rahuLayer(chart, rt, { age: age(chart) }) : null), [chart, rt])
   const temples = useMemo(() => templesFor(chart), [chart])
   if (!Number.isInteger(chart.ascSign) || !chart.panchang) return null
@@ -85,6 +89,20 @@ export default function AllPalanSection({ chart }) {
             {rel.length > 0 && <p className="cp-sub">முடக்கு / சூன்யம் / பாதக பாவங்கள்:</p>}
             <ul>{rel.slice(0, 3).filter((h) => LAGNA_BHAVA[chart.ascSign].h[h]?.length).map((h) => <li key={h}><Go sec="sec-bhava" anchor={`bh-${h}`}>{h}-ம் பாவம்</Go>: {LAGNA_BHAVA[chart.ascSign].h[h][0]}</li>)}</ul>
             <p><Go sec="sec-bhava" anchor="lb-extra">அதிர்ஷ்ட நிறம், எண், பெயர்கள் ›</Go></p>
+          </div>
+        )}
+
+        {vg.length > 0 && (
+          <div className="cp-box">
+            <h3><Go sec="sec-golden" anchor="gp-vg">வருட கிரகம் → ஜனன கிரகம்</Go></h3>
+            <ul>{vg.slice(0, 4).map((x) => <li key={x.t + x.n} className={x.t === 'Jupiter' ? 'ap-good' : 'ap-bad'}><b>{N(x.t)} → {N(x.n)}:</b> {first(x.text)}</li>)}</ul>
+          </div>
+        )}
+
+        {gp.length > 0 && (
+          <div className="cp-box">
+            <h3><Go sec="sec-golden" anchor="gp-points">நெத்தியடி பலன்கள் ({gp.length})</Go></h3>
+            <ul>{gp.slice(0, 5).map((p) => <li key={p.n}>{p.text}</li>)}</ul>
           </div>
         )}
 

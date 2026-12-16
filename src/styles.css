@@ -2037,3 +2037,14 @@ html.scrolling *,html.scrolling *::before,html.scrolling *::after{animation-play
 .lb-box ul{margin:6px 0 2px;padding-left:18px;font-size:13.5px;line-height:1.6}
 .lb-extra{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fffbea;font-size:13.5px;line-height:1.6}
 .lb-extra p{margin:4px 0 0}
+/* V1.90 நெத்தியடி பலன்கள் */
+.gp-box{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.gp-box h3{margin:0 0 8px;font-size:16px}
+.gp-box h4{margin:10px 0 4px;font-size:14px}
+.gp-box ul{margin:4px 0;padding-left:18px;font-size:13.5px;line-height:1.65}
+.gp-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.gp-cat{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#f7f7fc}
+.gp-cat h4{margin:0 0 4px;color:#3a2f8f}
+.vg-list li{margin:4px 0}
+.vg-list li.good{color:#166534}.vg-list li.bad{color:#9f1239}
+.vg-dasa{color:#c2410c;font-weight:700}

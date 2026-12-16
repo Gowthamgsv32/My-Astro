@@ -86,6 +86,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.87: Professional UI – அமைதியான பின்னணி (aurora நீக்கம்), ஒரே accent நிறம், எளிய cards / tiles, திட நிற sidebar & பொத்தான்கள், தலைப்புகள் gradient இல்லாமல்; dark mode-லும் பொருந்தும் (styles-pro.css).
 - V1.88: ராகு – கேது உரையாடல் (30 தலைப்புகள்) – ஜனன / கோச்சார ராகு, கேது நிற்கும் பாவத்துக்கு ஏற்ற ஆசை / பற்றின்மை பலன்; முழு பலனிலும் சுருக்கம்.
 - V1.89: 12 லக்னத்திற்கும் பாவ வாரியான பலன்கள் (Bamini PDF → Unicode) – பாவ காரகத்துவ cards-ல், லக்ன அதிர்ஷ்ட நிறம் / எண் / பெயர்கள், முழு பலனில் லக்ன குணம்.
+- V1.90: நெத்தியடி பலன்கள் (250 golden points கையெழுத்து குறிப்பிலிருந்து ~110 விதிகள், ஜாதகத்துக்குப் பொருந்துபவை தானாக) + வருட கிரக (குரு, சனி, ராகு, கேது) கோச்சாரம் ஜனன கிரகம் மேல் – பலன், தசா புக்தி நாதர் குறி.
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
