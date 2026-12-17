@@ -53,7 +53,8 @@ export default function GoldenSection({ chart }) {
             return (
               <details key={c} className="gp-cat" open={i < 2}>
                 <summary><h4>{c} <span className="gp-count">{list.length}</span></h4></summary>
-                <ul>{list.map((p) => <li key={p.n}>{p.text} <small className="muted">#{p.n}</small></li>)}</ul>
+                {c === 'கவனம்' && <p className="muted gp-hint">ஜோதிடருக்கு மட்டும் – இவற்றை உறுதியாகச் சொல்ல வேண்டாம்; தேவைப்பட்டால் மென்மையாகக் கேட்டு மட்டும் உறுதி செய்யவும்.</p>}
+                <ul>{list.map((p) => <li key={p.n + p.text}>{p.text} <small className="muted">#{p.n}</small></li>)}</ul>
               </details>
             )
           })}

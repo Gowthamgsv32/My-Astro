@@ -108,7 +108,7 @@ export default function AllPalanSection({ chart }) {
         {gp.length > 0 && (
           <div className="cp-box">
             <h3><Go sec="sec-golden" anchor="gp-points">நெத்தியடி பலன்கள் ({gp.length})</Go></h3>
-            <ul>{gp.slice(0, 5).map((p) => <li key={p.n}>{p.text}</li>)}</ul>
+            <ul>{gp.filter((p) => p.cat === 'குணம்').slice(0, 8).concat(gp.filter((p) => p.cat !== 'குணம்' && p.cat !== 'கவனம்').slice(0, 4)).map((p) => <li key={p.n + p.text}>{p.cat === 'குணம்' && <b>குணம்: </b>}{p.text}</li>)}</ul>
           </div>
         )}
 

@@ -1,13 +1,14 @@
 // நெத்தியடி – சுத்தமான ஜாதக பலன்கள் – 250 golden points (கையெழுத்து குறிப்பு, 26 பக்கம்).
 // Read from the handwritten scan; only points whose wording and condition were clear are kept
-// (about 110 of 250). Each has the point number from the notes, a condition on the chart and the palan.
+// (about 110 of 250; about 100 more re-read in V1.95 live in goldenPoints3.js). Each has the point number from the notes, a condition on the chart and the palan.
 // Houses are from lagna (whole sign). பாவ கிரகம் = சூரியன், செவ்வாய், சனி, ராகு, கேது.
 import { EXALTATION, OWN_SIGNS, SIGN_LORDS } from './tables.js'
 import { nakshatras } from './astro.js'
 import { goldenPoints2 } from './goldenPoints2.js'
+import { goldenPoints3 } from './goldenPoints3.js'
 
 export const GP_SOURCE = 'நெத்தியடி ஜாதக அனுபவ பலன்கள் – Golden points பகுதி 1 (கையெழுத்து, 1–250) முதல் பகுதி 5 (1001–1250) வரை; சுருக்கமாக மாற்றி எழுதியது'
-export const GP_NOTE = 'ஜாதகத்தில் சரிபார்க்கக்கூடிய குறிப்புகள் மட்டும்; மரணம், ஆவி, பாலியல் போன்ற குறிப்புகள் சேர்க்கப்படவில்லை. ஒவ்வொன்றும் ஒரு அனுபவக் குறிப்பு – முழு ஜாதக பலத்துடன் சேர்த்தே முடிவு செய்யவும். உடல்நலக் குறிப்புகள் எச்சரிக்கைக்கு மட்டுமே; மருத்துவர் ஆலோசனை அவசியம்.'
+export const GP_NOTE = 'ஜாதகத்தில் சரிபார்க்கக்கூடிய குறிப்புகள் மட்டும் (V1.95-ல் விடுபட்டவை மீண்டும் சரிபார்த்துச் சேர்க்கப்பட்டன). ஜாதகருக்கே துர்மரணம், ஆவி / செய்வினை, பாலுறுப்பு / கருக்கலைப்பு, இரண்டு ஜாதகம் தேவைப்படும் குறிப்புகள் சேர்க்கப்படவில்லை; குடும்ப இழப்பு, ஒழுக்கம் சார்ந்தவை "கவனம்" தலைப்பில் மென்மையாக. ஒவ்வொன்றும் ஒரு அனுபவக் குறிப்பு – முழு ஜாதக பலத்துடன் சேர்த்தே முடிவு செய்யவும். உடல்நலக் குறிப்புகள் எச்சரிக்கைக்கு மட்டுமே; மருத்துவர் ஆலோசனை அவசியம்.'
 
 const MALEFIC = ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu']
 const BENEFIC = ['Jupiter', 'Venus', 'Mercury', 'Moon']
@@ -181,10 +182,10 @@ export function goldenPoints(chart) {
     try { ok = !!test(c) } catch { ok = false }
     if (ok) out.push({ n, cat, text })
   }
-  const all = [...out, ...goldenPoints2(chart)]
+  const all = [...out, ...goldenPoints2(chart), ...goldenPoints3(chart)]
   const rank = (c) => { const i = GP_CAT_ORDER.indexOf(c); return i < 0 ? 99 : i }
   return all.sort((a, b) => rank(a.cat) - rank(b.cat) || a.n - b.n)
 }
 
 export const GP_CAT_ORDER = ['குணம்', 'மனம்', 'பணம்', 'தொழில்', 'கல்வி', 'திருமணம்', 'குழந்தை', 'குடும்பம்', 'தந்தை', 'தாய்', 'உறவு',
-  'வீடு', 'சொத்து', 'உடல்', 'பழக்கம்', 'ஆன்மிகம்', 'முன்னோர்', 'சட்டம் / ஆவணம்', 'பயணம் / இடம்', 'யோகம்', 'வாழ்க்கை', 'பரிகாரம்']
+  'வீடு', 'சொத்து', 'உடல்', 'பழக்கம்', 'ஆன்மிகம்', 'முன்னோர்', 'சட்டம் / ஆவணம்', 'பயணம் / இடம்', 'யோகம்', 'வாழ்க்கை', 'பரிகாரம்', 'கவனம்']
