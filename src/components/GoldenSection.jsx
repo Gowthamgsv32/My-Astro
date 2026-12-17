@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { planetName, signName } from '../lib/i18n.js'
 import { currentPeriod } from '../lib/dasa.js'
-import { GP_NOTE, GP_SOURCE, GP_TIPS, goldenPoints } from '../lib/goldenPoints.js'
+import { GP_NOTE, GP_PRIVATE, GP_SOURCE, GP_TIPS, goldenPoints } from '../lib/goldenPoints.js'
 import { GP2_TIPS } from '../lib/goldenPoints2.js'
 import { VG_DASA, VG_RULES, VG_SOURCE, varudaGochara } from '../lib/varudaGochara.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
@@ -12,7 +12,9 @@ const TONE = { Jupiter: 'good', Saturn: 'mid', Rahu: 'bad', Ketu: 'bad' }
 /** நெத்தியடி ஜாதக பலன்கள் (250 golden points) + வருட கிரக கோச்சாரம் over natal planets. */
 export default function GoldenSection({ chart }) {
   const transit = useLiveTransit(true)
-  const pts = useMemo(() => goldenPoints(chart), [chart])
+  const all = useMemo(() => goldenPoints(chart), [chart])
+  const pts = all.filter((p) => !GP_PRIVATE.includes(p.cat))
+  const priv = all.filter((p) => GP_PRIVATE.includes(p.cat))
   const period = chart.dasa ? currentPeriod(chart.dasa) : null
   const dl = period ? [period.dasa, period.bhukti].filter(Boolean) : []
   const vg = useMemo(() => varudaGochara(chart, transit, dl), [chart, transit, dl.join()])
@@ -59,6 +61,13 @@ export default function GoldenSection({ chart }) {
             )
           })}
         </div>
+        {priv.length > 0 && (
+          <details className="astro-only">
+            <summary>🔒 அந்தரங்கம் – ஜோதிடருக்கு மட்டும் ({priv.length})</summary>
+            <p className="muted gp-hint">வாடிக்கையாளரிடம் நேரடியாகச் சொல்ல வேண்டாம்; உடல் சார்ந்தவை மருத்துவர் ஆலோசனைக்குரியவை. ஆண் / பெண் என்று குறிப்பிட்டவை அந்த ஜாதகத்துக்கு மட்டும். இது அச்சில் வராது.</p>
+            <ul>{priv.map((p) => <li key={p.n + p.text}>{p.text} <small className="muted">#{p.n}</small></li>)}</ul>
+          </details>
+        )}
         <details>
           <summary>பொது குறிப்புகள் (நாள், கடன், கோச்சாரம், வாஸ்து)</summary>
           <ul>{[...GP_TIPS, ...GP2_TIPS].map(([n, t]) => <li key={n}>{t} <small className="muted">#{n}</small></li>)}</ul>

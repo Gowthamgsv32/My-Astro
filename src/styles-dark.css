@@ -418,3 +418,5 @@ html[data-theme=dark] .suya-hymns li{background:rgba(201,162,39,.12);border-left
 @media (max-width:900px){html[data-theme=dark] nav[aria-label=Sections]{background:#151027f7}}
 @media (max-width:560px){html[data-theme=dark] .sec-tile{box-shadow:none}}
 html[data-theme=dark] .pop-bar{background:#0f0a24!important}
+/* V1.96 */
+html[data-theme=dark] .astro-only{background:#2a2110;border-color:#8a6a2a}html[data-theme=dark] .astro-only>summary{color:#f2c46b}

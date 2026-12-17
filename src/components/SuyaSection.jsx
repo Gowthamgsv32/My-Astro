@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
-import { planetName, signName } from '../lib/i18n.js'
+import { nakName, planetName, signName } from '../lib/i18n.js'
 import { SUYA_NOTE, SUYA_REMEDY, SUYA_SOURCE, suyaPalan } from '../lib/suyaPalan.js'
 import { PARIKARA_NOTE, PARIKARA_SOURCE, parikaraGuide } from '../lib/parikaraGuide.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 import { SPEECH_NOTE, SPEECH_SOURCE, speechStyle } from '../lib/speechStyle.js'
 import { PADHIGAM_HOW, PADHIGAM_SOURCE, padhigamFor } from '../lib/padhigam.js'
 import { currentPeriod } from '../lib/dasa.js'
+import { STAR_SOURCE, starPalan } from '../lib/suyaStar.js'
 
 const N = (p) => planetName('ta', p)
 const TONE = { g: 'good', b: 'bad', m: 'mid' }
@@ -23,6 +24,7 @@ export default function SuyaSection({ chart }) {
   }, [chart, transit])
   const guide = useMemo(() => parikaraGuide(chart, moonTr), [chart, moonTr])
   const speech = useMemo(() => speechStyle(chart), [chart])
+  const star = useMemo(() => starPalan(chart), [chart])
   const padh = useMemo(() => padhigamFor(chart, chart.dasa ? currentPeriod(chart.dasa) : null), [chart])
   if (!sp) return null
   const [nature, ages, karaka] = sp.lagna
@@ -34,6 +36,25 @@ export default function SuyaSection({ chart }) {
   return (
     <section id="sec-suya" className="result-block golden suya">
       <h2 className="result-title">சுய பலன் & பரிகார வழிகாட்டி</h2>
+
+      {star && (
+        <div id="suya-star" className="gp-box">
+          <h3>குணம் – ஜன்ம நட்சத்திர பாதம் & சந்திர ராசி</h3>
+          {star.pada_ && <StarLines title={nakName('ta', star.nak) + ' ' + star.pada + '-ம் பாதம்'} row={star.pada_} />}
+          {star.rasi && <StarLines title={signName('ta', star.sign) + ' ராசி (சந்திரன்)'} row={star.rasi} />}
+          {(star.pada_?.[2] || star.rasi?.[2]) && (
+            <details className="astro-only">
+              <summary>🔒 ஜோதிடருக்கு மட்டும் (தொட்டுத் திறக்கவும்)</summary>
+              <ul className="vg-list">
+                {star.pada_?.[2] && <li className="bad"><b>பாதம்:</b> {star.pada_[2]}</li>}
+                {star.rasi?.[2] && <li className="bad"><b>ராசி:</b> {star.rasi[2]}</li>}
+              </ul>
+              <small className="muted">ஜாதகரிடம் நேரடியாகச் சொல்ல வேண்டாம்; முழு ஜாதக பலத்துடன் சேர்த்து மட்டும் பார்க்கவும். இது அச்சில் வராது.</small>
+            </details>
+          )}
+          <small className="muted">நட்சத்திரப் பாதம் சந்திரனின் நிலை. லக்னம், லக்னாதிபதி பலத்துடன் சேர்த்தே முடிவு செய்யவும். ஆதாரம்: {STAR_SOURCE}.</small>
+        </div>
+      )}
 
       {sp.db && (
         <div id="suya-db" className="gp-box">
@@ -138,5 +159,18 @@ function HymnList({ list, showHouse }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+function StarLines({ title, row }) {
+  const [g, c] = row
+  return (
+    <div className="suya-star">
+      <h4>{title}</h4>
+      <ul className="vg-list">
+        {g && <li className="good"><b>நல்ல குணம்:</b> {g}</li>}
+        {c && <li className="bad"><b>கவனிக்க:</b> {c}</li>}
+      </ul>
+    </div>
   )
 }

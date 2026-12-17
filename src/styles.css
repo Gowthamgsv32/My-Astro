@@ -2108,3 +2108,9 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
   .pop-bar b{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){body::before,.rx-fab.has{animation:none}html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:none;opacity:1;pointer-events:auto}}
+
+/* V1.96: astrologer-only folds (never printed) + star/rasi character box */
+.astro-only{margin:12px 0;border:1px dashed #b98b2f;border-radius:10px;padding:8px 12px;background:#fffaf0}
+.astro-only>summary{cursor:pointer;font-weight:700;color:#7a5200}
+.suya-star h4{margin:10px 0 4px}
+@media print{.astro-only{display:none!important}}

@@ -5,6 +5,7 @@ import { LAGNA_BHAVA } from '../lib/lagnaBhava.js'
 import { goldenPoints } from '../lib/goldenPoints.js'
 import { varudaGochara } from '../lib/varudaGochara.js'
 import { suyaPalan } from '../lib/suyaPalan.js'
+import { starPalan } from '../lib/suyaStar.js'
 import { parikaraGuide } from '../lib/parikaraGuide.js'
 import { speechStyle } from '../lib/speechStyle.js'
 import { natalRahuKetu } from '../lib/rahuKetuDialogue.js'
@@ -42,6 +43,7 @@ export default function AllPalanSection({ chart }) {
   const gp = useMemo(() => goldenPoints(chart), [chart])
   const vg = useMemo(() => varudaGochara(chart, transit), [chart, transit])
   const sp = useMemo(() => suyaPalan(chart, transit), [chart, transit])
+  const star = useMemo(() => starPalan(chart), [chart])
   const pg = useMemo(() => parikaraGuide(chart).filter((g) => g.id !== 'kula'), [chart])
   const speech = useMemo(() => speechStyle(chart), [chart])
   const rahu = useMemo(() => (rt ? rahuLayer(chart, rt, { age: age(chart) }) : null), [chart, rt])
@@ -105,10 +107,22 @@ export default function AllPalanSection({ chart }) {
           </div>
         )}
 
+        {star && (star.pada_ || star.rasi) && (
+          <div className="cp-box">
+            <h3><Go sec="sec-suya" anchor="suya-star">குணம் – {nakName('ta', star.nak)} {star.pada}-ம் பாதம் · {signName('ta', star.sign)} ராசி</Go></h3>
+            <ul>
+              {star.pada_?.[0] && <li className="ap-good"><b>பாதம்:</b> {star.pada_[0]}</li>}
+              {star.pada_?.[1] && <li className="ap-bad"><b>பாதம் – கவனிக்க:</b> {star.pada_[1]}</li>}
+              {star.rasi?.[0] && <li className="ap-good"><b>ராசி:</b> {star.rasi[0]}</li>}
+              {star.rasi?.[1] && <li className="ap-bad"><b>ராசி – கவனிக்க:</b> {star.rasi[1]}</li>}
+            </ul>
+          </div>
+        )}
+
         {gp.length > 0 && (
           <div className="cp-box">
-            <h3><Go sec="sec-golden" anchor="gp-points">நெத்தியடி பலன்கள் ({gp.length})</Go></h3>
-            <ul>{gp.filter((p) => p.cat === 'குணம்').slice(0, 8).concat(gp.filter((p) => p.cat !== 'குணம்' && p.cat !== 'கவனம்').slice(0, 4)).map((p) => <li key={p.n + p.text}>{p.cat === 'குணம்' && <b>குணம்: </b>}{p.text}</li>)}</ul>
+            <h3><Go sec="sec-golden" anchor="gp-points">நெத்தியடி பலன்கள் ({gp.filter((p) => p.cat !== 'அந்தரங்கம்').length})</Go></h3>
+            <ul>{gp.filter((p) => p.cat === 'குணம்').slice(0, 8).concat(gp.filter((p) => p.cat !== 'குணம்' && p.cat !== 'கவனம்' && p.cat !== 'அந்தரங்கம்').slice(0, 4)).map((p) => <li key={p.n + p.text}>{p.cat === 'குணம்' && <b>குணம்: </b>}{p.text}</li>)}</ul>
           </div>
         )}
 

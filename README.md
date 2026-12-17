@@ -92,6 +92,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V1.93: Smoother scrolling and a cleaner mobile UI. Each scroll start used to restyle the whole page (~50–85 ms jank); now about 5 ms. No glass-blur on the sticky bars on phones, and the background aurora is still. Floating buttons hide while scrolling down. The popup header is solid with a one-line title and no duplicate heading. Section tiles on phones are now a compact list.
 - V1.94: The footer shows the real storage mode: "Cloud sync (encrypted) + device copy" when signed in to the cloud, otherwise "stored on this device only".
 - V1.95: Golden points re-audited against all PDFs. About 215 more chart rules: Part 1 handwritten notes re-read (about 100 points), plus Parts 2–5 points that had been skipped. They include birth-hora character, navamsa-lagna marriage points, gandanta and dasa-based points. Character (குணம்) points are shown first, also in முழு பலன். Sensitive family-loss and fidelity points sit under a softened, astrologer-only 'கவனம்' heading.
+- V1.96: சுய பலன் – ஜன்ம நட்சத்திர பாத பலன் (108) & சந்திர ராசி பலன் (12), முழு பலனில் குணச் சுருக்கம்; அந்தரங்க / கருக்கலைப்பு குறிப்புகள் 🔒 ஜோதிடருக்கு மட்டும் (மடித்து வைக்கப்பட்டு, அச்சில் வராது).
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
