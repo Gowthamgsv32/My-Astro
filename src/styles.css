@@ -2114,3 +2114,10 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .astro-only>summary{cursor:pointer;font-weight:700;color:#7a5200}
 .suya-star h4{margin:10px 0 4px}
 @media print{.astro-only{display:none!important}}
+/* V1.97 ஆரோக்கியம் */
+.health .hl-doc{background:#fff4f0;border:1px solid #f0c4b4;border-radius:10px;padding:.55rem .75rem;font-size:.92rem;margin:.4rem 0 .8rem}
+.health h4{margin:.7rem 0 .3rem;font-size:.95rem}
+.hl-table{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.88rem}
+.hl-table th,.hl-table td{border-bottom:1px solid rgba(0,0,0,.08);padding:.3rem .4rem;text-align:left;vertical-align:top}
+.hl-table th{white-space:nowrap}
+@media (max-width:600px){.hl-table{display:block;overflow-x:auto}}

@@ -420,3 +420,5 @@ html[data-theme=dark] .suya-hymns li{background:rgba(201,162,39,.12);border-left
 html[data-theme=dark] .pop-bar{background:#0f0a24!important}
 /* V1.96 */
 html[data-theme=dark] .astro-only{background:#2a2110;border-color:#8a6a2a}html[data-theme=dark] .astro-only>summary{color:#f2c46b}
+html[data-theme=dark] .health .hl-doc{background:#2a1a16;border-color:#7a3f2e;color:#f3d6cc}
+html[data-theme=dark] .hl-table th,html[data-theme=dark] .hl-table td{border-color:rgba(255,255,255,.1)}
