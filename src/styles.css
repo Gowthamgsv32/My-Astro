@@ -2121,3 +2121,20 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .hl-table th,.hl-table td{border-bottom:1px solid rgba(0,0,0,.08);padding:.3rem .4rem;text-align:left;vertical-align:top}
 .hl-table th{white-space:nowrap}
 @media (max-width:600px){.hl-table{display:block;overflow-x:auto}}
+/* V1.98 பொதுப் புள்ளிகள் */
+.common-pts .cm-top{background:#fff8e6;border:1px solid #ecd28f;border-radius:10px;padding:.55rem .75rem;margin:.5rem 0}
+.common-pts .cm-top a{color:inherit;font-weight:600}
+.common-pts .cm-sort{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0 .7rem}
+.common-pts .cm-sort button{border:1px solid #c9b48a;background:transparent;border-radius:999px;padding:.3rem .8rem;font:inherit;font-size:.88rem;cursor:pointer}
+.common-pts .cm-sort button.on{background:#8a5a12;color:#fff;border-color:#8a5a12}
+.cm-topic{border:1px solid rgba(0,0,0,.1);border-left:4px solid #c9b48a;border-radius:10px;margin:.45rem 0;padding:.15rem .7rem;background:#fff}
+.cm-topic.bad{border-left-color:#c0392b}.cm-topic.good{border-left-color:#2e8b57}
+.cm-topic summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;padding:.5rem 0;list-style:none}
+.cm-topic summary::-webkit-details-marker{display:none}
+.cm-label{font-weight:700}.cm-count{font-weight:700;color:#8a5a12}
+.cm-chip{font-size:.78rem;border-radius:999px;padding:.1rem .55rem;background:#eee}
+.cm-chip.bad{background:#fde3df;color:#a12d20}.cm-chip.good{background:#dff3e7;color:#1f6b42}
+.cm-split{font-size:.82rem;margin-left:auto}.cm-split i{font-style:normal;margin-left:.4rem}
+.cm-split .bad,.cm-where .bad{color:#b03a2e}.cm-split .good,.cm-where .good{color:#2a7a4c}
+.cm-where{font-size:.9rem;line-height:1.7}
+.cm-src{color:#7a6a50;font-weight:600}

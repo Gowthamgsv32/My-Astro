@@ -3,6 +3,7 @@ export const SECTIONS = [
   ['sec-quick', ['முதல் பார்வை பலன்', 'Quick Reading'], () => true, 'M13 2L4 14h7l-1 8 9-12h-7z', 'வாடிக்கையாளரிடம் முதலில் சொல்ல'],
   ['sec-solve', ['பிரச்சனை → தீர்வு', 'Problem → Solution'], (c) => Number.isInteger(c.ascSign), 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z', 'காரணம், நல்ல காலம், 3 அடுக்கு தீர்வு'],
   ['sec-all', ['முழு பலன் – ஒரே இடத்தில்', 'All Palan'], (c) => Number.isInteger(c.ascSign) && !!c.panchang, 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'கோச்சாரம், முடக்கு, திதி சூன்யம், திருமணம், உறவுகள் – எல்லாம் சேர்ந்து'],
+  ['sec-common', ['பொதுப் புள்ளிகள்', 'Common Points'], (c) => Number.isInteger(c.ascSign), 'M4 6h16M4 12h10M4 18h6M18 14l2 2 4-4', 'எல்லாப் பலனிலும் திரும்ப வரும் தலைப்பு, எத்தனை முறை, எங்கே'],
   ['sec-golden', ['நெத்தியடி பலன்கள்', 'Golden Points'], (c) => Number.isInteger(c.ascSign), 'M12 2l3 6 6 1-4.5 4.4 1 6.6L12 17l-5.5 3 1-6.6L3 9l6-1z', 'கிரக நிலைக்கு நேரடி பலன், வருட கிரக கோச்சாரம்'],
   ['sec-suya', ['சுய பலன் & பரிகாரம்', 'Self Palan & Remedies'], (c) => Number.isInteger(c.ascSign), 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5', 'தசா புத்தி, கிரக பாவ, கோசார, லக்ன பலன் + பிரச்சனை வாரியான பரிகாரம்'],
   ['sec-health', ['ஆரோக்கியம்', 'Health'], (c) => Number.isInteger(c.ascSign), 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10zM12 8v6M9 11h6', 'நோய் எதிர்ப்பு, உடல் பாகம், நோய் காலம், மருந்து நேரம்'],
@@ -31,7 +32,7 @@ export const SECTIONS = [
 
 /** Tile groups for the result page (every section belongs to one). */
 export const SECTION_GROUPS = [
-  ['முக்கிய பலன்', ['sec-quick', 'sec-solve', 'sec-kelvi', 'sec-all', 'sec-golden', 'sec-suya', 'sec-health', 'sec-combined']],
+  ['முக்கிய பலன்', ['sec-quick', 'sec-solve', 'sec-kelvi', 'sec-all', 'sec-common', 'sec-golden', 'sec-suya', 'sec-health', 'sec-combined']],
   ['கோச்சாரம் & தசை', ['sec-gochara', 'sec-rahu', 'sec-dasa']],
   ['கர்மா, திதி & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-temple', 'sec-nakw', 'sec-rx', 'sec-remedy']],
   ['ஜாதக விவரம்', ['sec-charts', 'sec-planets', 'sec-basic', 'sec-dosha', 'sec-kp', 'sec-palan']],

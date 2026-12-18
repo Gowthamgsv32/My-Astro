@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import { panchangNow } from '../lib/astro.js'
 import {
-  AMIRTHA, DOCTOR_NOTE, HEALTH_SOURCE, ONSET_DAYS, ONSET_HARD, PLANET_BODY, SIGN_BODY, STAR_AGES, STAR_HEALTH,
+  AMIRTHA, DOCTOR_NOTE, NADI_SINGLE, HEALTH_SOURCE, ONSET_DAYS, ONSET_HARD, PLANET_BODY, SIGN_BODY, STAR_AGES, STAR_HEALTH,
   SURGERY_NOTE, TREAT_SPECIAL, TREAT_STARS, amirthaWindow, healthReading,
 } from '../lib/health.js'
 
@@ -69,6 +69,7 @@ export default function HealthSection({ chart }) {
           <ul className="vg-list">{r.combos.map((x) => <li key={x.ps.join()} className="bad"><b>{x.ps.map(N).join(' + ')}</b> ({x.house}-ம் பாவம்): {x.text}</li>)}</ul>
         </div>
       )}
+      {r.treat?.length > 0 && <p className="hl-doc">🌿 நாடி முறைப்படி துணை சிகிச்சை: {r.treat.map(([p, t]) => `${N(p)} 6-ம் இட சம்பந்தம் → ${t}`).join(' · ')} (முக்கிய மருத்துவத்துடன் சேர்த்து, மருத்துவர் ஆலோசனைப்படி).</p>}
 
       <div id="hl-time" className="gp-box">
         <h3>நோய் வரும் / விலகும் காலம்</h3>
@@ -137,7 +138,7 @@ export default function HealthSection({ chart }) {
         </table>
         <table className="hl-table">
           <tbody>
-            {Object.entries(PLANET_BODY).map(([p, v]) => <tr key={p}><th>{N(p)}</th><td>{v[0]}</td><td>{v[1]}</td><td>💎 {v[3]}</td></tr>)}
+            {Object.entries(PLANET_BODY).map(([p, v]) => <tr key={p}><th>{N(p)}</th><td>{v[0]}</td><td>{v[1]}<br /><small>நாடி: {NADI_SINGLE[p]}</small></td><td>💎 {v[3]}</td></tr>)}
           </tbody>
         </table>
         <p>ரோகாதிபதி ரத்தினம் (இந்த லக்னத்துக்கு): <b>{ro.gem}</b> – நோய் தந்த கிரக ரத்தினத்துடன் சேர்த்து, ஜோதிட ஆலோசனைப்படி மட்டும்; நோய் தணிந்ததும் கழற்றலாம் என்பது மரபு.</p>

@@ -4,6 +4,7 @@ import AllPalanSection from './AllPalanSection.jsx'
 import GoldenSection from './GoldenSection.jsx'
 import SuyaSection from './SuyaSection.jsx'
 import HealthSection from './HealthSection.jsx'
+import CommonPointsSection from './CommonPointsSection.jsx'
 import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
 import DasaSection from './DasaSection.jsx'
@@ -100,6 +101,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <QuickReadingSection chart={chart} name={heroName} lang={lang} />
           <ProblemSolverSection chart={chart} name={heroName} customer={customer} onAddNote={call.onAddNote} />
           <AllPalanSection chart={chart} />
+          <CommonPointsSection key={'cm-' + (chart.utc || 'manual')} chart={chart} />
           <GoldenSection chart={chart} />
           <SuyaSection chart={chart} />
           <HealthSection key={'hl-' + (chart.utc || 'manual')} chart={chart} />
