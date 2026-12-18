@@ -56,12 +56,18 @@ export function judgeDay(day, eventKey, person) {
   const why = []
   let score = 3 + (shukla ? 3 : 1) + (ev.days.great.includes(day.weekday) ? 2 : 1)
   if (BAD_YOGA.includes(day.rise.yoga)) { score -= 2; why.push('யோகம் சாதகமில்லை') } else score += 1
+  if (eventKey === 'marriage') {
+    // பஞ்ச அம்ச நாடி திருமண நாள் விதிகள்: kept as cautions, not hard rejects
+    if (day.weekday === 0) { score -= 1; why.push('நாடி நூல்: ஞாயிறு ஆகாது') }
+    if (shukla && n === 15) { score -= 1; why.push('நாடி நூல்: பௌர்ணமி ஆகாது') }
+  }
   let tara = null
   if (person) {
     if (day.rise.moonSign === (person.moonSign + 7) % 12) return null // சந்திராஷ்டமம்
     tara = taraOf(person.nakshatra, pickStar)
     if ([3, 5, 7].includes(tara)) return null
     if ([2, 4, 6, 8, 9].includes(tara)) { score += 2; why.push('தாரா பலம் உண்டு') }
+    if (eventKey === 'marriage' && tara === 1) { score -= 1; why.push('ஜென்ம / அனு / திரி ஜென்ம நட்சத்திர நாள் – திருமணம் வேண்டாம்') }
   }
   // first auspicious hora in the morning that is clear of ராகு காலம் / எமகண்டம்
   const night = new Date(Date.parse(day.sunset) + 12 * 3600000).toISOString()

@@ -17,6 +17,7 @@ import { healthReading } from './health.js'
 import { houseSummary } from './kelvi.js'
 import { speechStyle } from './speechStyle.js'
 import { parikaraGuide } from './parikaraGuide.js'
+import { nadiMarriagePoints } from './nadiMarriage.js'
 
 // [section id, Tamil name, function(chart, transit) → anything with Tamil strings]
 const SOURCES = [
@@ -35,6 +36,7 @@ const SOURCES = [
   ['sec-karma', 'கர்மா / முடக்கு', (c) => (c.panchang ? karmaAnalysis(c) : null)],
   ['sec-all', 'திருமணம் (7-ம் அதிபதி)', (c) => seventhLordMarriage(c)],
   ['sec-health', 'ஆரோக்கியம்', (c) => { const h = healthReading(c); return h && [h.points, h.planetLines, h.combos, h.spouse] }],
+  ['sec-nadimar', 'திருமண நாடி', (c) => nadiMarriagePoints(c).filter((p) => !p.private).map((p) => p.text)],
   ['sec-kelvi', 'பாவ சுருக்கம்', (c) => houseSummary(c)],
 ]
 

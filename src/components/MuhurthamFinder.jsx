@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { sunriseDays } from '../lib/astro.js'
 import { EVENTS, findMuhurtham } from '../lib/muhurtham.js'
+import { WEDDING_DAY_RULES } from '../lib/nadiMarriage.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { TAMIL_MONTHS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 import { taraLabel } from '../lib/nakshatraWorship.js'
@@ -54,6 +55,12 @@ export default function MuhurthamFinder({ loc, chart, lang = 'ta' }) {
           <label className="mu-mine"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {chart.name || 'ஜாதகர்'} ({nakName(lang, chart.panchang.nakshatra)}, {signName(lang, chart.positions.Moon.sign)}) – தாரா பலம், சந்திராஷ்டமம் சேர்த்து</label>
         )}
       </div>
+      {event === 'marriage' && (
+        <details className="mu-rules">
+          <summary>திருமண நாள் விதிகள் – நாடி நூல் [{WEDDING_DAY_RULES.length}]</summary>
+          <ol>{WEDDING_DAY_RULES.map((r) => <li key={r}>{r}</li>)}</ol>
+        </details>
+      )}
       {!found ? <p className="hint">நாட்களைக் கணிக்கிறது…</p> : !found.length ? <p className="mu-empty">இந்தக் காலத்தில் எல்லா விதிகளும் பொருந்தும் நாள் இல்லை – காலத்தை நீட்டிப் பாருங்கள்.</p> : (
         <>
           <p className="mu-count"><b>{found.length}</b> நல்ல நாட்கள் · ★ அதிகம் = அதிக பொருத்தம்</p>

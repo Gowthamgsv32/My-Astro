@@ -429,3 +429,8 @@ html[data-theme=dark] .cm-count{color:#f2c46b}html[data-theme=dark] .cm-src{colo
 html[data-theme=dark] .cm-chip{background:#333}html[data-theme=dark] .cm-chip.bad{background:#4a1f1a;color:#ffb3a8}html[data-theme=dark] .cm-chip.good{background:#173a27;color:#9fe3bd}
 html[data-theme=dark] .common-pts .cm-sort button{border-color:#7a5f2a;color:#eee}html[data-theme=dark] .common-pts .cm-sort button.on{background:#c08a2c;color:#111}
 html[data-theme=dark] .cm-split .bad,html[data-theme=dark] .cm-where .bad{color:#ff9a8c}html[data-theme=dark] .cm-split .good,html[data-theme=dark] .cm-where .good{color:#8fe0b3}
+
+/* V1.99 திருமண நாடி விதிகள் */
+html[data-theme=dark] .nadimar .nm-topic { color: #f0b98a; }
+html[data-theme=dark] .nadimar .nm-table tr.good td { background: #1f3a28; }
+html[data-theme=dark] .mu-rules { background: #2a2418; border-color: #7a6440; }

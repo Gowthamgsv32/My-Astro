@@ -2138,3 +2138,13 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .cm-split .bad,.cm-where .bad{color:#b03a2e}.cm-split .good,.cm-where .good{color:#2a7a4c}
 .cm-where{font-size:.9rem;line-height:1.7}
 .cm-src{color:#7a6a50;font-weight:600}
+
+/* V1.99 திருமண நாடி விதிகள் */
+.nadimar .nm-topic { margin: .6rem 0 .2rem; font-size: .95rem; color: #8a3b12; }
+.nadimar .nm-table tr.good td { background: #e9f7ec; font-weight: 600; }
+.nadi-pair { margin-top: 1rem; }
+.nadi-pair h3 { margin: .8rem 0 .3rem; font-size: 1rem; }
+.nadi-pair .nm-sum { font-weight: 700; }
+.mu-rules { margin: .5rem 0 .8rem; padding: .4rem .7rem; border: 1px dashed #c9a36b; border-radius: 8px; background: #fffaf0; }
+.mu-rules summary { cursor: pointer; font-weight: 700; }
+.mu-rules ol { margin: .4rem 0 0 1.2rem; padding: 0; line-height: 1.6; }

@@ -3,6 +3,7 @@ import { calculateChart, nakshatras, names, signs } from '../lib/astro.js'
 import { computeDoshas } from '../lib/dosha.js'
 import { AVERAGE, BAD, GOOD, computePorutham, rasiOf } from '../lib/porutham.js'
 import { starsForName } from '../lib/nameStar.js'
+import { NADI_MARRIAGE_NOTE, nadiPairRules, nadiStarRules } from '../lib/nadiMarriage.js'
 import { ClearableInput, DateSelects, PlaceField, TimeSelects, birthDateTime, formFieldsFrom, placeFromItem } from './fields.jsx'
 
 const emptyPerson = {
@@ -174,6 +175,37 @@ function doshaCompare(boyChart, girlChart) {
   return [row('chevvai', 'செவ்வாய் தோஷம்'), row('rahuKetu', 'ராகு – கேது (சர்ப்ப) தோஷம்')]
 }
 
+const RANK = { bad: 0, note: 1, good: 2 }
+const TONE = { bad: 'none', note: 'madhyamam', good: 'uttamam' }
+
+/** பஞ்ச அம்ச நாடி விதிகள்: star rules always, chart rules when both birth details are given. */
+function NadiBlock({ result }) {
+  const star = result.nadiStar || [], pair = result.nadiPair
+  const list = (l) => [...l].sort((a, b) => RANK[a.tone] - RANK[b.tone])
+  const count = (l, t) => l.filter((x) => x.tone === t).length
+  const all = [...star, ...(pair || [])]
+  return (
+    <div id="porutham-nadi" className="nadi-pair">
+      <h2 className="result-title">நாடி பொருத்த விதிகள்</h2>
+      <p className="nm-sum">ஆகாது [{count(all, 'bad')}] · கவனம் [{count(all, 'note')}] · சாதகம் [{count(all, 'good')}]</p>
+      <h3>நட்சத்திர விதிகள்</h3>
+      <ul className="vg-list">{list(star).map((x) => <li key={x.text} className={x.tone}>{x.text}</li>)}</ul>
+      {pair ? (
+        <>
+          <h3>கிரக மேல் கிரகம் (பெண் கிரகம் நின்ற ராசியில் ஆண் கிரகம்) [{pair.filter((x) => x.group === 'overlay').length}]</h3>
+          <table className="porutham-table">
+            <tbody>{list(pair.filter((x) => x.group === 'overlay')).map((x) => <tr key={x.text} className={TONE[x.tone]}><td>{x.text}</td></tr>)}</tbody>
+          </table>
+          <h3>குறுக்கு விதிகள் [{pair.filter((x) => x.group === 'cross').length}]</h3>
+          <ul className="vg-list">{list(pair.filter((x) => x.group === 'cross')).map((x) => <li key={x.text} className={x.tone}>{x.text}</li>)}</ul>
+          {!pair.length && <p>இந்த நூலின் கிரக விதிகள் எதுவும் பொருந்தவில்லை.</p>}
+        </>
+      ) : <p className="hint">இருவருக்கும் பிறப்பு விவரம் கொடுத்தால் கிரக மேல் கிரகம், 7 / 10-ம் அதிபதி குறுக்கு விதிகளும் காட்டப்படும்.</p>}
+      <p className="hint">{NADI_MARRIAGE_NOTE}</p>
+    </div>
+  )
+}
+
 export default function PoruthamTab({ hidden, customers, notify }) {
   const [boy, setBoy] = useState(emptyPerson)
   const [girl, setGirl] = useState(emptyPerson)
@@ -185,7 +217,7 @@ export default function PoruthamTab({ hidden, customers, notify }) {
     try {
       const [b, g] = [await resolve(boy, 'மணமகன்'), await resolve(girl, 'மணமகள்')]
       const p = computePorutham(g, b)
-      setResult({ boy: b, girl: g, ...p, doshas: b.chart && g.chart ? doshaCompare(b.chart, g.chart) : null })
+      setResult({ boy: b, girl: g, ...p, doshas: b.chart && g.chart ? doshaCompare(b.chart, g.chart) : null, nadiStar: nadiStarRules(g, b), nadiPair: b.chart && g.chart ? nadiPairRules(g.chart, b.chart) : null })
       setTimeout(() => document.getElementById('porutham-result')?.scrollIntoView({ behavior: 'smooth' }), 50)
     } catch (e) {
       notify(e.message, true)
@@ -248,6 +280,8 @@ export default function PoruthamTab({ hidden, customers, notify }) {
               ))}
             </tbody>
           </table>
+
+          <NadiBlock result={result} />
 
           {result.doshas ? (
             <>

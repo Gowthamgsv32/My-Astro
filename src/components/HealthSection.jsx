@@ -4,6 +4,7 @@ import { panchangNow } from '../lib/astro.js'
 import {
   AMIRTHA, DOCTOR_NOTE, NADI_SINGLE, HEALTH_SOURCE, ONSET_DAYS, ONSET_HARD, PLANET_BODY, SIGN_BODY, STAR_AGES, STAR_HEALTH,
   SURGERY_NOTE, TREAT_SPECIAL, TREAT_STARS, amirthaWindow, healthReading,
+  GRAHA_SAKTHI, SAKTHI_CAUSES, SAKTHI_NOTE, SAKTHI_STEPS, weakForSakthi,
 } from '../lib/health.js'
 
 const N = (p) => planetName('ta', p)
@@ -24,6 +25,7 @@ export default function HealthSection({ chart }) {
   const star = Number.isInteger(moonNak) ? STAR_HEALTH[moonNak] : null
   const amr = today ? amirthaWindow(today.nakshatra, today.sunrise) : null
   const ro = r.roga
+  const weak = weakForSakthi(chart)
   return (
     <section id="sec-health" className="result-block golden health">
       <h2 className="result-title">ஆரோக்கியம் – மருத்துவ ஜோதிடம்</h2>
@@ -128,6 +130,24 @@ export default function HealthSection({ chart }) {
         )}
         <small className="muted">{SURGERY_NOTE} அவசர நிலையில் (பாம்புக்கடி, விபத்து) அமிர்த நாழிகைக்குக் காத்திருக்க வேண்டாம்; உடனே மருத்துவம்.</small>
       </div>
+
+      <details id="hl-sakthi" className="gp-box">
+        <summary>🧘 கிரக சக்தி தியானம் – துணை முறை{weak.length ? ` (பலம் குறைந்த கிரகம் [${weak.length}])` : ''}</summary>
+        <p className="hl-doc">⚕️ {SAKTHI_NOTE}</p>
+        {weak.length > 0 ? (
+          <table className="hl-table">
+            <thead><tr><th>கிரகம்</th><th>ஏன்</th><th>தொடர்புடைய உறுப்பு</th><th>விரல்</th></tr></thead>
+            <tbody>{weak.map((w) => <tr key={w.planet}><th>{N(w.planet)}</th><td>{w.why.join(', ')}</td><td>{GRAHA_SAKTHI[w.planet][0]}</td><td>{GRAHA_SAKTHI[w.planet][2]}</td></tr>)}</tbody>
+          </table>
+        ) : <p>லக்னப்படி நீசம் / அஸ்தமனம் / 6-8-12 கிரகம் இல்லை.</p>}
+        <p><b>நூல் சொல்லும் காரணம்:</b> {SAKTHI_CAUSES.join(' · ')}.</p>
+        <p><b>செய்முறை:</b></p>
+        <ol>{SAKTHI_STEPS.map((x) => <li key={x}>{x}</li>)}</ol>
+        <table className="hl-table">
+          <thead><tr><th>கிரகம்</th><th>உறுப்பு</th><th>பலன்</th><th>விரல்</th></tr></thead>
+          <tbody>{Object.entries(GRAHA_SAKTHI).map(([p, v]) => <tr key={p}><th>{p === 'Rahu' ? 'ராகு / கேது' : N(p)}</th><td>{v[0]}</td><td>{v[1]}</td><td>{v[2]}</td></tr>)}</tbody>
+        </table>
+      </details>
 
       <details className="gp-box">
         <summary>அடிப்படை: ராசி, கிரகம் → உடல் பாகம் & நோய் (குறிப்பு அட்டவணை)</summary>

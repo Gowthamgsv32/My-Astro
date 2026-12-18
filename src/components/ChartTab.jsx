@@ -4,6 +4,7 @@ import AllPalanSection from './AllPalanSection.jsx'
 import GoldenSection from './GoldenSection.jsx'
 import SuyaSection from './SuyaSection.jsx'
 import HealthSection from './HealthSection.jsx'
+import NadiMarriageSection from './NadiMarriageSection.jsx'
 import CommonPointsSection from './CommonPointsSection.jsx'
 import BasicDetails from './BasicDetails.jsx'
 import BirthForm from './BirthForm.jsx'
@@ -105,6 +106,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <GoldenSection chart={chart} />
           <SuyaSection chart={chart} />
           <HealthSection key={'hl-' + (chart.utc || 'manual')} chart={chart} />
+          <NadiMarriageSection key={'nm-' + (chart.utc || 'manual')} chart={chart} />
           <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
           <RxSection chart={chart} />
           <GocharaSection chart={chart} lang={lang} />
