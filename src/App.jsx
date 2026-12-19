@@ -5,7 +5,7 @@ import { isLocked, logout } from './lib/lock.js'
 import ChartTab from './components/ChartTab.jsx'
 import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
 import { AgathiyarEmblem, Thunai } from './components/Emblems.jsx'
-import { sectionsFor } from './lib/sections.js'
+import { SECTION_GROUPS, sectionsFor } from './lib/sections.js'
 import KarakaTab from './components/KarakaTab.jsx'
 import KnowledgeTab from './components/KnowledgeTab.jsx'
 import PanchangTab from './components/PanchangTab.jsx'
@@ -24,20 +24,22 @@ import { CloudButton } from './components/CloudGate.jsx'
 import { onCloud, schedule as cloudSchedule, getConfig as cloudConfig, session as cloudSession } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V2.07'
+const VERSION = 'V2.08'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
-  ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+  ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
   ['babyname', 'குழந்தை பெயர் எழுத்து', 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 21v-3a6 6 0 0 1 12 0v3M9 15h6'],
   ['karaka', 'காரகத்துவம்', 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8zM5 21h14'],
   ['pakshi', 'பஞ்சபட்சி', 'M3 14c3-1 5-4 6-7 2 2 5 2 7 0l2-2 3 1-2 3c0 5-4 9-9 9H5zM14 8h.01'],
-  ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
-  ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
   ['customers', 'வாடிக்கையாளர் பதிவேடு', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6'],
+  ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
+  ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
   ['knowledge', 'PDF Knowledge', 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5'],
 ]
+// Sidebar headings: the tab that starts each group.
+const TAB_HEAD = { chart: 'ஆலோசனை', babyname: 'கருவிகள்', customers: 'பதிவுகள் & அறிவு' }
 const asset = (file) => `${import.meta.env.BASE_URL}${file}`
 
 // Tabs whose props do not change while typing in the birth form: skip re-rendering them on each key.
@@ -329,15 +331,28 @@ export default function App() {
         <nav aria-label="Sections" className="side-nav">
           {TABS.filter(([id]) => id !== 'pakshi' || !ppHidden).map(([id, label, icon]) => (
             <div key={id} className="side-group">
+              {TAB_HEAD[id] && <span className="side-head">{TAB_HEAD[id]}</span>}
               <button className={tab === id ? 'selected' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => goTab(id)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}
                 {id === 'customers' && due > 0 && <span className="side-badge" title="இன்று கவனிக்க வேண்டியவை">{due}</span>}
               </button>
               {id === 'chart' && chart && (
                 <div className="side-sub">
-                  {sectionsFor(chart).map(([sid, sl]) => (
-                    <a key={sid} href={`#${sid}`} className={openSec === sid ? 'active' : ''} onClick={(e) => { e.preventDefault(); openSection(sid) }}>{sl[0]}</a>
-                  ))}
+                  {(() => {
+                    const have = Object.fromEntries(sectionsFor(chart).map((x) => [x[0], x]))
+                    return SECTION_GROUPS.map(([g, ids]) => {
+                      const list = ids.filter((sid) => have[sid])
+                      if (!list.length) return null
+                      return (
+                        <div key={g} className="side-step">
+                          <span className="side-step-title">{g}</span>
+                          {list.map((sid) => (
+                            <a key={sid} href={`#${sid}`} className={openSec === sid ? 'active' : ''} onClick={(e) => { e.preventDefault(); openSection(sid) }}>{have[sid][1][0]}</a>
+                          ))}
+                        </div>
+                      )
+                    })
+                  })()}
                   <div className="view-switch" role="group" aria-label="காட்சி முறை">
                     <button type="button" className={view === 'popup' ? 'on' : ''} onClick={() => setView('popup')}>Popup</button>
                     <button type="button" className={view === 'scroll' ? 'on' : ''} onClick={() => setView('scroll')}>முழு பக்கம்</button>

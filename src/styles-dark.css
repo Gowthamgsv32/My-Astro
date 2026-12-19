@@ -454,3 +454,8 @@ html[data-theme=dark] .kpe-list button span,html[data-theme=dark] .bt-ages{color
 html[data-theme=dark] .kpe-list button.on,html[data-theme=dark] .kpe-list button:hover{background:#3a2f1c;border-color:#b8862e}
 html[data-theme=dark] .kpe-pick{background:#262019;border-color:#b8862e}
 html[data-theme=dark] .bt-grid .bt-box{border-color:#3a3f4a}
+html[data-theme=dark] .consult-guide{background:#231d12;border-color:#8a6a2a}
+html[data-theme=dark] .consult-guide h3{color:#f2c46b}
+html[data-theme=dark] .cg-steps a{background:#2a2418;color:#f0dcae;border-color:#8a6a2a}
+html[data-theme=dark] .cg-steps a:hover{background:#3a2f1c}
+html[data-theme=dark] .cg-hint{background:#231d12;border-left-color:#b8862e}

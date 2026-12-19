@@ -33,14 +33,34 @@ export const SECTIONS = [
   ['sec-remedy', ['எளிய பரிகாரங்கள்', 'Simple Remedies'], () => true, 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', '100 எளிய + பளிச் பரிகாரங்கள்'],
 ]
 
-/** Tile groups for the result page (every section belongs to one). */
-export const SECTION_GROUPS = [
-  ['முக்கிய பலன்', ['sec-quick', 'sec-solve', 'sec-kelvi', 'sec-all', 'sec-common', 'sec-golden', 'sec-suya', 'sec-health', 'sec-nadimar', 'sec-combined']],
-  ['கோச்சாரம் & தசை', ['sec-gochara', 'sec-rahu', 'sec-dasa']],
-  ['கர்மா, திதி & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-vidhi', 'sec-temple', 'sec-nakw', 'sec-rx', 'sec-remedy']],
-  ['ஜாதக விவரம்', ['sec-charts', 'sec-planets', 'sec-basic', 'sec-dosha', 'sec-ganitham', 'sec-kp', 'sec-palan']],
-  ['காரகத்துவம் & டிப்ஸ்', ['sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-tips']],
+/**
+ * பலன் சொல்லும் வழிமுறை – the result page in consultation order.
+ * [title, section ids, what to look at, what to say]
+ */
+export const CONSULT_STEPS = [
+  ['ஜாதகம் சரிபார்', ['sec-charts', 'sec-basic', 'sec-planets', 'sec-ganitham'],
+    'கட்டம், லக்னம், நட்சத்திரம் சரியா? பிறந்த நேரம் உறுதியில்லை என்றால் லக்னம் மாறுகிறதா என்று பாருங்கள்.',
+    'முதலில் கடந்த கால நிகழ்வு ஒன்றிரண்டு (படிப்பு, திருமண வருடம், பெரிய மாற்றம்) கேட்டு, தசா புக்தியுடன் ஒத்துப் போகிறதா என்று உறுதி செய்யுங்கள்.'],
+  ['ஜாதகர் யார் – குணம்', ['sec-quick', 'sec-palan', 'sec-golden', 'sec-common'],
+    'லக்னம், ராசி, நட்சத்திரம், பிறந்த திதி / கிழமை சொல்லும் குணம்; பல இடங்களில் திரும்ப வரும் பொதுப் புள்ளிகள்.',
+    '3–4 குணங்களைச் சொல்லுங்கள் ("நீங்கள் … மாதிரி இருப்பீர்கள்"). பொருந்தினால் நம்பிக்கை வரும்; பொருந்தாததை விட்டுவிடுங்கள்.'],
+  ['கிரக பலம், யோகம், தோஷம்', ['sec-combined', 'sec-dosha', 'sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-kp'],
+    'எந்த கிரகம் வலு, எது பலவீனம்; எந்த பாவம் நல்லது; யோகம் / தோஷம்.',
+    'பலமான இடங்களை முதலில் சொல்லுங்கள், பிறகு கவனிக்க வேண்டியவை. "தோஷம்" என்று பயமுறுத்தாமல், "இந்த விஷயத்தில் கவனம்" என்று சொல்லுங்கள்.'],
+  ['இப்போது என்ன காலம்', ['sec-dasa', 'sec-gochara', 'sec-rahu', 'sec-all', 'sec-vidhi'],
+    'நடப்பு தசா – புக்தி யாருடையது, அந்த கிரகம் ஜாதகத்தில் எப்படி; கோச்சார சனி, குரு, ராகு.',
+    '"இப்போது … தசை, … புக்தி நடக்கிறது; இது … வரை" – நல்ல காலம் எப்போது தொடங்கும் என்ற தேதியோடு சொல்லுங்கள்.'],
+  ['வந்த கேள்விக்குப் பதில்', ['sec-kelvi', 'sec-solve', 'sec-nadimar', 'sec-health', 'sec-suya'],
+    'வாடிக்கையாளர் கேட்ட விஷயம் (திருமணம், வேலை, பணம், உடல்நலம்) – அதற்கான பாவம், தசா, கோச்சாரம்.',
+    'கேள்விக்கு நேரடியான பதில்: "ஆம் / தாமதம் / இந்தக் காலத்தில்" + காரணம் ஒரு வரியில்.'],
+  ['காரணம் (கர்மா) & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-rx', 'sec-remedy', 'sec-temple', 'sec-nakw'],
+    'பிரச்சனைக்கான கர்மக் காரணம், திதி சூன்யம்; அதற்கேற்ற எளிய பரிகாரம், கோவில், நட்சத்திர வழிபாடு.',
+    '2–3 எளிய பரிகாரங்கள் மட்டும் (செலவில்லாதவை முதலில்). "பரிகார சீட்டு" கொடுத்து, வாடிக்கையாளர் பதிவேட்டில் குறித்து வையுங்கள்.'],
+  ['கற்க / குறிப்புகள்', ['sec-tips'], 'ஜோதிட அடிப்படை, டிப்ஸ் – நீங்கள் கற்க.', ''],
 ]
+
+/** Tile groups for the result page (every section belongs to one), numbered in consultation order. */
+export const SECTION_GROUPS = CONSULT_STEPS.map(([t, ids], i) => [i < 6 ? `படி ${i + 1} · ${t}` : `📚 ${t}`, ids])
 
 export const sectionsFor = (chart) => (chart ? SECTIONS.filter(([, , show]) => show(chart)) : [])
 

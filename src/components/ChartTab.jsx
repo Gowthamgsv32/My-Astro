@@ -12,7 +12,7 @@ import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
-import { RELATED, SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
+import { CONSULT_STEPS, RELATED, SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
@@ -333,12 +333,30 @@ function SectionTiles({ chart, lang, onOpen }) {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3" /></svg>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={en ? 'Find a section…' : 'பகுதியைத் தேடுங்கள்… (உதா: ராகு, முடக்கு, பரிகாரம்)'} aria-label="பகுதியைத் தேடு" />
       </label>
-      {groups.map(([g, list]) => {
+      {!term && !en && (
+        <div className="consult-guide">
+          <h3>🧭 பலன் சொல்லும் முறை – இந்த வரிசையில் போங்கள்</h3>
+          <ol className="cg-steps">
+            {CONSULT_STEPS.slice(0, 6).map(([t], i) => (
+              <li key={t}><a href={`#step-${i + 1}`} onClick={(e) => { e.preventDefault(); document.getElementById(`step-${i + 1}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><b>{i + 1}</b> {t}</a></li>
+            ))}
+          </ol>
+          <p className="muted">ஒவ்வொரு படியிலும் முதல் பகுதியைத் திறந்தால் போதும்; மற்றவை தேவைப்பட்டால் மட்டும். 🔒 குறியிட்டவை ஜோதிடருக்கு மட்டும்.</p>
+        </div>
+      )}
+      {groups.map(([g, list], gi) => {
         const shown = list.filter(hit)
         if (!shown.length) return null
+        const step = CONSULT_STEPS[gi]
         return (
-          <div key={g} className="sec-group">
+          <div key={g} id={`step-${gi + 1}`} className={`sec-group${step && gi < 6 ? ' cg-group' : ''}`}>
             <h3 className="sec-group-title">{g}</h3>
+            {step && !term && !en && step[2] && (
+              <div className="cg-hint">
+                <p><b>பாருங்கள்:</b> {step[2]}</p>
+                {step[3] && <p><b>சொல்லுங்கள்:</b> {step[3]}</p>}
+              </div>
+            )}
             <div className="sec-tiles">{shown.map(tile)}</div>
           </div>
         )
