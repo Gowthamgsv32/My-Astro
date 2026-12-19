@@ -1,3 +1,4 @@
+import { JT_SOURCE } from '../lib/jothidaTips.js'
 import { useMemo } from 'react'
 import { planetName, signName } from '../lib/i18n.js'
 import { currentPeriod } from '../lib/dasa.js'
@@ -13,8 +14,9 @@ const TONE = { Jupiter: 'good', Saturn: 'mid', Rahu: 'bad', Ketu: 'bad' }
 export default function GoldenSection({ chart }) {
   const transit = useLiveTransit(true)
   const all = useMemo(() => goldenPoints(chart), [chart])
-  const pts = all.filter((p) => !GP_PRIVATE.includes(p.cat))
-  const priv = all.filter((p) => GP_PRIVATE.includes(p.cat))
+  const tips = all.filter((p) => p.src === JT_SOURCE)
+  const pts = all.filter((p) => !GP_PRIVATE.includes(p.cat) && p.src !== JT_SOURCE)
+  const priv = all.filter((p) => GP_PRIVATE.includes(p.cat) && p.src !== JT_SOURCE)
   const period = chart.dasa ? currentPeriod(chart.dasa) : null
   const dl = period ? [period.dasa, period.bhukti].filter(Boolean) : []
   const vg = useMemo(() => varudaGochara(chart, transit, dl), [chart, transit, dl.join()])
@@ -61,6 +63,13 @@ export default function GoldenSection({ chart }) {
             )
           })}
         </div>
+        {tips.length > 0 && (
+          <details id="gp-jt" className="astro-only">
+            <summary>🔒 ஜோதிடக் குறிப்புகள் – ஜோதிடருக்கு மட்டும் ({tips.length})</summary>
+            <p className="muted gp-hint">வாடிக்கையாளரிடம் நேரடியாகச் சொல்ல வேண்டாம்; முழு ஜாதக பலத்துடன் சரிபார்த்துப் பயன்படுத்தவும். இது அச்சில் வராது.</p>
+            <ul>{tips.map((p) => <li key={p.n + p.text}><b>{p.cat}:</b> {p.text}</li>)}</ul>
+          </details>
+        )}
         {priv.length > 0 && (
           <details className="astro-only">
             <summary>🔒 அந்தரங்கம் – ஜோதிடருக்கு மட்டும் ({priv.length})</summary>

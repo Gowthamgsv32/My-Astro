@@ -23,8 +23,9 @@ export default function BirthTraitsCard({ chart }) {
   const date = localDay(chart)
 
   return (
-    <details id="birth-traits" className="palan-card astro-only bt-card" open>
-      <summary><b>பிறப்பு குணம் – வருடம், மாதம், கிழமை</b></summary>
+    <details id="birth-traits" className="palan-card astro-only bt-card">
+      <summary>🔒 பிறப்பு குணம் – வருடம், மாதம், கிழமை (ஜோதிடருக்கு மட்டும்)</summary>
+      <p className="muted gp-hint">வாடிக்கையாளரிடம் நேரடியாகப் படித்துக் காட்ட வேண்டாம்; பொருந்துவதை மட்டும் மென்மையாகச் சொல்லவும். இது அச்சில் / PDF அறிக்கையில் வராது.</p>
       <div className="bt-grid">
         {Number.isInteger(y) && BT_YEAR[y] && (
           <div className="bt-box"><h4>{TAMIL_YEARS[y][0]} வருடம்</h4><p>{BT_YEAR[y]}</p></div>

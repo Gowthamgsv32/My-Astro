@@ -1,6 +1,7 @@
 // பொதுப் புள்ளிகள்: every palan generator of the app is run on the chart, every line it
 // produces is collected with the section it came from, then the lines are grouped by life
 // topic (திருமணம், தொழில், …). A topic said by many sections is the chart's strong point.
+import { JT_SOURCE } from './jothidaTips.js'
 import { combinedPalan } from './combinedPalan.js'
 import { goldenPoints } from './goldenPoints.js'
 import { suyaPalan } from './suyaPalan.js'
@@ -21,7 +22,7 @@ import { nadiMarriagePoints } from './nadiMarriage.js'
 
 // [section id, Tamil name, function(chart, transit) → anything with Tamil strings]
 const SOURCES = [
-  ['sec-golden', 'நெத்தியடி பலன்', (c) => goldenPoints(c).filter((p) => p.cat !== 'அந்தரங்கம்')],
+  ['sec-golden', 'நெத்தியடி பலன்', (c) => goldenPoints(c).filter((p) => p.cat !== 'அந்தரங்கம்' && p.src !== JT_SOURCE)],
   ['sec-golden', 'வருட கிரகம்', (c, t) => (t ? varudaGochara(c, t) : null)],
   ['sec-suya', 'சுய பலன்', (c, t) => suyaPalan(c, t)],
   ['sec-suya', 'நட்சத்திரப் பாதம்', (c) => { const s = starPalan(c); return s && [s.pada_?.slice(0, 2), s.rasi?.slice(0, 2)] }],

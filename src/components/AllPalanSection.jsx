@@ -1,3 +1,4 @@
+import { JT_SOURCE } from '../lib/jothidaTips.js'
 import { useEffect, useMemo, useState } from 'react'
 import { rahuTransit } from '../lib/astro.js'
 import { combinedPalan, rahuLayer } from '../lib/combinedPalan.js'
@@ -40,7 +41,7 @@ export default function AllPalanSection({ chart }) {
   const sb = useMemo(() => (Number.isInteger(chart.ascSign) && chart.panchang ? soonyaBadhaka(chart) : null), [chart])
   const go = useMemo(() => gocharaReport(chart, transit, { age: age(chart) }), [chart, transit])
   const rk = useMemo(() => natalRahuKetu(chart), [chart])
-  const gp = useMemo(() => goldenPoints(chart), [chart])
+  const gp = useMemo(() => goldenPoints(chart).filter((p) => p.src !== JT_SOURCE), [chart])
   const vg = useMemo(() => varudaGochara(chart, transit), [chart, transit])
   const sp = useMemo(() => suyaPalan(chart, transit), [chart, transit])
   const star = useMemo(() => starPalan(chart), [chart])
