@@ -22,7 +22,7 @@ const RAJJU_ORDER = ['pada', 'kati', 'nabhi', 'kantha', 'siro', 'kantha', 'nabhi
 export const RAJJU = Array.from({ length: 27 }, (_, i) => RAJJU_ORDER[i % 9])
 
 // Vedhai pairs (0-based nakshatra indices); Mrigashira, Chitra, Dhanishta afflict each other.
-const VEDHA = [[0, 17], [1, 16], [2, 15], [3, 14], [5, 21], [6, 20], [7, 19], [8, 18], [9, 26], [10, 25], [11, 24], [12, 23], [4, 13], [4, 22], [13, 22]]
+export const VEDHA = [[0, 17], [1, 16], [2, 15], [3, 14], [5, 21], [6, 20], [7, 19], [8, 18], [9, 26], [10, 25], [11, 24], [12, 23], [4, 13], [4, 22], [13, 22]]
 
 // Nadi per nakshatra: a = ஆதி, m = மத்திய, n = அந்திய (same nadi fails).
 export const NADI = 'amnnmaamnnmaamnnmaamnnmaamn'.split('')

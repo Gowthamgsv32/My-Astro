@@ -1,5 +1,6 @@
 import { computeDoshas } from '../lib/dosha.js'
 import { planetName } from '../lib/i18n.js'
+import { gandantaInfo } from '../lib/gandanta.js'
 
 const TXT = {
   title: ['தோஷங்கள்', 'Doshas'],
@@ -87,7 +88,35 @@ export default function DoshaSection({ chart, lang }) {
           )
         })}
       </div>
+      {lang !== 'en' && <GandantaCard chart={chart} />}
       <p className="hint">{L('note')}</p>
     </section>
+  )
+}
+
+/** கண்டாந்தம் – Moon / lagna at a water-fire junction (shown only when present). */
+function GandantaCard({ chart }) {
+  const g = gandantaInfo(chart)
+  if (!g) return null
+  const line = (label, x) => x && (
+    <p>{label}: <b>{x.name}</b> சந்திப்பு – {x.side === 'end' ? `${x.sign} முடிவுக்கு ${x.arcMin}′ முன்` : `${x.sign} தொடக்கத்திலிருந்து ${x.arcMin}′`}{' '}
+      {x.tight ? <b className="bad">– சரியான கண்டாந்த நேரம் ({x.side === 'end' ? '5' : '3'} நாழிகைக்குள்)</b> : '– கண்டாந்த பாதம் (நேரக் கணக்கில் வெளியே)'}
+      {' · '}{x.kind}{x.abhukta ? ' · அபுக்த மூலம்' : ''}</p>
+  )
+  return (
+    <div id="gandanta" className="dosha-card present gandanta-card">
+      <div className="dosha-head"><b>கண்டாந்த தோஷம்</b><span className="dosha-status">{g.moon?.tight || g.lagna?.tight ? 'உள்ளது' : 'பாத அளவில்'}</span></div>
+      {line('ராசி (சந்திரன்)', g.moon)}
+      {line('லக்னம்', g.lagna)}
+      {g.dayKind && <p>{g.dayKind}</p>}
+      {g.moolaLoka && <p>மூல நிவாசம் (பிறந்த தமிழ் மாதப்படி): <b>{g.moolaLoka} லோகம்</b>{g.moolaLoka === 'ம்ருத்யு' ? ' – கெடுதல் அதிகம், பரிகாரம் அவசியம்' : ' – கெடுதல் குறைவு'}</p>}
+      <p className="muted">லக்ன கண்டாந்தம் அறிவு / முடிவெடுக்கும் திறனையும், ராசி கண்டாந்தம் உடல் நலம் / ஆயுளையும் பாதிக்கும் என்பது நூல் கருத்து; போராடி முன்னேறும் வாழ்க்கை. வளர்பிறை, சுபர் பார்வை இருந்தால் குறையும்.</p>
+      {g.remedy.map((r) => <p key={r} className="dosha-remedy">🪔 {r}</p>)}
+      {(g.moon?.name === 'கேட்டை–மூலம்' && g.moon.abhukta) && (
+        <details className="astro-only"><summary>🔒 ஜோதிடருக்கு மட்டும்</summary>
+          <p>அபுக்த மூலம் (கேட்டை கடை 2 + மூலம் முதல் 2 நாழிகை) – பழைய வழக்கப்படி சாந்தி முடியும் வரை (27 நாள்) தந்தை குழந்தை முகம் பார்ப்பதைத் தவிர்ப்பர். வாடிக்கையாளரிடம் அச்சமூட்டாமல் சாந்தி பரிகாரமாக மட்டும் சொல்லவும்.</p>
+        </details>
+      )}
+    </div>
   )
 }

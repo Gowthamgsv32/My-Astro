@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { panchangNow, panchangOnDate } from '../lib/astro.js'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import { RxAdd, fromTara } from './RxSection.jsx'
+import StarPadaCard from './StarPadaCard.jsx'
 import { BHAIRAVA_DAYS, BHAIRAVA_NOTES, SC_NAME, starBhairava, starCareer } from '../lib/starCareer.js'
 import { NAK_INFO, NW_SOURCE, TARA_NAMES, UTHIRAM_EXTRA, friendlyStars, loadTaraTexts, taraLabel, taraOf } from '../lib/nakshatraWorship.js'
 
@@ -63,6 +64,7 @@ export default function NakshatraWorshipSection({ chart }) {
         {birth === 11 && <ul className="nw-facts">{UTHIRAM_EXTRA.map((t) => <li key={t}>{t} <span className="page">(பக். 103–107)</span></li>)}</ul>}
       </div>
 
+      <StarPadaCard chart={chart} />
 
       {(() => {
         const sc = starCareer(birth)

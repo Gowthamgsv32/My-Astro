@@ -2188,3 +2188,7 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .av-lo{background:#fde8e8!important}.jg-av.av-lo b,td.av-lo{color:#a51e34}
 .jg-table table{min-width:640px;font-size:13px}.jg-table td,.jg-table th{padding:5px 6px;text-align:center}
 .jg-yogas li{margin:5px 0;line-height:1.6}.jg-yogas li.good b{color:#0b6b3a}.jg-yogas li.bad b{color:#a51e34}
+.gandanta-card{margin-top:14px}.gandanta-card b.bad{color:#a51e34}
+.spz-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.spz-pick select{padding:5px 8px;border-radius:8px;border:1px solid #d8c9a8}
+.spz-pads{display:flex;gap:4px}.spz-pads button{padding:4px 10px;border-radius:14px;border:1px solid #d8c9a8;background:#fff;cursor:pointer;font-size:.85em}.spz-pads button.on{background:#7a3b10;color:#fff;border-color:#7a3b10}
+.spz-head{margin:6px 0}.spz h4{margin:10px 0 4px}.spz-h span{background:#fdecec!important}.spz-rel{margin-top:10px}.spz-rel summary{cursor:pointer;font-weight:600}

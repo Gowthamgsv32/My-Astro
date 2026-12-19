@@ -443,3 +443,4 @@ html[data-theme=dark] .jg-av b{color:#e8e4ff}html[data-theme=dark] .jg-av small{
 html[data-theme=dark] .jg-avc{background:#2a2160;color:#ffd678}
 html[data-theme=dark] .av-hi{background:#123a26!important}html[data-theme=dark] .av-lo{background:#43161f!important}
 html[data-theme=dark] .jg-av.av-hi b,html[data-theme=dark] td.av-hi{color:#7ee2a8}html[data-theme=dark] .jg-av.av-lo b,html[data-theme=dark] td.av-lo{color:#ff9aa8}
+html[data-theme=dark] .spz-pick select,html[data-theme=dark] .spz-pads button{background:#22252b;color:#e6e6e6;border-color:#444}html[data-theme=dark] .spz-pads button.on{background:#b5651d;color:#fff}html[data-theme=dark] .spz-h span{background:#3a2326!important}
