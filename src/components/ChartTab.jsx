@@ -21,6 +21,7 @@ import QuickReadingSection from './QuickReadingSection.jsx'
 import ProblemSolverSection from './ProblemSolverSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import TithiSoonyaSection from './TithiSoonyaSection.jsx'
+import GanithamSection from './GanithamSection.jsx'
 import VidhiSection from './VidhiSection.jsx'
 import KpSection from './KpSection.jsx'
 import AstroTipsSection from './AstroTipsSection.jsx'
@@ -135,6 +136,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             </details>
           </RahuGocharaSection>
           <HoroscopeView chart={chart} lang={lang} />
+          <GanithamSection key={'jg-' + (chart.utc || 'manual')} chart={chart} />
           <KpSection chart={chart} lang={lang} />
           <AstroTipsSection chart={chart} />
           <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />

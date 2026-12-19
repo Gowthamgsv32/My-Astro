@@ -12,6 +12,18 @@ const locationChoices = [
   { name: 'Dharmapuri, Tamil Nadu, India', lat: 12.1211, lon: 78.1582 },
   { name: 'Erode, Tamil Nadu, India', lat: 11.341, lon: 77.7172 },
   { name: 'Madurai, Tamil Nadu, India', lat: 9.9252, lon: 78.1198 },
+  { name: 'Puducherry (Pondicherry), India', lat: 11.9416, lon: 79.8083 },
+  { name: 'Karaikal, Puducherry, India', lat: 10.9254, lon: 79.838 },
+  { name: 'Salem, Tamil Nadu, India', lat: 11.6643, lon: 78.146 },
+  { name: 'Tiruchirappalli (Trichy), Tamil Nadu, India', lat: 10.7905, lon: 78.7047 },
+  { name: 'Thanjavur, Tamil Nadu, India', lat: 10.787, lon: 79.1378 },
+  { name: 'Kumbakonam, Tamil Nadu, India', lat: 10.9617, lon: 79.3881 },
+  { name: 'Tirunelveli, Tamil Nadu, India', lat: 8.7139, lon: 77.7567 },
+  { name: 'Vellore, Tamil Nadu, India', lat: 12.9165, lon: 79.1325 },
+  { name: 'Kanchipuram, Tamil Nadu, India', lat: 12.8342, lon: 79.7036 },
+  { name: 'Krishnagiri, Tamil Nadu, India', lat: 12.5266, lon: 78.2141 },
+  { name: 'Hosur, Tamil Nadu, India', lat: 12.7409, lon: 77.8253 },
+  { name: 'Bengaluru, Karnataka, India', lat: 12.9716, lon: 77.5946 },
 ]
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

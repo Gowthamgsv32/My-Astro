@@ -438,3 +438,8 @@ html[data-theme=dark] .hl-chip.good { background: #1f3b2a; color: #9fe0b4; }
 html[data-theme=dark] .hl-chip.mid { background: #3a3420; color: #f0d58a; }
 html[data-theme=dark] .hl-chip.bad { background: #452326; color: #f3a3a8; }
 html[data-theme=dark] .pn-menu{background:#120d2c;border-color:#3a2f6e}
+html[data-theme=dark] .jg-av,html[data-theme=dark] .jg-avc{background:#1c1640}
+html[data-theme=dark] .jg-av b{color:#e8e4ff}html[data-theme=dark] .jg-av small{color:#b9b0e0}
+html[data-theme=dark] .jg-avc{background:#2a2160;color:#ffd678}
+html[data-theme=dark] .av-hi{background:#123a26!important}html[data-theme=dark] .av-lo{background:#43161f!important}
+html[data-theme=dark] .jg-av.av-hi b,html[data-theme=dark] td.av-hi{color:#7ee2a8}html[data-theme=dark] .jg-av.av-lo b,html[data-theme=dark] td.av-lo{color:#ff9aa8}
