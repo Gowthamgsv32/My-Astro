@@ -42,3 +42,37 @@ export const SECTION_GROUPS = [
 ]
 
 export const sectionsFor = (chart) => (chart ? SECTIONS.filter(([, , show]) => show(chart)) : [])
+
+/** Sections that are usually read together – shown as jump chips at the top of a popup. */
+export const RELATED = {
+  'sec-quick': ['sec-solve', 'sec-all', 'sec-dasa', 'sec-gochara', 'sec-rx'],
+  'sec-solve': ['sec-kelvi', 'sec-suya', 'sec-remedy', 'sec-rx', 'sec-temple'],
+  'sec-all': ['sec-common', 'sec-golden', 'sec-gochara', 'sec-tithi', 'sec-nadimar'],
+  'sec-common': ['sec-all', 'sec-golden', 'sec-combined'],
+  'sec-golden': ['sec-common', 'sec-combined', 'sec-tips', 'sec-kpalan'],
+  'sec-suya': ['sec-dasa', 'sec-remedy', 'sec-rx', 'sec-temple', 'sec-solve'],
+  'sec-health': ['sec-vidhi', 'sec-dasa', 'sec-gochara', 'sec-remedy', 'sec-rx'],
+  'sec-nadimar': ['sec-dosha', 'sec-gochara', 'sec-dasa', 'sec-suya', 'sec-charts'],
+  'sec-combined': ['sec-kpalan', 'sec-bhava', 'sec-golden', 'sec-planets'],
+  'sec-rx': ['sec-remedy', 'sec-temple', 'sec-nakw', 'sec-suya'],
+  'sec-gochara': ['sec-rahu', 'sec-dasa', 'sec-all', 'sec-vidhi'],
+  'sec-basic': ['sec-palan', 'sec-karma', 'sec-nakw', 'sec-tithi'],
+  'sec-kelvi': ['sec-solve', 'sec-rahu', 'sec-gochara', 'sec-rx'],
+  'sec-rahu': ['sec-gochara', 'sec-kelvi', 'sec-dosha', 'sec-dasa'],
+  'sec-charts': ['sec-planets', 'sec-dosha', 'sec-kp', 'sec-bhava'],
+  'sec-dosha': ['sec-nadimar', 'sec-charts', 'sec-remedy', 'sec-temple'],
+  'sec-planets': ['sec-charts', 'sec-kp', 'sec-karaka', 'sec-combined'],
+  'sec-kp': ['sec-planets', 'sec-charts', 'sec-dasa'],
+  'sec-tips': ['sec-golden', 'sec-karaka', 'sec-bhava', 'sec-remedy'],
+  'sec-dasa': ['sec-gochara', 'sec-vidhi', 'sec-suya', 'sec-karma', 'sec-health'],
+  'sec-karaka': ['sec-kpalan', 'sec-bhava', 'sec-planets', 'sec-tips'],
+  'sec-kpalan': ['sec-karaka', 'sec-combined', 'sec-bhava'],
+  'sec-bhava': ['sec-karaka', 'sec-kpalan', 'sec-charts'],
+  'sec-palan': ['sec-basic', 'sec-karma', 'sec-nakw', 'sec-temple'],
+  'sec-karma': ['sec-tithi', 'sec-temple', 'sec-palan', 'sec-rx'],
+  'sec-tithi': ['sec-karma', 'sec-vidhi', 'sec-temple', 'sec-all'],
+  'sec-vidhi': ['sec-dasa', 'sec-health', 'sec-tithi', 'sec-gochara'],
+  'sec-temple': ['sec-nakw', 'sec-remedy', 'sec-rx', 'sec-karma'],
+  'sec-nakw': ['sec-temple', 'sec-palan', 'sec-remedy'],
+  'sec-remedy': ['sec-rx', 'sec-temple', 'sec-suya', 'sec-nakw'],
+}

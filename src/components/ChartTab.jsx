@@ -12,7 +12,7 @@ import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
-import { SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
+import { RELATED, SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
@@ -100,6 +100,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
               <button type="button" className="pop-close" onClick={call.onClose} aria-label="மூடு">✕ மூடு</button>
             </div>
           )}
+          {openSec && view === 'popup' && <PopNav chart={chart} lang={lang} cur={openSec} />}
           <QuickReadingSection chart={chart} name={heroName} lang={lang} />
           <ProblemSolverSection chart={chart} name={heroName} customer={customer} onAddNote={call.onAddNote} />
           <AllPalanSection chart={chart} />
@@ -243,6 +244,68 @@ function FactLink({ k, v, tone, sec, anchor }) {
     <button type="button" className={`${cls} fact-go`} onClick={() => goSection(sec, anchor)} title="விவரம் பார்க்க">
       <span>{k} <i aria-hidden="true">›</i></span><strong>{v}</strong>
     </button>
+  )
+}
+
+/** Shortcuts at the top of an open popup: previous / next section, related sections, jump to any.
+ *  Keys (when not typing): [ / ] or Alt+← / Alt+→ move between sections; / opens the jump list. */
+function PopNav({ chart, lang, cur }) {
+  const en = lang === 'en'
+  const all = sectionsFor(chart)
+  const byId = Object.fromEntries(all.map((x) => [x[0], x]))
+  const order = SECTION_GROUPS.flatMap(([, ids]) => ids).filter((id) => byId[id])
+  for (const [id] of all) if (!order.includes(id)) order.push(id)
+  const i = order.indexOf(cur)
+  const prev = i > 0 ? order[i - 1] : null
+  const next = i >= 0 && i < order.length - 1 ? order[i + 1] : null
+  const rel = (RELATED[cur] || []).filter((id) => byId[id] && id !== cur)
+  const [menu, setMenu] = useState(false)
+  const [q, setQ] = useState('')
+  const name = (id) => byId[id]?.[1][en ? 1 : 0]
+  const go = (id) => { setMenu(false); setQ(''); goSection(id) }
+  const keys = useRef({})
+  keys.current = { prev, next }
+  useEffect(() => {
+    const onKey = (e) => {
+      const t = e.target
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+      const { prev: p, next: n } = keys.current
+      if ((e.key === '[' || (e.altKey && e.key === 'ArrowLeft')) && p) { e.preventDefault(); goSection(p) }
+      else if ((e.key === ']' || (e.altKey && e.key === 'ArrowRight')) && n) { e.preventDefault(); goSection(n) }
+      else if (e.key === '/') { e.preventDefault(); setMenu(true) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  useEffect(() => { setMenu(false); setQ('') }, [cur])
+  const term = q.trim().toLowerCase()
+  const groups = SECTION_GROUPS.map(([g, ids]) => [g, ids.filter((id) => byId[id] && (!term || `${byId[id][1][0]} ${byId[id][1][1]} ${byId[id][4]}`.toLowerCase().includes(term)))]).filter(([, ids]) => ids.length)
+  return (
+    <div className="pop-nav" role="navigation" aria-label={en ? 'Section shortcuts' : 'பகுதி ஷார்ட்கட்'}>
+      <div className="pn-row">
+        <button type="button" className="pn-step" disabled={!prev} onClick={() => prev && goSection(prev)} title={prev ? `${name(prev)}  ( [ )` : ''}>‹ <span>{prev ? name(prev) : ''}</span></button>
+        <button type="button" className={`pn-jump${menu ? ' on' : ''}`} onClick={() => setMenu(!menu)} aria-expanded={menu} title="எல்லாப் பகுதிகளும்  ( / )">☰ {en ? 'Jump to' : 'தாவு'}</button>
+        <button type="button" className="pn-step next" disabled={!next} onClick={() => next && goSection(next)} title={next ? `${name(next)}  ( ] )` : ''}><span>{next ? name(next) : ''}</span> ›</button>
+      </div>
+      {rel.length > 0 && (
+        <div className="pn-rel">
+          <small>{en ? 'Related:' : 'தொடர்புடையவை:'}</small>
+          {rel.map((id) => <button key={id} type="button" className="pn-chip" onClick={() => go(id)}>{name(id)}</button>)}
+        </div>
+      )}
+      {menu && (
+        <div className="pn-menu" role="dialog" aria-label="பகுதிக்குத் தாவு">
+          <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { const f = groups[0]?.[1][0]; if (f) go(f) } else if (e.key === 'Escape') { e.stopPropagation(); setMenu(false) } }} placeholder={en ? 'Type to filter…' : 'தேடுங்கள்… (Enter = முதல் பொருத்தம்)'} aria-label="பகுதியைத் தேடு" />
+          {groups.map(([g, ids]) => (
+            <div key={g} className="pn-grp">
+              <b>{g}</b>
+              <div>{ids.map((id) => <button key={id} type="button" className={`pn-chip${id === cur ? ' cur' : ''}`} onClick={() => go(id)}>{name(id)}</button>)}</div>
+            </div>
+          ))}
+          {!groups.length && <p className="muted">பொருந்தும் பகுதி இல்லை.</p>}
+        </div>
+      )}
+    </div>
   )
 }
 

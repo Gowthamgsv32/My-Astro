@@ -437,3 +437,4 @@ html[data-theme=dark] .mu-rules { background: #2a2418; border-color: #7a6440; }
 html[data-theme=dark] .hl-chip.good { background: #1f3b2a; color: #9fe0b4; }
 html[data-theme=dark] .hl-chip.mid { background: #3a3420; color: #f0d58a; }
 html[data-theme=dark] .hl-chip.bad { background: #452326; color: #f3a3a8; }
+html[data-theme=dark] .pn-menu{background:#120d2c;border-color:#3a2f6e}

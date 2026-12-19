@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { nakName, planetName, signName } from '../lib/i18n.js'
-import { DNA_NAME, MUHURTHA_WEIGHT, PLANET_FACTS, SIGN_FACTS, TIPS, TIPS_NAME, chandrashtamaStar, karmaPlanet, tipsFor } from '../lib/astroTips.js'
+import { DNA_NAME, MUHURTHA_WEIGHT, PLANET_FACTS, SIGN_FACTS, TIPS, TIPS_NAME, chandrashtamaStar, karmaPlanet, privateTipsFor, tipsFor } from '../lib/astroTips.js'
 import { SIGN_LORDS } from '../lib/tables.js'
 
 const PL = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
@@ -27,6 +27,7 @@ function SignFacts({ title, s }) {
 /** ஜோதிடம் 100 டிப்ஸ் (checked on the chart) + DNA அடிப்படைத் தகவல்கள் for the chart. */
 export default function AstroTipsSection({ chart }) {
   const tips = useMemo(() => tipsFor(chart), [chart])
+  const ptips = useMemo(() => privateTipsFor(chart), [chart])
   if (!chart?.positions || !Number.isInteger(chart.ascSign)) return null
   const P = (p) => planetName('ta', p)
   const pos = chart.positions
@@ -51,6 +52,13 @@ export default function AstroTipsSection({ chart }) {
           {tips.map((t, i) => <li key={i} className={t.tone}>{ICON[t.tone]} {t.text} <span className="page">(டிப் {t.n})</span></li>)}
         </ul>
         <p className="hint">"சரிபார்க்கவும்" என்பவை ஜாதகரிடம் கேட்டு உறுதி செய்யக்கூடியவை – சரியாக வந்தால் நம்பிக்கை கூடும்.</p>
+        {ptips.length > 0 && (
+          <details className="astro-only">
+            <summary>🔒 அந்தரங்க டிப்ஸ் – ஜோதிடருக்கு மட்டும் ({ptips.length})</summary>
+            <ul className="ts2-checks tips-list">{ptips.map((t, i) => <li key={i} className="mid">{t.text} <span className="page">(டிப் {t.n})</span></li>)}</ul>
+            <small className="muted">ஜாதகரிடம் நேரடியாகச் சொல்ல வேண்டாம்; உறுதியான முடிவாகக் கொள்ள வேண்டாம். அச்சில் வராது.</small>
+          </details>
+        )}
       </div>
 
       <div className="palan-card">
