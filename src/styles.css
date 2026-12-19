@@ -2119,6 +2119,8 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .health h4{margin:.7rem 0 .3rem;font-size:.95rem}
 .hl-table{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.88rem}
 .hl-table th,.hl-table td{border-bottom:1px solid rgba(0,0,0,.08);padding:.3rem .4rem;text-align:left;vertical-align:top}
+.hl-chip{display:inline-block;margin:.1rem .25rem .1rem 0;padding:.05rem .45rem;border-radius:999px;font-size:.8rem;font-weight:600}
+.hl-chip.good{background:#e3f4e8;color:#1d6b3a}.hl-chip.mid{background:#fbf1d4;color:#7a5a00}.hl-chip.bad{background:#fde3e4;color:#a1262d}
 .hl-table th{white-space:nowrap}
 @media (max-width:600px){.hl-table{display:block;overflow-x:auto}}
 /* V1.98 பொதுப் புள்ளிகள் */

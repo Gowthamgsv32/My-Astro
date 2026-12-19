@@ -434,3 +434,6 @@ html[data-theme=dark] .cm-split .bad,html[data-theme=dark] .cm-where .bad{color:
 html[data-theme=dark] .nadimar .nm-topic { color: #f0b98a; }
 html[data-theme=dark] .nadimar .nm-table tr.good td { background: #1f3a28; }
 html[data-theme=dark] .mu-rules { background: #2a2418; border-color: #7a6440; }
+html[data-theme=dark] .hl-chip.good { background: #1f3b2a; color: #9fe0b4; }
+html[data-theme=dark] .hl-chip.mid { background: #3a3420; color: #f0d58a; }
+html[data-theme=dark] .hl-chip.bad { background: #452326; color: #f3a3a8; }

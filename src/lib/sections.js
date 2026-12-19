@@ -26,6 +26,7 @@ export const SECTIONS = [
   ['sec-palan', ['பலன்', 'Palan'], (c) => c.panchang, 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h4', 'பஞ்சாங்க பலன்'],
   ['sec-karma', ['கர்மா', 'Karma'], (c) => c.panchang, 'M12 3v3m0 12v3M3 12h3m12 0h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'யோகி, அவயோகி, பரிகாரம்'],
   ['sec-tithi', ['திதி சூன்யம் & பாதகம்', 'Tithi Soonya & Badhaka'], (c) => c.panchang && Number.isInteger(c.ascSign), 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9zM3 21l18-18', 'பாதகாதிபதி, விதிவிலக்கு, கோவில்கள்'],
+  ['sec-vidhi', ['விதி விளக்கம்', 'Vidhi Vilakkam'], (c) => Number.isInteger(c.ascSign), 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5', 'வேதை, பகை புக்தி, நித்ய தசை, வார சூன்யம்'],
   ['sec-temple', ['கோவில் வழிகாட்டி', 'Temple Guide'], (c) => c.panchang, 'M3 21h18M5 21V10l7-6 7 6v11M9 21v-5h6v5M12 4V2', 'திதி, யோக, கரண, மாந்தி கோவில்கள் + பரிகாரம்'],
   ['sec-nakw', ['நட்சத்திர வழிபாடு', 'Star Worship'], (c) => c.panchang, 'M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z', 'தாராபல வழிபாடு, நட்சத்திரத் தொழில், பைரவர்'],
   ['sec-remedy', ['எளிய பரிகாரங்கள்', 'Simple Remedies'], () => true, 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', '100 எளிய + பளிச் பரிகாரங்கள்'],
@@ -35,7 +36,7 @@ export const SECTIONS = [
 export const SECTION_GROUPS = [
   ['முக்கிய பலன்', ['sec-quick', 'sec-solve', 'sec-kelvi', 'sec-all', 'sec-common', 'sec-golden', 'sec-suya', 'sec-health', 'sec-nadimar', 'sec-combined']],
   ['கோச்சாரம் & தசை', ['sec-gochara', 'sec-rahu', 'sec-dasa']],
-  ['கர்மா, திதி & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-temple', 'sec-nakw', 'sec-rx', 'sec-remedy']],
+  ['கர்மா, திதி & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-vidhi', 'sec-temple', 'sec-nakw', 'sec-rx', 'sec-remedy']],
   ['ஜாதக விவரம்', ['sec-charts', 'sec-planets', 'sec-basic', 'sec-dosha', 'sec-kp', 'sec-palan']],
   ['காரகத்துவம் & டிப்ஸ்', ['sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-tips']],
 ]

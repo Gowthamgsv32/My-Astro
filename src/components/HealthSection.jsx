@@ -6,6 +6,16 @@ import {
   SURGERY_NOTE, TREAT_SPECIAL, TREAT_STARS, amirthaWindow, healthReading,
   GRAHA_SAKTHI, SAKTHI_CAUSES, SAKTHI_NOTE, SAKTHI_STEPS, weakForSakthi,
 } from '../lib/health.js'
+import {
+  CHILD_NOTE, CONCEIVE_AVOID, DOSHA_DAYS, GRADE_LAGNA, GRADE_MONTH, GRADE_STAR, GRADE_TITHI, GRADE_WEEKDAY, HD_SOURCE, MED_STARS, MOON_PHASE_NOTE,
+  SURGERY_BOOK, bookHealthYogas, onsetToday, treatToday,
+} from '../lib/healthDays.js'
+import { WEEKDAYS } from '../lib/tables.js'
+
+const GRADE_CLS = { 'உ': 'good', 'ம': 'mid', 'அ': 'bad' }
+const GRADE_TXT = { 'உ': 'உத்தமம்', 'ம': 'மத்திமம்', 'அ': 'அதமம்' }
+const MONTHS = ['சித்திரை', 'வைகாசி', 'ஆனி', 'ஆடி', 'ஆவணி', 'புரட்டாசி', 'ஐப்பசி', 'கார்த்திகை', 'மார்கழி', 'தை', 'மாசி', 'பங்குனி']
+const TITHI_N = ['பிரதமை', 'துவிதியை', 'திருதியை', 'சதுர்த்தி', 'பஞ்சமி', 'சஷ்டி', 'சப்தமி', 'அஷ்டமி', 'நவமி', 'தசமி', 'ஏகாதசி', 'துவாதசி', 'திரயோதசி', 'சதுர்த்தசி']
 
 const N = (p) => planetName('ta', p)
 const S = (s) => signName('ta', s)
@@ -26,6 +36,9 @@ export default function HealthSection({ chart }) {
   const amr = today ? amirthaWindow(today.nakshatra, today.sunrise) : null
   const ro = r.roga
   const weak = weakForSakthi(chart)
+  const bk = bookHealthYogas(chart)
+  const on = today ? onsetToday(today, chart) : null
+  const tr = today ? treatToday(today, chart) : null
   return (
     <section id="sec-health" className="result-block golden health">
       <h2 className="result-title">ஆரோக்கியம் – மருத்துவ ஜோதிடம்</h2>
@@ -114,6 +127,25 @@ export default function HealthSection({ chart }) {
         </details>
       )}
 
+      {bk && (
+        <div id="hl-book" className="gp-box">
+          <h3>நூல் நோய் யோகம் (மருத்துவமும் சோதிடமும்)</h3>
+          <ul className="vg-list">
+            {bk.points.map((x) => <li key={x} className="bad">{x}</li>)}
+            {!bk.points.length && <li>நூலின் நோய் யோகங்களில் எதுவும் இந்த ஜாதகத்தில் பொருந்தவில்லை.</li>}
+            <li className="mid">6-ம் வீடு {S((chart.ascSign + 5) % 12)}: {bk.cure} (6-ம் அதிபதி {N(bk.L6)}).</li>
+          </ul>
+          {(bk.private.length > 0 || bk.child.length > 0) && (
+            <details className="astro-only">
+              <summary>🔒 அந்தரங்கம் / குழந்தைப் பேறு – ஜோதிடருக்கு மட்டும் ({bk.private.length + bk.child.length})</summary>
+              {bk.private.length > 0 && <ul className="vg-list">{bk.private.map((x) => <li key={x} className="bad">{x}</li>)}</ul>}
+              {bk.child.length > 0 && <><h4>குழந்தைப் பேறு</h4><ul className="vg-list">{bk.child.map((x) => <li key={x} className="mid">{x}</li>)}</ul><small className="muted">{CHILD_NOTE}</small></>}
+              <p><small>கருத்தரிப்புக்குத் தவிர்க்க வேண்டிய நட்சத்திரங்கள்: {CONCEIVE_AVOID.flat().map((n) => nakName('ta', n)).join(', ')}. அச்சில் வராது.</small></p>
+            </details>
+          )}
+        </div>
+      )}
+
       <div id="hl-today" className="gp-box">
         <h3>இன்று – மருந்து & சிகிச்சை நேரம்</h3>
         {!today && <p className="muted">கணக்கிடுகிறது…</p>}
@@ -126,6 +158,16 @@ export default function HealthSection({ chart }) {
             </li>
             <li className={ONSET_HARD.includes(today.nakshatra) ? 'bad' : ''}>இன்று தொடங்கும் உபாதை: {ONSET_DAYS[today.nakshatra]}{ONSET_HARD.includes(today.nakshatra) ? ' – இந்த நட்சத்திரத்தில் தொடங்கும் நோய் அதிகம் வருத்தும்; உடனே மருத்துவம்.' : ''}</li>
             {Number.isInteger(today.pada) && (() => { const ms = Math.floor((today.nakshatra * 4 + today.pada) / 9); return <li>இன்று சந்திரன் {S(ms)}: {SIGN_BODY[ms][0]} – இந்த பாகத்துக்குத் திட்டமிட்ட அறுவை இன்று வேண்டாம்.</li> })()}
+            {on && <li className={on.pada?.startsWith('தீவிர') ? 'bad' : 'mid'}>இன்று ({nakName('ta', today.nakshatra)} பாதம் {Number.isInteger(today.pada) ? today.pada + 1 : '—'}) தொடங்கும் நோய்: {on.pada || 'நூல் குறிப்பு இல்லை'} · நட்சத்திரப்படி {on.cure2}.</li>}
+            {on?.notes.map((x) => <li key={x} className="bad">{x}</li>)}
+            {tr && (
+              <li className={tr.overall}>
+                சிகிச்சை நாள் தரம்: {tr.grades.map(([k, g]) => <span key={k} className={`hl-chip ${GRADE_CLS[g]}`}>{k} {GRADE_TXT[g]}</span>)}
+              </li>
+            )}
+            {tr && <li className={tr.med ? 'good' : 'mid'}>மருந்து உண்ணத் தொடங்க: {tr.med ? 'நூல்படி உகந்த நாள்' : 'நூல்படி சாதாரணம்'}{tr.dosha.length ? ` · இன்று சிறப்பு: ${tr.dosha.join(', ')} மருந்து` : ''}.</li>}
+            {tr && <li className={tr.oil}>🛢️ எண்ணெய்க் குளியல்: {tr.oil === 'good' ? 'உகந்த நாள்' : tr.oil === 'bad' ? 'இன்று வேண்டாம்' : 'சாதாரணம்'} · நோய் தேறியவர் முதல் குளியல்: {tr.bath ? 'உகந்த நாள்' : 'வேறு நாள் நல்லது'}.</li>}
+            {tr?.phase && <li className="bad">🌗 {MOON_PHASE_NOTE}</li>}
           </ul>
         )}
         <small className="muted">{SURGERY_NOTE} அவசர நிலையில் (பாம்புக்கடி, விபத்து) அமிர்த நாழிகைக்குக் காத்திருக்க வேண்டாம்; உடனே மருத்துவம்.</small>
@@ -163,8 +205,21 @@ export default function HealthSection({ chart }) {
         </table>
         <p>ரோகாதிபதி ரத்தினம் (இந்த லக்னத்துக்கு): <b>{ro.gem}</b> – நோய் தந்த கிரக ரத்தினத்துடன் சேர்த்து, ஜோதிட ஆலோசனைப்படி மட்டும்; நோய் தணிந்ததும் கழற்றலாம் என்பது மரபு.</p>
         <p className="muted">அமிர்த நாழிகை அட்டவணை (27): {AMIRTHA.map((w, i) => `${nakName('ta', i)} ${w[0]}–${w[1]}`).join(' · ')}</p>
+        <h4>சிகிச்சை நாள் தர அட்டவணை (உ உத்தமம் · ம மத்திமம் · அ அதமம்)</h4>
+        <table className="hl-table">
+          <tbody>
+            <tr><th>கிழமை</th><td>{WEEKDAYS.map((w, i) => `${w[0]} ${GRADE_WEEKDAY[i]}`).join(' · ')}</td></tr>
+            <tr><th>திதி</th><td>{TITHI_N.map((t, i) => `${t} ${GRADE_TITHI[i]}`).join(' · ')} · பௌர்ணமி ம · அமாவாசை அ</td></tr>
+            <tr><th>நட்சத்திரம்</th><td>{[...GRADE_STAR].map((g, i) => `${nakName('ta', i)} ${g}`).join(' · ')}</td></tr>
+            <tr><th>லக்னம்</th><td>{[...GRADE_LAGNA].map((g, i) => `${S(i)} ${g}`).join(' · ')}</td></tr>
+            <tr><th>மாதம்</th><td>{[...GRADE_MONTH].slice(0, 12).map((g, i) => `${MONTHS[i]} ${g}`).join(' · ')}</td></tr>
+          </tbody>
+        </table>
+        <p>மருந்து உண்ணத் தொடங்க உகந்த நட்சத்திரம்: {MED_STARS.map((n) => nakName('ta', n)).join(', ')} (ரிக்தை திதி தவிர).</p>
+        <p>நோய் வாரியாக: {DOSHA_DAYS.map(([k, st]) => `${k} – ${st.map((n) => nakName('ta', n)).join(', ')}`).join(' · ')}</p>
+        <p>{SURGERY_BOOK}</p>
       </details>
-      <small className="muted">ஆதாரம்: {HEALTH_SOURCE}. மரண நாள் / ஆயுள் முடிவு போன்ற கணிப்புகள் வேண்டுமென்றே சேர்க்கப்படவில்லை.</small>
+      <small className="muted">ஆதாரம்: {HEALTH_SOURCE}; {HD_SOURCE}. மரண நாள் / ஆயுள் முடிவு போன்ற கணிப்புகள் வேண்டுமென்றே சேர்க்கப்படவில்லை.</small>
     </section>
   )
 }

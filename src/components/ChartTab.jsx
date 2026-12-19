@@ -21,6 +21,7 @@ import QuickReadingSection from './QuickReadingSection.jsx'
 import ProblemSolverSection from './ProblemSolverSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
 import TithiSoonyaSection from './TithiSoonyaSection.jsx'
+import VidhiSection from './VidhiSection.jsx'
 import KpSection from './KpSection.jsx'
 import AstroTipsSection from './AstroTipsSection.jsx'
 import SimpleRemediesSection from './SimpleRemediesSection.jsx'
@@ -142,6 +143,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <PanchangaPalanSection chart={chart} lang={lang} />
           <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
           <TithiSoonyaSection chart={chart} lang={lang} />
+          <VidhiSection key={'vv-' + (chart.utc || 'manual')} chart={chart} />
           <TempleGuideSection chart={chart} />
           <NakshatraWorshipSection chart={chart} />
           <SimpleRemediesSection chart={chart} />

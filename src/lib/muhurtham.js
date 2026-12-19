@@ -2,6 +2,8 @@
 // panchangam. It narrows the calendar; the final lagna is fixed by the astrologer.
 import { taraOf } from './nakshatraWorship.js'
 import { horas } from './hora.js'
+import { atraOf, vaaraCautions } from './vidhiVilakkam.js'
+import { slowDay } from './healthDays.js'
 
 export const EVENTS = {
   marriage: {
@@ -34,6 +36,14 @@ export const EVENTS = {
     days: { great: [1, 3, 4, 5], ok: [0] },
     avoidMonths: [3], shuklaOnly: false,
   },
+  treatment: {
+    label: 'சிகிச்சை / மருந்து தொடங்க', icon: '💊',
+    stars: [0, 1, 2, 3, 4, 8, 9, 14, 17, 18, 21, 23, 24, 26],
+    days: { great: [0, 1], ok: [2, 4] },
+    avoidMonths: [], shuklaOnly: false,
+    // மருத்துவமும் சோதிடமும்: பிரதமை தவிர்த்து 2, 3, 4, 5, 7, 8, 10, 12, 13 & பௌர்ணமி
+    tithis: { shukla: [2, 3, 4, 5, 7, 8, 10, 12, 13, 15], krishna: [2, 3, 4, 5, 7, 8, 10, 12, 13] },
+  },
 }
 
 // paksha day number 1..15; rikta (4, 9, 14), ashtami (8) and amavasya are avoided
@@ -51,11 +61,16 @@ export function judgeDay(day, eventKey, person) {
   if (pickStar == null) return null
   const t = day.rise.tithi
   const shukla = t < 15, n = (t % 15) + 1
-  const tithiOk = shukla ? GOOD_SHUKLA.includes(n) : GOOD_KRISHNA.includes(n)
+  const tithiOk = ev.tithis ? (shukla ? ev.tithis.shukla : ev.tithis.krishna).includes(n) : shukla ? GOOD_SHUKLA.includes(n) : GOOD_KRISHNA.includes(n)
   if (!tithiOk || (ev.shuklaOnly && !shukla)) return null
   const why = []
   let score = 3 + (shukla ? 3 : 1) + (ev.days.great.includes(day.weekday) ? 2 : 1)
   if (BAD_YOGA.includes(day.rise.yoga)) { score -= 2; why.push('யோகம் சாதகமில்லை') } else score += 1
+  // விதி விளக்கம் (1934): வார சூன்யம், கிழமைக்கு ஆகாத நட்சத்திரம், காலற்ற / உடலற்ற / தலையற்ற நட்சத்திரம்
+  for (const w of vaaraCautions(day.weekday, pickStar)) { score -= 1; why.push(w) }
+  const atra = atraOf(pickStar)
+  if (atra && ['griha', 'general'].includes(eventKey)) { score -= 1; why.push(`${atra} நட்சத்திரம் (விதி விளக்கம்)`) }
+  if (eventKey === 'treatment' && slowDay(day.weekday, pickStar, t)) { score -= 1; why.push('மருத்துவ நூல்: இக்கிழமை + நட்சத்திரம் / திதியில் நோய் நீடிக்கும்') }
   if (eventKey === 'marriage') {
     // பஞ்ச அம்ச நாடி திருமண நாள் விதிகள்: kept as cautions, not hard rejects
     if (day.weekday === 0) { score -= 1; why.push('நாடி நூல்: ஞாயிறு ஆகாது') }
