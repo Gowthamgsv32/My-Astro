@@ -10,6 +10,8 @@ import {
 
 export { BHAVA } from '../lib/bhavaLords.js'
 import { BHAVA } from '../lib/bhavaLords.js'
+import HoraSecretsCard from './HoraSecretsCard.jsx'
+import RasiKarakaCard from './RasiKarakaCard.jsx'
 import { KP_BODY, KP_NATURE, NADI_KARAKA, NADI_SRC } from '../lib/nadiKaraka.js'
 
 const starIndex = (pos) => (pos ? nakshatras.indexOf(pos.nakshatra) : -1)
@@ -57,6 +59,8 @@ export default function KarakaSection({ chart, lang }) {
         </div>
       )}
 
+      <HoraSecretsCard chart={chart} lang={lang} />
+
       <div className="karaka-grid">
         {KARAKA_PLANETS.map((p) => {
           const at = pos[p]
@@ -81,6 +85,7 @@ export default function KarakaSection({ chart, lang }) {
           )
         })}
       </div>
+      <RasiKarakaCard chart={chart} lang={lang} extra={extra} />
       <p className="muted">ஆதாரம்: {SRC_PLANET}, {SRC_LESSON}, {SRC_BHAVA}, {SRC_STAR}. PDF-ஐ OCR மூலம் படித்ததால் சில சொற்களில் சிறு பிழை இருக்கலாம்.</p>
     </section>
   )

@@ -1,4 +1,4 @@
-import { KA_SOURCE, PS_PRINCIPLES, PS_SOURCE, karmaAxis, karmaBhavaMap, lossRemedies } from '../lib/karmaAxis.js'
+import { KARMA_MAKERS, KARMA_TYPES, KT_SOURCE, SUTRA_QA, KA_SOURCE, PS_PRINCIPLES, PS_SOURCE, karmaAxis, karmaBhavaMap, lossRemedies } from '../lib/karmaAxis.js'
 
 const hl = (a) => a.map((h) => `${h}`).join(', ')
 
@@ -41,6 +41,16 @@ export default function KarmaAxisCard({ chart }) {
         <details>
           <summary>பரிகாரக் கொள்கைகள்</summary>
           <ul>{PS_PRINCIPLES.map((t) => <li key={t}>{t}</li>)}</ul>
+        </details>
+        <details>
+          <summary>கர்ம வகைகள் – எது மாறும், எது மாறாது</summary>
+          <ul>{KARMA_TYPES.map(([h, t]) => <li key={h}><b>{h}:</b> {t}</li>)}</ul>
+          <p><b>புதிய ஊழ்வினையை உண்டாக்கும் செயல்கள்:</b> {KARMA_MAKERS.join(' • ')}</p>
+        </details>
+        <details>
+          <summary>ஜோதிட சூட்சும கேள்வி–பதில்</summary>
+          <dl className="qa-list">{SUTRA_QA.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+          <p className="muted">ஆதாரம்: {KT_SOURCE}</p>
         </details>
       </div>
     </>

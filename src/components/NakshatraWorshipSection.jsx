@@ -3,6 +3,7 @@ import { panchangNow, panchangOnDate } from '../lib/astro.js'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import { RxAdd, fromTara } from './RxSection.jsx'
 import StarPadaCard from './StarPadaCard.jsx'
+import { JSD, JSD_SOURCE } from '../lib/janmaStarDosha.js'
 import { BHAIRAVA_DAYS, BHAIRAVA_NOTES, SC_NAME, starBhairava, starCareer } from '../lib/starCareer.js'
 import { NAK_INFO, NW_SOURCE, TARA_NAMES, UTHIRAM_EXTRA, friendlyStars, loadTaraTexts, taraLabel, taraOf } from '../lib/nakshatraWorship.js'
 
@@ -50,6 +51,16 @@ export default function NakshatraWorshipSection({ chart }) {
     <section id="sec-nakw" className="result-block nakw">
       <h2 className="result-title">ஜென்ம நட்சத்திர வழிபாடு</h2>
       <p className="hint">{NW_SOURCE} – பக். {info.page}. ஜென்ம நட்சத்திரத்திலிருந்து 2, 4, 6, 8, 9-வது (சம்பத்து, ஷேம, சாதக, மைத்ர, பரம மைத்ர) தாரை நட்சத்திர நாட்களில் செய்ய வேண்டிய வழிபாடு.</p>
+
+      {JSD[birth] && (
+        <details id="janma-star-dosha" className="astro-only">
+          <summary>🪔 ஜென்ம நட்சத்திர பாத தோஷம் & பரிகாரம் – {nakName('ta', birth)} {(chart.positions?.Moon?.pada ?? chart.panchang?.pada) ? `${chart.positions?.Moon?.pada ?? chart.panchang.pada}-ம் பாதம்` : ''}</summary>
+          <p><b>பாத தோஷம்:</b> {JSD[birth][0]}</p>
+          {JSD[birth][1] !== '—' && <p><b>சாந்தி / தானம்:</b> {JSD[birth][1]}</p>}
+          <p><b>வழிபாடு:</b> {JSD[birth][2]}</p>
+          <p className="muted">நாழிகை = பிறந்த நட்சத்திரப் பாதம் தொடங்கியதிலிருந்து (1 நாழிகை = 24 நிமிடம்). பெற்றோர் சார்ந்த தோஷம் முதல் சில மாதங்களுக்கு மட்டுமே என்பது நூல் கருத்து – பயமுறுத்தாமல் பரிகாரமாகச் சொல்லவும். ஆதாரம்: {JSD_SOURCE}</p>
+        </details>
+      )}
 
       <div className="palan-card good">
         <h3>{nakName('ta', birth)}{Number.isInteger(moonSign) ? ` (${signName('ta', moonSign)} ராசி)` : ''}</h3>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { HORA_USE, KIND_LABEL, KIND_SHORT, antaras, horas } from '../lib/hora.js'
 import { planetName } from '../lib/i18n.js'
 import { fmtTime } from '../lib/when.js'
+import { HoraWeekNotes } from './HoraSecretsCard.jsx'
 
 const KINDS = ['adhi', 'subha', 'dbad', 'bad']
 
@@ -60,6 +61,7 @@ export default function HoraTable({ p, lang = 'ta' }) {
         ))}
       </ol>
       <button type="button" className="hora-more" onClick={() => setAll(!all)}>{all ? 'அடுத்த 8 மட்டும்' : 'முழு நாள் (24 ஓரை)'}</button>
+      {Number.isInteger(p.weekday) && <HoraWeekNotes weekday={p.weekday} lang={lang} />}
       <p className="hint">ஒவ்வொரு கிழமைக்கும் ஓரை அட்டவணைப்படி வண்ணம். ஓரையைத் தொட்டால் அதன் 5 அந்தரங்கள் (சிறு பகுதிகள்) தெரியும்; சிவப்பு அந்தரத்தைத் தவிர்க்கவும்.</p>
     </section>
   )
