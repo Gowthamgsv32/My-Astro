@@ -5,6 +5,7 @@
 import { EXALTATION, OWN_SIGNS, SIGN_LORDS } from './tables.js'
 import { nakshatras } from './astro.js'
 import { goldenPoints2 } from './goldenPoints2.js'
+import { kurippeduPoints } from './kurippedu.js'
 import { goldenPoints3 } from './goldenPoints3.js'
 
 export const GP_SOURCE = 'நெத்தியடி ஜாதக அனுபவ பலன்கள் – Golden points பகுதி 1 (கையெழுத்து, 1–250) முதல் பகுதி 5 (1001–1250) வரை; சுருக்கமாக மாற்றி எழுதியது'
@@ -182,7 +183,7 @@ export function goldenPoints(chart) {
     try { ok = !!test(c) } catch { ok = false }
     if (ok) out.push({ n, cat, text })
   }
-  const all = [...out, ...goldenPoints2(chart), ...goldenPoints3(chart)]
+  const all = [...out, ...goldenPoints2(chart), ...goldenPoints3(chart), ...kurippeduPoints(chart)]
   const rank = (c) => { const i = GP_CAT_ORDER.indexOf(c); return i < 0 ? 99 : i }
   return all.sort((a, b) => rank(a.cat) - rank(b.cat) || a.n - b.n)
 }

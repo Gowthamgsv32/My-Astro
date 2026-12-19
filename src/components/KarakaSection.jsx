@@ -10,6 +10,7 @@ import {
 
 export { BHAVA } from '../lib/bhavaLords.js'
 import { BHAVA } from '../lib/bhavaLords.js'
+import { KP_BODY, KP_NATURE, NADI_KARAKA, NADI_SRC } from '../lib/nadiKaraka.js'
 
 const starIndex = (pos) => (pos ? nakshatras.indexOf(pos.nakshatra) : -1)
 
@@ -70,6 +71,8 @@ export default function KarakaSection({ chart, lang }) {
                 {KARAKA_CATS.map(([cat]) => itemsOf(p, cat).length > 0 && (
                   <p key={cat} className="karaka-list"><b>{CAT_LABEL[cat]}:</b> {itemsOf(p, cat).join(', ')} <small>({sourceOf(p, cat)})</small></p>
                 ))}
+                {NADI_KARAKA[p] && <p className="karaka-list"><b>நாடி காரகத்துவம்:</b> {NADI_KARAKA[p]}</p>}
+                {KP_BODY[p] && <p className="karaka-list"><b>உடல் பாகங்கள்:</b> {KP_BODY[p]} · <b>குணம்:</b> {KP_NATURE[p]} <small>({NADI_SRC})</small></p>}
                 {extra?.lesson[p] && (
                   <p className="karaka-list"><b>விரிவான பாடம்:</b> {extra.lesson[p].items.join(' • ')} <small>({SRC_LESSON} • பக்கம் {extra.lesson[p].page} முதல்)</small></p>
                 )}

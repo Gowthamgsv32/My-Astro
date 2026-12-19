@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { tithiLabel } from './BasicDetails.jsx'
 import NithyaDeviCard from './NithyaDeviCard.jsx'
+import KarmaAxisCard from './KarmaAxisCard.jsx'
 import TarpanamDays from './TarpanamDays.jsx'
 import { panchangOnDate } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
@@ -184,6 +185,7 @@ export default function KarmaSection({ chart, lang }) {
         </div>
       </div>
 
+      {lang !== 'en' && <KarmaAxisCard chart={chart} />}
       <NithyaDeviCard chart={chart} devi={devi} setDevi={setDevi} />
       <TithiGuide chart={chart} lang={lang} onDevi={setDevi} />
       <p className="hint">இவை நூலில் உள்ள பொதுவான விதிகள்; முழு ஜாதகத்தையும் சேர்த்துப் பார்க்கவும். — {KARMA_SOURCE}</p>
