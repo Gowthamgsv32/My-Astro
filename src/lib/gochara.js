@@ -83,7 +83,7 @@ export function gocharaReport(chart, transit, { age } = {}) {
   const alerts = [
     { key: 'sani', text: sani[0], tone: sani[1] },
     { key: 'guru', text: guru ? `குரு பலம் உண்டு – ராசிக்கு ${by.Jupiter.house}-ம் இடம் (${age != null && age <= 17 ? 'படிப்பு, வளர்ச்சிக்கு உகந்தது' : 'சுப காரியங்களுக்கு உகந்தது'})` : `குரு பலம் இல்லை – ராசிக்கு ${by.Jupiter.house}-ம் இடம்`, tone: guru ? 'good' : 'bad' },
-    by.Moon.house === 8 ? { key: 'moon', text: 'இன்று சந்திராஷ்டமம் – முக்கிய முடிவுகள், பயணம், வாக்குவாதம் தவிர்க்கவும்', tone: 'bad' } : null,
+    by.Moon.house === 8 ? { key: 'moon', text: `இன்று சந்திராஷ்டமம் – சுப காரியங்கள், முக்கிய முடிவுகள், பயணம், வாக்குவாதம் தவிர்க்கவும் (அன்றாட வேலைகள் செய்யலாம்)${lagna != null && [6, 12].includes(fromSign(lagna, moon)) ? '; ஜனன சந்திரன் லக்னத்திற்கு 6 / 12-ல் இருப்பதால் பாதிப்பு குறைவு' : ''}`, tone: 'bad' } : null,
     [1, 7].includes(by.Rahu.house) ? { key: 'rahu', text: `ராகு ராசிக்கு ${by.Rahu.house}-ம் இடம் – கவனம் தேவை`, tone: 'bad' } : null,
   ].filter(Boolean)
   return { moon, lagna, rows, score, alerts, chandrashtamaSign: (moon + 7) % 12 }

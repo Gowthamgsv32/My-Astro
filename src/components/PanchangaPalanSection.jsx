@@ -1,3 +1,4 @@
+import BirthTraitsCard from './BirthTraitsCard.jsx'
 import { karanaLabel, tithiLabel } from './BasicDetails.jsx'
 import { nakName, pick } from '../lib/i18n.js'
 import { PALAN_CATEGORIES, PALAN_SOURCE, panchangaMatches } from '../lib/panchangaPalan.js'
@@ -75,6 +76,7 @@ export default function PanchangaPalanSection({ chart, lang }) {
           </div>
         )}
       </div>
+      {lang !== 'en' && <BirthTraitsCard chart={chart} />}
       <p className="hint">{L('note')} — {PALAN_SOURCE}</p>
     </section>
   )

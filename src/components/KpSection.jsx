@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { nakName, planetName, signName } from '../lib/i18n.js'
+import KpEventsCard from './KpEventsCard.jsx'
 import { KP_NAME, KP_RULES, KP_TABLE_NAME, dms, kpReading, kpTable } from '../lib/kpSub.js'
 
 const STATUS = { exalt: 'உச்சம்', debil: 'நீசம்', own: 'ஆட்சி' }
@@ -70,6 +71,7 @@ export default function KpSection({ chart, lang }) {
           </div>
         )}
       </details>
+      {!en && <KpEventsCard chart={chart} lang={lang} />}
       <p className="hint">பாவ முனைகளுக்கு (cusp) உப நட்சத்திராதிபதி இங்கு இல்லை – கிரகங்களுக்கும் லக்னத்துக்கும் மட்டும். திருமணம் போன்ற முடிவுகளுக்கு முழு ஜாதகத்தையும் சேர்த்துப் பார்க்கவும்.</p>
     </section>
   )

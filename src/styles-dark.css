@@ -449,3 +449,8 @@ html[data-theme=dark] .rk-bar button.on{background:#b98b2f;color:#111}
 html[data-theme=dark] .rk-nature{background:#2a2418;border-left-color:#b98b2f}
 html[data-theme=dark] .hs-card .ok,html[data-theme=dark] .hs-notes .ok{color:#7fd49a}
 html[data-theme=dark] .hs-card .no,html[data-theme=dark] .hs-notes .no{color:#ff8a80}
+html[data-theme=dark] .kpe-list button{border-color:#3a3f4a}
+html[data-theme=dark] .kpe-list button span,html[data-theme=dark] .bt-ages{color:#a9b0bd}
+html[data-theme=dark] .kpe-list button.on,html[data-theme=dark] .kpe-list button:hover{background:#3a2f1c;border-color:#b8862e}
+html[data-theme=dark] .kpe-pick{background:#262019;border-color:#b8862e}
+html[data-theme=dark] .bt-grid .bt-box{border-color:#3a3f4a}
