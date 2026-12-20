@@ -17,6 +17,7 @@ import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
 import KarakaPalanSection from './KarakaPalanSection.jsx'
+import KarakaLinkSection from './KarakaLinkSection.jsx'
 import QuickReadingSection from './QuickReadingSection.jsx'
 import ProblemSolverSection from './ProblemSolverSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
@@ -142,6 +143,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
           <KarakaSection chart={chart} lang={lang} />
           <KarakaPalanSection chart={chart} lang={lang} />
+          {Number.isInteger(chart.ascSign) && <KarakaLinkSection key={'kl-' + (chart.utc || 'manual')} chart={chart} />}
           <BhavaSection chart={chart} lang={lang} />
           <PanchangaPalanSection chart={chart} lang={lang} />
           <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
@@ -322,7 +324,7 @@ function SectionTiles({ chart, lang, onOpen }) {
   const term = q.trim().toLowerCase()
   const hit = ([, label, , , note]) => !term || `${label[0]} ${label[1]} ${note}`.toLowerCase().includes(term)
   const tile = ([id, label, , icon, note]) => (
-    <button key={id} type="button" className={`sec-tile${id === 'sec-common' || id === 'sec-all' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
+    <button key={id} type="button" className={`sec-tile${id === 'sec-common' || id === 'sec-all' || id === 'sec-klink' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
       <span className="sec-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></span>
       <span><b>{label[en ? 1 : 0]}</b><small>{note}</small></span>
     </button>

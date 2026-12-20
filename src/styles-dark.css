@@ -473,3 +473,10 @@ html[data-theme=dark] .kpe-modes button{background:#22252e;border-color:#3a3f4a;
 html[data-theme=dark] .kpe-modes button.on{background:#e3c27a;color:#1a1a22}
 html[data-theme=dark] .kpe-list button.hit{background:#1f3324;border-color:#3f7a4a}
 html[data-theme=dark] .kpe-who{color:#8fd39b}
+html[data-theme=dark] .kl-planets button,html[data-theme=dark] .kl-pickers select,html[data-theme=dark] .kl-box,html[data-theme=dark] .kl-dim{background:#1f222b;border-color:#3a3f4a;color:#e4e6ee}
+html[data-theme=dark] .kl-planets button small,html[data-theme=dark] .kl-box ul{color:#b5bac6}
+html[data-theme=dark] .kl-planets button.on{background:#e3c27a;color:#1a1a22}html[data-theme=dark] .kl-planets button.on small{color:#3a3020}
+html[data-theme=dark] .kl-common{background:#24203a;border-color:#3f3866}
+html[data-theme=dark] .kl-summary{background:#2c2619;color:#efe4c8}
+html[data-theme=dark] .kl-themes li{background:#1d2b20;border-color:#35553b}html[data-theme=dark] .kl-themes li small{color:#a7b8aa}
+html[data-theme=dark] .kl-reset{background:#2c2619;color:#efe4c8}

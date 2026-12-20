@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { names, nakshatras } from '../lib/astro.js'
+import KarakaLinkSection from './KarakaLinkSection.jsx'
 import {
   BHAVA_KARAKA, SRC_BHAVA, CAT_LABEL, KARAKA_CATS, KARAKA_KEY, KARAKA_PLANETS, SRC_LESSON, SRC_STAR, itemsOf, loadKarakaExtra, searchKaraka, sourceOf,
 } from '../lib/karakathuvam.js'
@@ -28,6 +29,7 @@ export default function KarakaTab({ hidden }) {
 
   return (
     <section id="karaka" className={`tab${hidden ? ' hidden' : ''}`}>
+      {!hidden && <KarakaLinkSection asTab />}
       <article className="karaka-search">
         <h2>காரகத்துவம் – Memory</h2>
         <p className="hint">கிரக காரகத்துவங்கள் (01, 02), பாவ காரகத்துவங்கள், 27 நட்சத்திர காரகத்துவங்கள் PDF-களில் உள்ளவை. ஒரு சொல்லைத் தேடினால் அது எந்த கிரகம் / பாவம் / நட்சத்திரத்தைக் குறிக்கும் என்று காட்டும்.</p>
