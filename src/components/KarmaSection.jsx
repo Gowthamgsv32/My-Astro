@@ -9,6 +9,7 @@ import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_ALSO_SRC, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
 import { NITHYA_DEVIS, deviForTithi, deviPhoto } from '../lib/nithya.js'
 import { tithiTemple, tithiToday, trSource } from '../lib/tithiRules.js'
+import { CHILD_STAR_NOTE, TS_SOURCE, YOGA_SECRET, starsOf, tithiSecret } from '../lib/tithiSecrets.js'
 import { MK_GROUPS, MK_SOURCE, MUDAKKU_TEMPLES, mudakkuTemples } from '../lib/mudakkuTemples.js'
 import { DASA_ORDER, SIGN_LORDS, TAMIL_MONTHS, TITHIS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 
@@ -48,6 +49,23 @@ export default function KarmaSection({ chart, lang }) {
         <Fact k={en ? 'Yogi / Avayogi' : 'யோகி / அவயோகி'} v={`${P(y.yogi)} (${nakName(lang, y.nak)}) / ${P(y.avayogi)} (${nakName(lang, y.avayogiNak)})`} />
         <Fact k={en ? 'Vainasika star' : 'வைநாசிக நட்சத்திரம்'} v={nakName(lang, y.vainasika)} />
       </div>
+
+      {!en && chart.panchang && (() => {
+        const ts = tithiSecret(chart.panchang.tithi)
+        const ys = YOGA_SECRET[chart.panchang.yoga]
+        const kids = [['முடக்கு நட்சத்திரம்', [m.pointing]], [`சூன்யாதிபதி ${P(s.primaryLord)} நட்சத்திரங்கள்`, starsOf(s.primaryLord)], ['அவயோகி நட்சத்திரம்', [y.avayogiNak]], ['22-வது வைநாசிக நட்சத்திரம்', [y.vainasika]]]
+        return (
+          <details id="k-secret" className="palan-card astro-only">
+            <summary>🔒 திதி / யோக ரகசியம் & குடும்பக் குழந்தை நட்சத்திரம் – ஜோதிடருக்கு மட்டும்</summary>
+            <p><b>பிறந்த திதி {ts[0]}:</b> {ts[1]}</p>
+            {ys && <p><b>நாமயோகம்:</b> {ys}</p>}
+            <p><b>இந்தக் குடும்பத்தில் குழந்தைகள் பெரும்பாலும் பிறக்கும் நட்சத்திரங்கள்:</b></p>
+            <ul>{kids.map(([k2, ns]) => <li key={k2}>{k2}: <b>{ns.map((n) => nakName(lang, n)).join(', ')}</b></li>)}</ul>
+            <p className="muted">{CHILD_STAR_NOTE}</p>
+            <p className="page">({TS_SOURCE}; இவை நேரடியான ஒரு-வரிக் குறிப்புகள் – வாடிக்கையாளரிடம் மென்மையாக, பரிகாரத்துடன் சொல்லவும்.)</p>
+          </details>
+        )
+      })()}
 
       <div id="k-mudakku" className="palan-card bad">
         <h3>{en ? 'Mudakku (past-birth block)' : 'முடக்கு'} {pg(PG.mudakku)}</h3>

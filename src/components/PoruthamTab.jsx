@@ -1,3 +1,4 @@
+import { VAINASIKA_MATCH_NOTE, vainasikaOf } from '../lib/tithiSecrets.js'
 import { useState } from 'react'
 import { calculateChart, nakshatras, names, signs } from '../lib/astro.js'
 import { computeDoshas } from '../lib/dosha.js'
@@ -281,6 +282,9 @@ export default function PoruthamTab({ hidden, customers, notify }) {
             </tbody>
           </table>
 
+          {(vainasikaOf(result.girl.nakshatra) === result.boy.nakshatra || vainasikaOf(result.boy.nakshatra) === result.girl.nakshatra) && (
+            <p className="porutham-vainasika">⚠️ வைநாசிக எச்சரிக்கை: {vainasikaOf(result.girl.nakshatra) === result.boy.nakshatra ? `மணமகன் நட்சத்திரம் ${nakshatras[result.boy.nakshatra]} – மணமகள் நட்சத்திரத்துக்கு 22-வது` : `மணமகள் நட்சத்திரம் ${nakshatras[result.girl.nakshatra]} – மணமகன் நட்சத்திரத்துக்கு 22-வது`}. {VAINASIKA_MATCH_NOTE}</p>
+          )}
           <NadiBlock result={result} />
 
           {result.doshas ? (
