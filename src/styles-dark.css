@@ -469,3 +469,7 @@ html[data-theme=dark] .cm-more summary{color:#c9b68e}
 html[data-theme=dark] .sec-fold { border-color: #5a4a2a; background: #1d1a26; }
 html[data-theme=dark] .sec-fold > summary { color: #e3c27a; }
 html[data-theme=dark] .sec-fold > summary small { color: #a99a7c; }
+html[data-theme=dark] .kpe-modes button{background:#22252e;border-color:#3a3f4a;color:#dde}
+html[data-theme=dark] .kpe-modes button.on{background:#e3c27a;color:#1a1a22}
+html[data-theme=dark] .kpe-list button.hit{background:#1f3324;border-color:#3f7a4a}
+html[data-theme=dark] .kpe-who{color:#8fd39b}

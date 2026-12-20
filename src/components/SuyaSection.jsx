@@ -4,7 +4,8 @@ import { SUYA_NOTE, SUYA_REMEDY, SUYA_SOURCE, suyaPalan } from '../lib/suyaPalan
 import { PARIKARA_NOTE, PARIKARA_SOURCE, parikaraGuide } from '../lib/parikaraGuide.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 import { SPEECH_NOTE, SPEECH_SOURCE, speechStyle } from '../lib/speechStyle.js'
-import { PADHIGAM_HOW, PADHIGAM_SOURCE, padhigamFor } from '../lib/padhigam.js'
+import { PADHIGAM_HOW, PADHIGAM_SOURCE, padhigamFor, padhigamLink, padhigamRx } from '../lib/padhigam.js'
+import { RxAdd } from './RxSection.jsx'
 import { currentPeriod } from '../lib/dasa.js'
 import { STAR_SOURCE, starPalan } from '../lib/suyaStar.js'
 
@@ -109,15 +110,15 @@ export default function SuyaSection({ chart }) {
             <details key={f.house} className="gp-cat" open={i < 2}>
               <summary><h4>{f.house}-ம் பாவம் <span className="gp-count">{f.hymns.length}</span></h4></summary>
               <p className="muted suya-why">ஏன்: {f.why}</p>
-              <HymnList list={f.hymns} />
+              <HymnList list={f.hymns} chart={chart} why={f.why} />
             </details>
           ))}
         </div>
         <details>
           <summary>12 பாவங்களுக்கும் உரிய எல்லாப் பதிகங்களும் ({padh.all.length})</summary>
-          <HymnList list={padh.all} showHouse />
+          <HymnList list={padh.all} chart={chart} showHouse />
         </details>
-        <small className="muted">{PADHIGAM_HOW}</small>
+        <small className="muted">{PADHIGAM_HOW} “+ சீட்டு” அழுத்தினால் பரிகார சீட்டில் சேரும்; WhatsApp-ல் அனுப்பும்போது பதிகம் படிக்கும் இணைப்பும் போகும்.</small>
       </div>
 
       <div id="suya-parikara" className="gp-box">
@@ -148,7 +149,7 @@ export default function SuyaSection({ chart }) {
   )
 }
 
-function HymnList({ list, showHouse }) {
+function HymnList({ list, showHouse, chart, why }) {
   return (
     <ul className="suya-hymns">
       {list.map((x) => (
@@ -156,6 +157,10 @@ function HymnList({ list, showHouse }) {
           <b>{showHouse ? x.house + '-ம் பாவம் · ' : ''}{x.purpose}</b>
           <span>{x.first ? '“' + x.first + '…” – ' : ''}{x.author}{/^\d+\.\d+$/.test(x.ref) ? ', ' + x.ref.replace('.', '-ம் திருமுறை, ') + '-வது பதிகம்' : ''}</span>
           <small className="muted">{x.temple}</small>
+          <span className="ph-acts">
+            <RxAdd chart={chart} item={padhigamRx(x, why)} />
+            <a className="ph-read" href={padhigamLink(x)} target="_blank" rel="noopener noreferrer">📖 பதிகம் படிக்க</a>
+          </span>
         </li>
       ))}
     </ul>

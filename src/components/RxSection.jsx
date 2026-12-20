@@ -7,6 +7,7 @@ import { PALICH_REMEDIES, PB_SOURCE, palichForChart } from '../lib/palichRemedie
 import { DAY_OPTS, FREQ_OPTS, TIME_OPTS, getDoctor, setDoctor, signerName, useRx } from '../lib/rx.js'
 import { SIMPLE_REMEDIES, SR_SOURCE, remediesForChart } from '../lib/simpleRemedies.js'
 import { SB_REMEDIES } from '../lib/tithiRules.js'
+import { padhigamFor, padhigamRx } from '../lib/padhigam.js'
 import { useComingStars } from './NakshatraWorshipSection.jsx'
 import { useSaturnToday } from './SimpleRemediesSection.jsx'
 
@@ -44,11 +45,16 @@ function useCatalog(chart, texts) {
     }
     const tithi = SB_REMEDIES.map(([t, pg], i) => ({ id: 'sb:' + i, title: 'திதி சூன்ய பரிகாரம்', text: t, src: `திதி PDF பக். ${pg}`, day: i < 2 ? 'பிறந்த திதி' : undefined }))
     const books = [...SIMPLE_REMEDIES, ...PALICH_REMEDIES].map(fromBook)
-    return { suggested, planets, star, tithi, books }
+    const ph = padhigamFor(chart, chart.dasa ? currentPeriod(chart.dasa) : null)
+    const focusHymns = ph.focus.flatMap((f) => f.hymns.map((x) => padhigamRx(x, f.why)))
+    const seen = new Set(focusHymns.map((x) => x.id))
+    const padhigam = [...focusHymns, ...ph.all.filter((x) => !seen.has('ph:' + x.i)).map((x) => padhigamRx(x))]
+    ph.focus.slice(0, 2).forEach((f) => f.hymns[0] && suggested.push(padhigamRx(f.hymns[0], f.why)))
+    return { suggested, planets, star, tithi, padhigam, books }
   }, [chart, sat, texts])
 }
 
-const TABS = [['suggested', '⚡ பரிந்துரை'], ['planets', '🪐 கிரகம்'], ['star', '✨ நட்சத்திரம்'], ['tithi', '🌙 திதி'], ['books', '📚 நூல்கள்'], ['custom', '✍️ சொந்தம்']]
+const TABS = [['suggested', '⚡ பரிந்துரை'], ['planets', '🪐 கிரகம்'], ['star', '✨ நட்சத்திரம்'], ['tithi', '🌙 திதி'], ['padhigam', '🎵 பதிகம்'], ['books', '📚 நூல்கள்'], ['custom', '✍️ சொந்தம்']]
 
 /** பரிகார சீட்டு: pick remedies like tablets, set the dose, print / share the prescription. */
 export default function RxSection({ chart }) {
@@ -86,6 +92,7 @@ export default function RxSection({ chart }) {
       L.push(`${i + 1}. ${x.title}`)
       L.push(`   🗓 ${x.day}${x.nak != null && nextOf(x.nak) ? ` (அடுத்து ${dm(nextOf(x.nak))})` : ''} · ⏳ ${x.freq}${x.time ? ` · ⏰ ${x.time}` : ''}`)
       if (x.text) L.push(`   ${x.text}`)
+      if (x.link) L.push(`   📖 பதிகம் படிக்க: ${x.link}`)
       if (x.note) L.push(`   📝 ${x.note}`)
     })
     if (reviewDate) L.push('', `மீண்டும் பார்க்க: ${reviewDate}`)
@@ -201,6 +208,7 @@ export default function RxSection({ chart }) {
                   <Dose icon="⏰" label="நேரம்" value={x.time} opts={TIME_OPTS} onChange={(v) => rx.update(x.id, { time: v })} />
                 </div>
                 {x.text && <p className="rx-text">{x.text}</p>}
+                {x.link && <a className="rx-link" href={x.link} target="_blank" rel="noopener noreferrer">📖 பதிகம் படிக்க</a>}
                 <input className="rx-note" value={x.note || ''} onChange={(e) => rx.update(x.id, { note: e.target.value })} placeholder="📝 குறிப்பு (எ.கா. மனைவியுடன் சேர்ந்து செய்யவும்)" />
                 {x.note && <p className="rx-print-only">📝 {x.note}</p>}
                 <small className="rx-src">{x.src}</small>

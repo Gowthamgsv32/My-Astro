@@ -2248,3 +2248,14 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .sec-fold[open] > summary::after { transform: rotate(90deg); }
 .sec-fold > summary small { font-weight: 400; color: #8a7a5a; font-size: .82em; }
 .sec-fold > .sec-tiles { padding: 0 12px 12px; }
+.kpe-modes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kpe-modes button{border:1px solid #d9c9a8;background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.kpe-modes button.on{background:#3b2f6b;color:#fff;border-color:#3b2f6b}
+.kpe-list button.hit{background:#e9f7ea;border-color:#8fc79a}
+.kpe-list button.now{box-shadow:inset 3px 0 0 #d9a54a;font-weight:600}
+.kpe-who{display:block;color:#2f7a3b;font-size:.78rem;font-weight:400}
+.kpe-dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-right:3px}
+.kpe-dot.hit{background:#cdeccf;border:1px solid #8fc79a}.kpe-dot.now{background:#d9a54a}
+.suya-hymns .ph-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.ph-read{font-size:.85rem}
+.rx-link{display:inline-block;margin:2px 0 4px;font-size:.88rem}

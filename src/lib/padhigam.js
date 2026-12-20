@@ -35,7 +35,7 @@ export const PADHIGAM = [
   [10, 'தகுதிக்கேற்ற வேலை, நற்பணி, புகழ் (திருப்பாசுரம்)', 'பொது – திருப்பாசுரம்', 'திருஞானசம்பந்தர்', '3.54', 'வாழ்க அந்தணர் வானவர் ஆனினம்'],
   [11, 'வறுமை நீங்கி செல்வம், உடன்பிறப்புடன் நலம், வழக்கில் வெற்றி, தொழிலில் லாபம்', 'திருவீழிமிழலை – வீழியழகேஸ்வரர், சுந்தரகுசாம்பிகை', 'திருஞானசம்பந்தர்', '1.92', 'வாசி தீரவே காசு நல்குவீர்'],
   [12, 'வீண் செலவு தவிர, துக்கம் அணுகாமல், நிம்மதியான வாழ்வு, மோட்சம் (நமச்சிவாயப் பதிகம்)', 'நல்லூர்ப் பெருமணம் – சிவலோகத் தியாகேசர், உமையம்மை', 'திருஞானசம்பந்தர்', '3.49', 'காதலாகிக் கசிந்து கண்ணீர் மல்கி'],
-].map(([house, purpose, temple, author, ref, first]) => ({ house, purpose, temple, author, ref, first }))
+].map(([house, purpose, temple, author, ref, first], i) => ({ i, house, purpose, temple, author, ref, first }))
 
 export const PADHIGAM_HOW = 'காலை அல்லது மாலை, குளித்து சுவாமி படத்தின் முன் அமர்ந்து, தேவையான பதிகத்தை ஒரு வாரம் / ஒரு மாதம் என்று ஒரு கால அளவு வைத்துக்கொண்டு தினமும் பாராயணம் செய்யலாம்.'
 export const PADHIGAM_SOURCE = 'பாவ வாரியான திருப்பதிகப் பரிகாரக் கையேடு (பன்னிரு திருமுறை)'
@@ -78,3 +78,19 @@ export function padhigamFor(chart, period) {
     .map((h) => ({ house: h, why: reasons[h].join('; '), hymns: PADHIGAM.filter((x) => x.house === h) }))
   return { focus, all: PADHIGAM }
 }
+
+const refText = (x) => (/^\d+\.\d+$/.test(x.ref) ? x.ref.replace('.', '-ம் திருமுறை, ') + '-வது பதிகம்' : '')
+
+/** A web search link where the customer can read the full hymn. */
+export const padhigamLink = (x) => 'https://www.google.com/search?q=' + encodeURIComponent([x.first, x.author.split(' (')[0], refText(x) || x.ref, 'தேவாரம் பதிகம்'].filter(Boolean).join(' '))
+
+/** The hymn as a பரிகார சீட்டு line (daily recital for a mandala, morning). */
+export const padhigamRx = (x, why) => ({
+  id: 'ph:' + x.i,
+  title: `திருப்பதிகம் பாராயணம் – ${x.purpose.split(/[,(]/)[0].trim()}`,
+  text: `${x.first ? '“' + x.first + '…” – ' : ''}${x.author}${refText(x) ? ', ' + refText(x) : ''} (${x.temple}). ${PADHIGAM_HOW}`,
+  src: `${PADHIGAM_SOURCE} – ${x.house}-ம் பாவம்`,
+  link: padhigamLink(x),
+  day: 'தினமும்', freq: '48 நாட்கள் (மண்டலம்)', time: 'காலை',
+  ...(why ? { why } : {}),
+})
