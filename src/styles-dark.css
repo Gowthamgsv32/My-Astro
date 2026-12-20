@@ -459,3 +459,9 @@ html[data-theme=dark] .consult-guide h3{color:#f2c46b}
 html[data-theme=dark] .cg-steps a{background:#2a2418;color:#f0dcae;border-color:#8a6a2a}
 html[data-theme=dark] .cg-steps a:hover{background:#3a2f1c}
 html[data-theme=dark] .cg-hint{background:#231d12;border-left-color:#b8862e}
+html[data-theme=dark] .cm-glance{background:#231d12;border-color:#8a6a2a}
+html[data-theme=dark] .cm-glance h3,html[data-theme=dark] .cm-h{color:#f2c46b}
+html[data-theme=dark] .cm-g-row{border-top-color:#3a3020}
+html[data-theme=dark] .cm-merged>li{border-bottom-color:#333}
+html[data-theme=dark] .cm-n{color:#e0b860}
+html[data-theme=dark] .cm-more summary{color:#c9b68e}

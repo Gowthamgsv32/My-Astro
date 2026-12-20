@@ -2229,3 +2229,13 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .cg-group{scroll-margin-top:80px}
 .cg-hint{border-left:3px solid #d9a54a;background:#fffaf0;padding:6px 10px;margin:0 0 10px;border-radius:0 8px 8px 0;font-size:.9rem}
 .cg-hint p{margin:2px 0}
+.cm-glance{border:1px solid #e0c27a;background:#fffaf0;border-radius:12px;padding:10px 14px;margin:10px 0 14px}
+.cm-glance h3{margin:0 0 4px;font-size:1.05rem;color:#7a5200}
+.cm-g-row{display:grid;grid-template-columns:170px 1fr;gap:8px;padding:6px 0;border-top:1px dashed #ead9b0}
+.cm-g-row ul,.cm-merged{margin:0;padding-left:4px;list-style:none}
+.cm-g-row li{margin:2px 0}
+.cm-merged>li{padding:7px 0;border-bottom:1px dashed #eee}
+.cm-n{color:#8a6a2a;font-weight:600}
+.cm-h{margin:8px 0 2px;font-size:.92rem;color:#7a5200}
+.cm-more summary{cursor:pointer;font-size:.85rem;color:#6b5a3a}
+@media (max-width:640px){.cm-g-row{grid-template-columns:1fr}}
