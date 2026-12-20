@@ -52,6 +52,25 @@ export const MUDAKKU_HOUSE = {
   12: { page: 8, text: 'காடு மலைகளில் அலைச்சல், பரதேசி போல் திரிதல்; நோய் நொடிகள், கடன் கேட்கும் நிலை. இவர்களை முன்னிறுத்தி எந்த ஒரு காரியத்தையும் செய்யக்கூடாது.' },
 }
 
+/** The same முடக்கு house read by another astrology lecture (வாழ்க்கை என்னும் போர்க்களம் உரை), paraphrased. */
+export const MUDAKKU_ALSO_SRC = 'ஜோதிட மாநாட்டு உரை – முடக்கு நட்சத்திரம்'
+export const MUDAKKU_ALSO = {
+  1: 'பட்டம் படித்தும் அதைக் கொண்டு முன்னேறுவது கடினம்; தந்தை நல்ல பதவியில் இருந்தாலும் பிள்ளைக்கு வேலை அமைத்துத் தர இயலாத நிலை.',
+  2: 'பேச்சாலேயே வம்பை விலைக்கு வாங்குதல்; தனம், குடும்பம், ஆரம்பக் கல்வியில் தடை.',
+  3: 'முயற்சிகளில் தொடர் தடை, மன அழுத்தம் – மன நலனில் கவனமும் குடும்ப ஆதரவும் தேவை.',
+  4: 'சொந்த வீடு வாங்க அலைச்சல்; வாங்கிய பிறகும் வீட்டில் தொடர் சிக்கல்கள்.',
+  5: 'குழந்தை பாக்கியத்தில் தாமதம் அல்லது பிள்ளைகளால் கவலை.',
+  6: 'தேவையில்லாத கடன், எதிரிகள், அவமானம் (ருணம், ரோகம், சத்ரு).',
+  7: 'திருமணத் தாமதம், கணவன்–மனைவி பிரிவு அல்லது நீதிமன்ற வழக்கு.',
+  8: 'அறுவை சிகிச்சை, திடீர் விபத்து போன்ற எதிர்பாராத சோதனைகள் – முன்னெச்சரிக்கை தேவை.',
+  9: 'தந்தையின் வளர்ச்சியில் தடை அல்லது பாக்கியக் குறைவு.',
+  10: 'அடிக்கடி வேலை / நிறுவனம் மாறுதல், அல்லது பல தொழில்களில் தொடர் தோல்வி.',
+  11: 'லாபம், ஆதாயம் குறைவு.',
+  12: 'கட்டுப்படுத்த முடியாத விரயச் செலவுகள்.',
+}
+/** இரட்டிப்பு முடக்கு: ராகு / கேது in புனர்பூசம், விசாகம், பூரட்டாதி (the stars of Jupiter) – twice the tests. */
+export const DOUBLE_MUDAKKU_STARS = [6, 15, 24]
+
 /** Houses that get the past-birth cause; only with பஞ்ச மகா புருஷ பாதக தோஷம் (page 5). */
 export const MUDAKKU_SEVERE = [1, 5, 9, 10, 11]
 
@@ -367,7 +386,9 @@ export function karmaAnalysis(chart) {
   return {
     mudakku: {
       sunNak, pointing: pointingStar(sunNak), sign: mSign, lord: mLord, house: mHouse,
-      houseInfo: MUDAKKU_HOUSE[mHouse], severe: MUDAKKU_SEVERE.includes(mHouse),
+      houseInfo: MUDAKKU_HOUSE[mHouse], also: MUDAKKU_ALSO[mHouse],
+      double: ['Rahu', 'Ketu'].filter((p) => pos[p] && DOUBLE_MUDAKKU_STARS.includes(nakOfP(p))),
+      severe: MUDAKKU_SEVERE.includes(mHouse),
       lordHouse: houseFrom(asc, signOf(mLord)), fromSun, strength,
       inLordStars, grade1, grade2, conjunct, inMudakku, aspects8, navExalted, kumbhaGood,
       goodTransit: [mod(mSign + 4, 12), mod(mSign + 8, 12)], // Tamil month index = Sun's sign

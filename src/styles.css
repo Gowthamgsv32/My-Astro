@@ -2285,3 +2285,4 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .kl-dim h4{margin:2px 0 6px}.kl-dim ul{margin:0;padding-left:18px;line-height:1.55}
 .kl-all{margin:8px 0}.kl-all ul{line-height:1.6}
 @media (max-width:760px){.kl-formula{grid-template-columns:1fr 1fr}.kl-plus{display:none}.kl-dims{grid-template-columns:1fr}}
+.mk-double{background:#fff1ee;border-left:4px solid #c0563c;padding:6px 10px;border-radius:6px}

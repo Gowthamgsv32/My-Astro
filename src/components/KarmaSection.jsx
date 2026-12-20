@@ -6,7 +6,7 @@ import TarpanamDays from './TarpanamDays.jsx'
 import { panchangOnDate } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
-import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
+import { KARMA_PAGES as PG, KARMA_SOURCE, MEDICAL_TEXT, MUDAKKU_ALSO_SRC, MUDAKKU_TIPS, karmaAnalysis, tithiGuide } from '../lib/karma.js'
 import { NITHYA_DEVIS, deviForTithi, deviPhoto } from '../lib/nithya.js'
 import { tithiTemple, tithiToday, trSource } from '../lib/tithiRules.js'
 import { MK_GROUPS, MK_SOURCE, MUDAKKU_TEMPLES, mudakkuTemples } from '../lib/mudakkuTemples.js'
@@ -59,6 +59,8 @@ export default function KarmaSection({ chart, lang }) {
         </ol>
         <h4>{m.house}-ம் இடம் முடக்கு – இப்பிறவியில் கர்ம பலன் {pg(m.houseInfo.page)}</h4>
         <p>{m.houseInfo.text}</p>
+        {m.also && <p className="muted">மற்றொரு பார்வை: {m.also} <small>({MUDAKKU_ALSO_SRC})</small></p>}
+        {m.double.length > 0 && <p className="mk-double">⚠️ இரட்டிப்பு முடக்கு: {m.double.map(P).join(', ')} {m.double.length > 1 ? 'இருவரும்' : ''} புனர்பூசம் / விசாகம் / பூரட்டாதி நட்சத்திரத்தில் – இரண்டு மடங்கு சோதனைகள் வரலாம்; பொறுமையும் பரிகாரமும் தேவை. இந்நிலையில் வியதிபாதன் உபகிரகம் இயங்கும்; திருச்செங்கோடு அர்த்தநாரீஸ்வரர் வழிபாடு உகந்தது. <small>({MUDAKKU_ALSO_SRC})</small></p>}
         {m.houseInfo.cause && (
           <>
             <h4>பூர்வ ஜென்ம காரணம் {pg(5)}</h4>

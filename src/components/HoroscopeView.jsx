@@ -146,6 +146,7 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
               </tbody>
             </table>
             <p className="hint">{en ? 'From the Sun: Dhuma = Sun + 133°20′, Vyatipata = 360° − Dhuma, Parivesha = Vyatipata + 180°, Indrachapa = 360° − Parivesha, Upaketu = Indrachapa + 16°40′.' : 'சூரியனிலிருந்து கணிப்பு: தூமன் = சூரியன் + 133°20′, வியதிபாதன் = 360° − தூமன், பரிவேடன் = வியதிபாதன் + 180°, இந்திரதனுசு = 360° − பரிவேடன், தூமகேது = இந்திரதனுசு + 16°40′. தன்மை பொது விதி மட்டும்.'}</p>
+            {!en && <p className="hint">முக்கிய கிரகம் முடங்கி இயங்காதபோது அதன் உபகிரகம் இயங்கத் தொடங்கும் (மாநாட்டு உரை): குரு → எமகண்டன், சந்திரன் → பரிவேடன், புதன் → அர்த்தப்பிரகரணன், ராகு (இரட்டிப்பு முடக்கு) → வியதிபாதன், கேது → தூமகேது. வியதிபாத யோகத்தின் யோகாதிபதி திருச்செங்கோடு அர்த்தநாரீஸ்வரர்.</p>}
           </>
         )}
         <p className="hint">{[chart.ephemerisSource, chart.nodeType, chart.houseSystem].filter(Boolean).join(' • ')}</p>

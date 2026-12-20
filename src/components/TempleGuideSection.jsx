@@ -1,3 +1,4 @@
+import { currentPeriod } from '../lib/dasa.js'
 import { nakName, pick, planetName, signName } from '../lib/i18n.js'
 import { karmaAnalysis } from '../lib/karma.js'
 import { NAK_INFO, NW_SOURCE } from '../lib/nakshatraWorship.js'
@@ -100,6 +101,32 @@ export function templesFor(chart) {
     push({ id: 'tg:rahu', kind: 'ராகு', why: 'லக்னமே முடக்கு ராசியாகி ராகு / கேது நிற்பதால் – ராகுவுக்கு', deity: 'ராகு', temple: rk.Rahu, place: '', todo: 'ராகு காலத்தில் வழிபடவும்.', src: `${TEMPLE_PDF} பக். 16`, time: 'ராகு காலம்', freq: '1 முறை' })
     push({ id: 'tg:ketu', kind: 'கேது', why: 'லக்னமே முடக்கு ராசியாகி ராகு / கேது நிற்பதால் – கேதுவுக்கு', deity: 'கேது', temple: rk.Ketu, place: '', todo: 'விநாயகர் / அம்பாள் வழிபாடு.', src: `${TEMPLE_PDF} பக். 16`, freq: '1 முறை' })
   }
+
+  // மாநாட்டு உரை – extra remedy temples.
+  const CONF = 'ஜோதிட மாநாட்டு உரை'
+  const nakOf = (p) => (chart.positions?.[p] ? Math.floor(chart.positions[p].longitude / (360 / 27)) % 27 : -1)
+  const dbl = ['Rahu', 'Ketu'].filter((p) => [6, 15, 24].includes(nakOf(p)))
+  if (P.yoga === 16 || nak === 23 || dbl.length) {
+    push({
+      id: 'tg:tcg', kind: 'யோகாதிபதி', why: [P.yoga === 16 && 'வியதிபாத யோகத்தில் பிறப்பு', nak === 23 && 'சதய நட்சத்திரம்', dbl.length && `இரட்டிப்பு முடக்கு (${dbl.map(Pn).join(', ')})`].filter(Boolean).join('; '),
+      deity: 'அர்த்தநாரீஸ்வரர் (வியதிபாத யோகாதிபதி)', temple: 'அருள்மிகு அர்த்தநாரீஸ்வரர் மலைக்கோவில்', place: 'திருச்செங்கோடு',
+      todo: 'வியதிபாத யோகம், சதய நட்சத்திரக்காரர்களுக்குச் சிறந்த பரிகாரத் தலம்; கோவிலில் உள்ள முக்கூட்டு விநாயகர் வழிபாடு கேது தோஷம் நீக்கும்.', src: CONF, freq: '1 முறை',
+    })
+  }
+  const per = chart.dasa ? currentPeriod(chart.dasa) : null
+  if (per && (per.dasa === 'Ketu' || per.bhukti === 'Ketu') || dbl.includes('Ketu')) {
+    push({
+      id: 'tg:ketuv', kind: 'கேது', why: per?.dasa === 'Ketu' || per?.bhukti === 'Ketu' ? 'நடப்பு கேது தசா / புக்தி' : 'கேது இரட்டிப்பு முடக்கில்', deity: 'விநாயகர் (தூமகேது)',
+      temple: 'இரட்டை / முக்கூட்டு விநாயகர், அல்லது 4 அடிக்கு மேல் உயரமான விநாயகர்', place: '', generic: true,
+      todo: 'கேதுவின் எதிர்மறை ஆற்றல் நீங்க இந்த விநாயகர் வழிபாடு (உதா: புளியகுளம் / முக்குறுணி விநாயகர்).', src: CONF, freq: '9 வாரம்',
+    })
+  }
+  push({
+    id: 'tg:velappar', kind: 'காரிய வெற்றி', why: 'தடைபட்ட காரியம் வெற்றி பெற (பொது பரிகாரம்)', deity: 'முருகன் + கருப்பராயன் (குருவுக்குரிய தலம்)',
+    temple: 'மாவூற்று வேலப்பர் கோவில்', place: 'ஆண்டிப்பட்டி, தேனி',
+    todo: 'ஒரே கருவறையில் இரு முருகன், மாமரத்தடியில் வற்றாத ஊற்று. முருகனுக்கும் கீழே உள்ள கருப்பராயனுக்கும் மாலை சாத்தி வழிபட்டால் 18–24 நாட்களில் காரிய வெற்றி என்பது நம்பிக்கை. இதேபோல் காவல் தெய்வத்துடன் முருகன்: கொளஞ்சியப்பர் (விருத்தாசலம் அருகே).',
+    src: CONF, freq: '1 முறை',
+  })
 
   const I = NAK_INFO[nak]
   if (I && (I.temple || I.shrine)) {
