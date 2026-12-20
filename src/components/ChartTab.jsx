@@ -12,7 +12,7 @@ import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
-import { CONSULT_STEPS, RELATED, SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
+import { CONSULT_STEPS, FOLDED, RELATED, SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
@@ -322,7 +322,7 @@ function SectionTiles({ chart, lang, onOpen }) {
   const term = q.trim().toLowerCase()
   const hit = ([, label, , , note]) => !term || `${label[0]} ${label[1]} ${note}`.toLowerCase().includes(term)
   const tile = ([id, label, , icon, note]) => (
-    <button key={id} type="button" className={`sec-tile${id === 'sec-combined' || id === 'sec-all' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
+    <button key={id} type="button" className={`sec-tile${id === 'sec-common' || id === 'sec-all' ? ' featured' : ''}`} onClick={() => onOpen(id)}>
       <span className="sec-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg></span>
       <span><b>{label[en ? 1 : 0]}</b><small>{note}</small></span>
     </button>
@@ -357,7 +357,21 @@ function SectionTiles({ chart, lang, onOpen }) {
                 {step[3] && <p><b>சொல்லுங்கள்:</b> {step[3]}</p>}
               </div>
             )}
-            <div className="sec-tiles">{shown.map(tile)}</div>
+            {(() => {
+              const fold = term ? [] : shown.filter(([id]) => FOLDED.has(id))
+              const main = shown.filter((x) => !fold.includes(x))
+              return (
+                <>
+                  {main.length > 0 && <div className="sec-tiles">{main.map(tile)}</div>}
+                  {fold.length > 0 && (
+                    <details className="sec-fold">
+                      <summary>📂 {en ? `Detailed sources (${fold.length})` : `உள் மடிப்பு – விரிவான மூல பலன்கள் (${fold.length})`}<small>{en ? 'already merged in Common Points' : 'இவற்றின் வரிகள் "பொதுப் புள்ளிகள்"-இல் ஒன்றாகச் சுருக்கப்பட்டுள்ளன; முழு விவரம் தேவைப்பட்டால் மட்டும் திறங்கள்'}</small></summary>
+                      <div className="sec-tiles">{fold.map(tile)}</div>
+                    </details>
+                  )}
+                </>
+              )
+            })()}
           </div>
         )
       })}

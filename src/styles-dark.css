@@ -465,3 +465,7 @@ html[data-theme=dark] .cm-g-row{border-top-color:#3a3020}
 html[data-theme=dark] .cm-merged>li{border-bottom-color:#333}
 html[data-theme=dark] .cm-n{color:#e0b860}
 html[data-theme=dark] .cm-more summary{color:#c9b68e}
+
+html[data-theme=dark] .sec-fold { border-color: #5a4a2a; background: #1d1a26; }
+html[data-theme=dark] .sec-fold > summary { color: #e3c27a; }
+html[data-theme=dark] .sec-fold > summary small { color: #a99a7c; }
