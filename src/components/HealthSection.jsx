@@ -11,7 +11,7 @@ import {
   SURGERY_BOOK, bookHealthYogas, onsetToday, treatToday,
 } from '../lib/healthDays.js'
 import { WEEKDAYS } from '../lib/tables.js'
-import { MUDRAS, MUDRA_DIET, MUDRA_NOTE, MUDRA_SIT, MUDRA_SOURCE } from '../lib/mudra.js'
+import { MUDRAS, MUDRA_DIET, MUDRA_RULES, MUDRA_NOTE, MUDRA_SIT, MUDRA_SOURCE } from '../lib/mudra.js'
 
 const GRADE_CLS = { 'உ': 'good', 'ம': 'mid', 'அ': 'bad' }
 const GRADE_TXT = { 'உ': 'உத்தமம்', 'ம': 'மத்திமம்', 'அ': 'அதமம்' }
@@ -228,6 +228,7 @@ export default function HealthSection({ chart }) {
         <table className="hl-table">
           <tbody>{MUDRAS.map(([n, how, when, use]) => <tr key={n}><th>{n}</th><td>{how}</td><td>{when}</td><td>{use}</td></tr>)}</tbody>
         </table>
+        <ul>{MUDRA_RULES.map((t) => <li key={t}>{t}</li>)}</ul>
         <p>{MUDRA_DIET}</p>
         <small className="muted">ஆதாரம்: {MUDRA_SOURCE}</small>
       </details>

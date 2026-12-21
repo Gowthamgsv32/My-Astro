@@ -105,6 +105,18 @@ export function yogiNama(chart, k, per) {
     const spoiled = conj('Saturn', 'Rahu') || starLord('Saturn') === 'Rahu'
     good.push(spoiled ? 'கண்டம் / விஷ்கம்பம் / பரிகம் யோகப் பிறப்பு – ஆனால் சனி ராகு தொடர்பில், சனி யோகம் குறையும்' : 'கண்டம் / விஷ்கம்பம் / பரிகம் யோகப் பிறப்பு – சனி யோகம் செய்வார்')
   }
+  const yNav = pos[yogi]?.navamsaSign
+  if (Number.isInteger(yNav) && yNav === sign(yogi)) good.push('யோகி வர்கோத்தமம் – வர்க பலம், பலன் உறுதி')
+  const inYogiRasi = PL.filter((p) => p !== yogi && conj(p, yogi))
+  if (inYogiRasi.length) good.push(`யோகி நின்ற ராசியில் ${inYogiRasi.map((p) => TA[p]).join(', ')} – அதிகம் தருவர்${inYogiRasi.some((p) => !BEN.includes(p)) ? ' (பாவர் இருந்தாலும் கெடுதல் குறையும்)' : ''}`)
+  const inYogiNav = Number.isInteger(yNav) ? PL.filter((p) => p !== yogi && sign(p) === yNav) : []
+  if (inYogiNav.length) good.push(`யோகியின் நவாம்ச ராசியில் (ராசிக் கட்டத்தில்) ${inYogiNav.map((p) => TA[p]).join(', ')} – யோகம் பெறுவர்`)
+  if (inYogi.length >= 3) good.push(`${inYogi.length} கிரகங்கள் யோகி நட்சத்திரங்களில் – அதிர்ஷ்ட ஜாதகம்`)
+  const jeevan = SIGN_LORDS[sign(yogi)]
+  const aanma = starLord(yogi)
+  const weakP = (p) => p && (deb(p) || combust(p) || dus(p) || inSoonya(p))
+  if (jeevan !== yogi && weakP(jeevan)) weak.push(`யோகியின் ராசி அதிபதி (ஜீவன்) ${TA[jeevan]} பலவீனம் – யோகி பலன் முழுமையாகக் கிடைக்காது`)
+  if (aanma && aanma !== yogi && weakP(aanma)) weak.push(`யோகியின் நட்சத்திர அதிபதி (ஆன்மா) ${TA[aanma]} பலவீனம் – யோகி பலன் முழுமையாகக் கிடைக்காது`)
   if (conj(yogi, avayogi)) weak.push('யோகி + அவயோகி சேர்க்கை')
   if (dus(yogi)) weak.push(`யோகி ${house(yogi)}-ம் இடத்தில் (6/8/12)`)
   if (inSoonya(yogi) || soonyaLords.includes(yogi)) weak.push(inSoonya(yogi) ? 'யோகி சூன்ய ராசியில்' : 'யோகியே சூன்யாதிபதி')
@@ -119,6 +131,12 @@ export function yogiNama(chart, k, per) {
   if (house(avayogi) === 1) harm.push('அவயோகி லக்னத்தில்')
   const L1 = lordOf(1)
   if (deb(L1) || combust(L1) || dus(L1)) harm.push(`லக்னாதிபதி ${TA[L1]} பலவீனம் (${[deb(L1) && 'நீசம்', combust(L1) && 'அஸ்தமனம்', dus(L1) && `${house(L1)}-ல்`].filter(Boolean).join(', ')})`)
+  if (retro(pos, avayogi) && (exa(avayogi) ? true : own(avayogi) || [1, 4, 7, 10].includes(house(avayogi)))) harm.push(exa(avayogi) ? 'அவயோகி வக்கிரம் + உச்சம் – கலப்புப் பலன்' : 'அவயோகி வக்கிரம் + பலம் – கெடுதல் கூடும்')
+  if (lordOf(9) === avayogi && !(deb(avayogi) || dus(avayogi) || combust(avayogi))) harm.push('9-ம் அதிபதியே அவயோகி – அவர் பலவீனமாக இருப்பதே நல்லது; இங்கு பலமாக உள்ளார்')
+  const inAvaOwn = PL.filter((p) => p !== avayogi && OWN_SIGNS[avayogi]?.includes(sign(p)))
+  if (inAvaOwn.length) harm.push(`அவயோகியின் ராசியில் ${inAvaOwn.map((p) => TA[p]).join(', ')} – இவர்களின் யோகம் குறையும்`)
+  if ([1, 4, 7, 10].includes(house(avayogi)) && [5, 9].some((h) => lordOf(h) === avayogi)) harm.push('ராஜயோகம் தரும் கிரகமே அவயோகி – யோகம் வந்தாலும் மன நிறைவு குறைவு')
+  if ([6, 8, 12].some((h) => lordOf(h) === starLord(avayogi))) safe.push(`அவயோகி 6/8/12 அதிபதி ${TA[starLord(avayogi)]} சாரத்தில்`)
   if (avayogi !== 'Rahu' && avayogi !== 'Ketu' && node(avayogi)) safe.push('அவயோகிக்கு ராகு / கேது தொடர்பு')
   if (inSoonya(avayogi)) safe.push('அவயோகி சூன்ய ராசியில்')
   if (dus(avayogi)) safe.push(`அவயோகி ${house(avayogi)}-ம் இடத்தில்`)
@@ -136,12 +154,24 @@ export function yogiNama(chart, k, per) {
     p !== yogi && starLord(p) === yogi && 'யோகி நட்சத்திரத்தில்', p === bL && 'பாதகாதிபதி',
   ].filter(Boolean)
   const tone = (r) => (r.some((x) => /அவயோகி/.test(x)) ? (r.some((x) => /^(யோகி|அனுயோகி|உப யோகி)/.test(x)) ? 'mix' : 'bad') : r.length ? 'good' : 'none')
+  const vip = []
+  const soonyaBad = PL.filter((p) => inSoonya(p) && ([6, 8, 12].some((h) => lordOf(h) === p) || p === 'Rahu' || p === 'Ketu'))
+  if (soonyaBad.length) vip.push(`சூன்ய ராசியில் 6/8/12 அதிபதி / ராகு-கேது (${soonyaBad.map((p) => TA[p]).join(', ')}) – சூன்யம் நன்மையாக மாறும்`)
+  const soonyaNode = PL.filter((p) => (inSoonya(p) || soonyaLords.includes(p)) && ['Rahu', 'Ketu'].includes(starLord(p)))
+  if (soonyaNode.length) vip.push(`சூன்யப் பாதிப்புள்ள ${soonyaNode.map((p) => TA[p]).join(', ')} ராகு / கேது நட்சத்திரத்தில் – பாதிப்பு நீங்கும்`)
+  if (['Rahu', 'Ketu'].includes(starLord(avayogi))) vip.push('அவயோகி ராகு / கேது நட்சத்திரத்தில் – யோக ஜாதகங்களில் பொதுவாகக் காணப்படும் அமைப்பு')
+  const strong = (p) => own(p) || exa(p) || BEN.some((b) => b !== p && aspects(b, p))
+  const moonL = SIGN_LORDS[sign('Moon')]
+  if (strong(L1) && strong(moonL)) vip.push(`லக்னாதிபதி ${TA[L1]}, ராசியாதிபதி ${TA[moonL]} இருவரும் பலம் / சுபர் பார்வை`)
+  const both = per && [per.dasa, per.bhukti].every((l) => l && (l === yogi || l === anuyogi || l === upayogi || group.includes(l) || starLord(l) === yogi))
   const now = per ? [['தசை', per.dasa], ['புக்தி', per.bhukti]].filter(([, l]) => l).map(([w, l]) => {
     const r = roles(l)
     return { w, lord: l, roles: r, tone: tone(r) }
   }) : []
 
-  return { shukla, yogi, avayogi, anuyogi, upayogi, upaAvayogi, group, good, weak, harm, safe, inAva, inAvaExa, now, karaka: YN_KARAKA }
+  const stars = (pl) => nakshatras.map((n, i) => (DASA_ORDER[i % 9] === pl ? n : null)).filter(Boolean)
+  const starsOf = { yogi: stars(yogi), avayogi: stars(avayogi), upayogi: stars(upayogi), upaAvayogi: stars(upaAvayogi) }
+  return { starsOf, vip, both, shukla, yogi, avayogi, anuyogi, upayogi, upaAvayogi, group, good, weak, harm, safe, inAva, inAvaExa, now, karaka: YN_KARAKA }
 }
 
 const retro = (pos, p) => p !== 'Rahu' && p !== 'Ketu' && (pos[p]?.speed ?? 0) < 0

@@ -17,6 +17,7 @@ export const BHAVA_KARAKA = BHAVAS
 export const SRC_PLANET = 'கிரக_காரகத்துவங்கள்_01.pdf'
 export const SRC_LESSON = 'கிரக_காரகத்துவங்கள்_02.pdf'
 export const SRC_STAR = '27_நட்சத்திர_காரகத்துவங்கள்.pdf'
+export const SRC_PK = 'பலிக்கும் பரிகாரங்கள் (காரகப் பட்டியல்)'
 
 export const KARAKA_PLANETS = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu']
 
@@ -82,13 +83,19 @@ export function loadKarakaExtra() {
  */
 export function searchKaraka(query, extra) {
   const q = query.trim().toLocaleLowerCase()
-  const res = { planets: [], bhavas: [], stars: [], lesson: [] }
+  const res = { planets: [], bhavas: [], stars: [], lesson: [], pk: [] }
   if (!q) return res
   for (const p of KARAKA_PLANETS) for (const [cat] of KARAKA_CATS) for (const item of itemsOf(p, cat)) if (item.toLocaleLowerCase().includes(q)) res.planets.push({ planet: p, cat, item })
   BHAVAS.forEach((b, i) => b.items.forEach((item) => { if (item.toLocaleLowerCase().includes(q)) res.bhavas.push({ house: i + 1, item, page: b.page }) }))
   if (extra) {
     extra.stars.forEach((s, i) => s.items.forEach((item) => { if (item.toLocaleLowerCase().includes(q)) res.stars.push({ star: i, item, page: s.page }) }))
     for (const p of KARAKA_PLANETS) for (const item of extra.lesson[p]?.items || []) if (item.toLocaleLowerCase().includes(q)) res.lesson.push({ planet: p, item, page: extra.lesson[p].page })
+    const pk = extra.pk
+    if (pk) {
+      for (const p of KARAKA_PLANETS) for (const item of pk.planets[p] || []) if (item.toLocaleLowerCase().includes(q)) res.pk.push({ kind: 'planet', key: p, item })
+      pk.stars.forEach((s, i) => s.forEach((item) => { if (item.toLocaleLowerCase().includes(q)) res.pk.push({ kind: 'star', key: i, item }) }))
+      pk.rasi.forEach((s, i) => s.forEach((item) => { if (item.toLocaleLowerCase().includes(q)) res.pk.push({ kind: 'rasi', key: i, item }) }))
+    }
   }
   return res
 }

@@ -2,9 +2,11 @@ import { useMemo } from 'react'
 import { nakshatras, signs } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { karmaAnalysis } from '../lib/karma.js'
-import { GENERAL_REMEDY, NT_SOURCE, PLANET_REMEDY, SIMPLE_TIPS, STAR_DAY_TIPS, STAR_SIDDHAR, TA, nutpam } from '../lib/nutpam.js'
+import { GENERAL_REMEDY, NT_SOURCE, PLANET_REMEDY, DHOOPAM_DAYS, SIMPLE_TIPS, STAR_DAY_TIPS, STAR_SIDDHAR, TA, nutpam } from '../lib/nutpam.js'
 import { RxAdd } from './RxSection.jsx'
 import { useLiveTransit } from './SouthIndianChart.jsx'
+
+const WD = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
 
 const Lock = () => <span className="nt-lock">🔒 ஜோதிடருக்கு மட்டும்</span>
 
@@ -54,7 +56,8 @@ export default function NutpamSection({ chart }) {
         <summary><b>👨‍👩‍👧 உடன்பிறப்பு எண்ணிக்கை (நாடி முறை)</b> – சுமார் {sib.count}{sib.max > sib.count ? `–${sib.max}` : ''}</summary>
         <p>ஜீவ காரகன் {TA[sib.karaka]} ({chart.gender === 'female' ? 'பெண் ஜாதகம்' : 'ஆண் ஜாதகம்'}) நின்ற ராசியிலிருந்து 1, 7, 2, 12-ம் ராசிகள் ({sib.signs.map((s) => signs[s]).join(', ')}) – அங்குள்ள கிரகங்கள்: <b>{sib.planets.length ? sib.planets.map((p) => TA[p]).join(', ') : 'இல்லை'}</b>.</p>
         <p>நீச கிரகம் கழித்தல்: {sib.deb.length ? sib.deb.map((p) => TA[p]).join(', ') : 'இல்லை'} · உச்ச கிரகம் 2 ஆகக் கணக்கிடலாம்: {sib.exa.length ? sib.exa.map((p) => TA[p]).join(', ') : 'இல்லை'}.</p>
-        <p className="muted astro-only">ஜாதகரையும் சேர்த்து உடன்பிறப்புகள் (கருவில் கலைந்தவை / சிறு வயதில் இழந்தவர்களும் கணக்கில் வரலாம் – கவனமாக விசாரிக்கவும்). <Lock /></p>
+        <p className="muted astro-only">இந்த எண்ணிக்கை ஜாதகரைத் தவிர்த்த உடன்பிறப்புகள் (கருவில் கலைந்தவை / சிறு வயதில் இழந்தவர்களும் கணக்கில் வரலாம் – கவனமாக விசாரிக்கவும்). <Lock /></p>
+        <p className="muted">திசை: காரகனுக்கு 1 – கிழக்கு, 7 – மேற்கு, 2 – தெற்கு, 12 – வடக்கு (உடன்பிறப்புகள் வாழும் திசையை அறியலாம்).</p>
       </details>
 
       {n.dosha.length > 0 && (
@@ -97,6 +100,7 @@ export default function NutpamSection({ chart }) {
         <details id="nt-mandhi" className="nt-card">
           <summary><b>🌑 மாந்தி</b> – {n.mandhi.house}-ம் பாவம், நட்சத்திர அதிபதி {TA[n.mandhi.starLord]}</summary>
           <p>மாந்தி உயிர் காரகத்துவத்தைப் பாதிப்பார், பொருள் காரகத்துவத்துக்கு உதவுவார். மாந்தி நின்ற நட்சத்திர / ராசி அதிபதிக்குரிய பொருட்களை விற்றால் வேகமாக விற்பனையாகும்.{n.mandhi.business && ' இந்த ஜாதகத்தில் மாந்தியின் நட்சத்திர / ராசி அதிபதி 2 / 6 / 10-ல் – தொழில் வெற்றி அமைப்பு.'}</p>
+          <p>மாந்தி தன் நட்சத்திரம், தான் நிற்கும் பாவம் ({n.mandhi.house}), தான் பார்க்கும் பாவம் ({n.mandhi.hurts.join(', ') || '–'}) வழியாகப் பாதிப்பு தருவார்.</p>
           <p>பரிகாரம் ({TA[n.mandhi.starLord]}): {n.mandhi.remedy}</p>
           {rx('mandhi', 'மாந்தி பரிகாரம்', n.mandhi.remedy)}
         </details>
@@ -114,6 +118,8 @@ export default function NutpamSection({ chart }) {
         <summary><b>🌟 நட்சத்திரச் சித்தர் & நட்சத்திர நாள் குறிப்புகள்</b> – {nakshatras[n.birthNak]}: {n.siddhar?.[0]}</summary>
         {n.siddhar && <p>ஜென்ம நட்சத்திரச் சித்தர்: <b>{n.siddhar[0]}</b> – {n.siddhar[1]}. ஜென்ம நட்சத்திர நாளில் வழிபடலாம்.</p>}
         <ul className="nt-list">{STAR_DAY_TIPS.map(([i, t]) => <li key={i} className={i === n.birthNak ? 'nt-good' : ''}>{t}</li>)}</ul>
+        <h4>கிழமை தூபம்</h4>
+        <table className="giri-days"><tbody>{DHOOPAM_DAYS.map((t) => { const [d, v] = t.split(' – '); return <tr key={t} className={d === WD[new Date().getDay()] ? 'me' : ''}><th>{d}</th><td>{v}</td></tr> })}</tbody></table>
         <h4>எளிய குறிப்புகள்</h4>
         <ul className="nt-list">{SIMPLE_TIPS.map((t) => <li key={t}>{t}</li>)}</ul>
         <details className="nt-sub">

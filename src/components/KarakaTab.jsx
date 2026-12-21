@@ -1,8 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { names, nakshatras } from '../lib/astro.js'
+import { names, nakshatras, signs } from '../lib/astro.js'
 import KarakaLinkSection from './KarakaLinkSection.jsx'
 import {
-  BHAVA_KARAKA, SRC_BHAVA, CAT_LABEL, KARAKA_CATS, KARAKA_KEY, KARAKA_PLANETS, SRC_LESSON, SRC_STAR, itemsOf, loadKarakaExtra, searchKaraka, sourceOf,
+  BHAVA_KARAKA, SRC_BHAVA, CAT_LABEL, KARAKA_CATS, KARAKA_KEY, KARAKA_PLANETS, SRC_LESSON, SRC_PK, SRC_STAR, itemsOf, loadKarakaExtra, searchKaraka, sourceOf,
 } from '../lib/karakathuvam.js'
 
 const SAMPLES = ['தந்தை', 'அரசு', 'மேலதிகாரி', 'வாகனம்', 'திருமணம்', 'வெளிநாடு', 'கண்', 'வங்கி']
@@ -15,6 +15,7 @@ export default function KarakaTab({ hidden }) {
   const [planet, setPlanet] = useState('Sun')
   const [star, setStar] = useState(0)
   const [house, setHouse] = useState(1)
+  const [rasi, setRasi] = useState(0)
   const q = useDeferredValue(query)
 
   useEffect(() => {
@@ -25,14 +26,14 @@ export default function KarakaTab({ hidden }) {
   }, [hidden, extra])
 
   const found = useMemo(() => searchKaraka(q, extra), [q, extra])
-  const total = found.planets.length + found.bhavas.length + found.stars.length + found.lesson.length
+  const total = found.planets.length + found.bhavas.length + found.stars.length + found.lesson.length + found.pk.length
 
   return (
     <section id="karaka" className={`tab${hidden ? ' hidden' : ''}`}>
       {!hidden && <KarakaLinkSection asTab />}
       <article className="karaka-search">
         <h2>காரகத்துவம் – Memory</h2>
-        <p className="hint">கிரக காரகத்துவங்கள் (01, 02), பாவ காரகத்துவங்கள், 27 நட்சத்திர காரகத்துவங்கள் PDF-களில் உள்ளவை. ஒரு சொல்லைத் தேடினால் அது எந்த கிரகம் / பாவம் / நட்சத்திரத்தைக் குறிக்கும் என்று காட்டும்.</p>
+        <p className="hint">கிரக காரகத்துவங்கள் (01, 02), பாவ காரகத்துவங்கள், பரிகார நூல் காரகப் பட்டியல், 27 நட்சத்திர காரகத்துவங்கள் PDF-களில் உள்ளவை. ஒரு சொல்லைத் தேடினால் அது எந்த கிரகம் / பாவம் / நட்சத்திரத்தைக் குறிக்கும் என்று காட்டும்.</p>
         <label>சொல்லைத் தேடவும்
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="தந்தை / அரசு / வாகனம் / வெளிநாடு ..." />
         </label>
@@ -66,6 +67,12 @@ export default function KarakaTab({ hidden }) {
                 <ul>{found.lesson.slice(0, 40).map((r, i) => <li key={i}><b>{names[r.planet]}</b> · {r.item} <small>({SRC_LESSON})</small></li>)}</ul>
               </>
             )}
+            {found.pk.length > 0 && (
+              <>
+                <h3>பரிகார நூல் காரகப் பட்டியல்</h3>
+                <ul>{found.pk.slice(0, 60).map((r, i) => <li key={i}><b>{r.kind === 'planet' ? names[r.key] : r.kind === 'star' ? nakshatras[r.key] : signs[r.key]}</b> · {r.item} <small>({SRC_PK})</small></li>)}</ul>
+              </>
+            )}
             {!total && <p className="muted">பொருத்தம் இல்லை. வேறு சொல்லில் தேடவும் (உதா: "அதிகாரி" என்று சிறு பகுதி மட்டும்).</p>}
           </div>
         )}
@@ -90,6 +97,13 @@ export default function KarakaTab({ hidden }) {
             <small>{SRC_LESSON} • பக்கம் {extra.lesson[planet].page} முதல்</small>
           </details>
         )}
+        {extra?.pk && (
+          <details className="karaka-lesson pk-list">
+            <summary>பரிகார நூல் பட்டியல் – {names[planet]} ({extra.pk.planets[planet].length})</summary>
+            <p>{extra.pk.planets[planet].join(' • ')}</p>
+            <small>{SRC_PK}</small>
+          </details>
+        )}
       </article>
 
       <article>
@@ -112,6 +126,23 @@ export default function KarakaTab({ hidden }) {
           <div className="karaka-box">
             <h4>{nakshatras[star]} <small>{SRC_STAR} • பக்கம் {extra.stars[star].page}</small></h4>
             <p>{extra.stars[star].items.join(' • ')}</p>
+          </div>
+        ) : <p className="muted">ஏற்றுகிறது…</p>}
+        {extra?.pk && (
+          <div className="karaka-box pk-list">
+            <h4>{nakshatras[star]} <small>{SRC_PK}</small></h4>
+            <p>{extra.pk.stars[star].join(' • ')}</p>
+          </div>
+        )}
+      </article>
+
+      <article>
+        <h2>ராசி வாரியாக <small>(பரிகார நூல் பட்டியல்)</small></h2>
+        <div className="karaka-tabs">{signs.map((s, i) => <button key={s} type="button" className={rasi === i ? 'selected' : ''} onClick={() => setRasi(i)}>{s}</button>)}</div>
+        {extra?.pk ? (
+          <div className="karaka-box pk-list">
+            <h4>{signs[rasi]} <small>{SRC_PK}</small></h4>
+            <p>{extra.pk.rasi[rasi].join(' • ')}</p>
           </div>
         ) : <p className="muted">ஏற்றுகிறது…</p>}
       </article>

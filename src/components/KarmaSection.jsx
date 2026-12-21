@@ -174,16 +174,20 @@ export default function KarmaSection({ chart, lang }) {
               {yn.group.length > 0 && <li>யோகி குழு – இவர்களும் உதவுவர்: <b>{list(yn.group)}</b></li>}
               <li>அனுபவிப்பது (யோகி {P(yn.yogi)}): {yn.karaka[yn.yogi]}</li>
               <li>சுமக்க வேண்டியது (அவயோகி {P(yn.avayogi)}): {yn.karaka[yn.avayogi]}</li>
+              <li className="yn-stars">நட்சத்திரங்கள் – யோகி: {yn.starsOf.yogi.join(', ')} · அவயோகி: {yn.starsOf.avayogi.join(', ')} · உப யோகி: {yn.starsOf.upayogi.join(', ')} · உப அவயோகி: {yn.starsOf.upaAvayogi.join(', ')}</li>
+              <li className="muted">பலன் தரும் வரிசை: யோகி → யோகி நட்சத்திரக் கிரகங்கள் → அனுயோகி (சுமார் 70%).</li>
             </ul>
             {yn.now.length > 0 && (
               <p className="yn-now">இப்போது: {yn.now.map((n) => (
                 <span key={n.w} className={`pill yn-${n.tone}`}>{n.w} {P(n.lord)}{n.roles.length ? ` – ${n.roles.join(', ')}` : ' – நடுநிலை'}</span>
               ))}</p>
             )}
+            {yn.both && <p className="yn-now"><span className="pill yn-good">தசை, புக்தி இரண்டும் யோகத் தொடர்பு – வெற்றிக் காலம்</span></p>}
             {yn.good.length > 0 && <><h4>✅ யோகி முழுமையாகச் செய்யும் காரணங்கள்</h4><ul>{yn.good.map((x) => <li key={x}>{x}</li>)}</ul></>}
             {yn.weak.length > 0 && <><h4>• யோகி நன்மை குறையும் காரணங்கள் (கெடுதல் இல்லை)</h4><ul>{yn.weak.map((x) => <li key={x}>{x}</li>)}</ul></>}
             {yn.harm.length > 0 && <><h4>⚠️ அவயோகி கெடுதலைக் கூட்டுவது</h4><ul>{yn.harm.map((x) => <li key={x}>{x}</li>)}</ul></>}
             {yn.safe.length > 0 && <><h4>🛡 அவயோகி கெடுதல் குறைவது</h4><ul>{yn.safe.map((x) => <li key={x}>{x}</li>)}</ul></>}
+            {yn.vip.length > 0 && <><h4>⭐ உயர் யோக அமைப்புச் சோதனை</h4><ul>{yn.vip.map((x) => <li key={x}>{x}</li>)}</ul></>}
             {yn.inAva.length > 0 && <p>அவயோகி நட்சத்திரத்தில் உள்ள கிரகங்கள் (தசா புக்தியில் கவனம்): <b>{list(yn.inAva)}</b>{yn.inAvaExa.length > 0 && <> – உச்சம் பெற்றும் மகிழ்ச்சி தராது: {list(yn.inAvaExa)}</>}</p>}
             <details className="yn-rules">
               <summary>நூல் விதிகள் ({YN_RULES.length})</summary>
