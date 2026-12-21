@@ -2297,3 +2297,17 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .giri-days th{white-space:nowrap;width:110px}.giri-days tr.me{background:#fff1d6}
 .giri-lingam{columns:2;padding-left:20px}
 .porutham-vainasika{background:#fff1ee;border-left:4px solid #c0563c;padding:8px 12px;border-radius:6px;margin:10px 0}
+/* V2.16 ஜாதக நுட்பங்கள் + யோகி நுட்பம் + முத்திரை */
+.nt-card{border:1px solid #e6dccb;border-radius:12px;padding:8px 12px;margin:10px 0;background:#fffdf8}
+.nt-card>summary{cursor:pointer;padding:2px 0}.nt-card h4{margin:10px 0 4px}
+.nt-list{margin:6px 0;padding-left:20px}.nt-list li{margin:3px 0}
+.nt-list .nt-good{color:#25683a}.nt-list .nt-warn{color:#8a4a12}.nt-list .nt-info{color:#3d4a66}
+.nt-lock{font-size:.78em;background:#f3e7d3;border-radius:8px;padding:0 6px;color:#7a4b12;white-space:nowrap}
+.nt-planet{border-top:1px dashed #e6dccb;padding-top:6px;margin-top:6px}.nt-planet ul{margin:4px 0;padding-left:20px}
+.nt-ask{font-size:.92em;color:#6b5a44}.nt-dosha{border-top:1px dashed #e6dccb;padding-top:4px}
+.nt-sub{margin-top:8px}
+.yn-card h4{margin:8px 0 2px;font-size:.95em}.yn-card ul{margin:4px 0}
+.yn-now .pill{margin:2px 4px 2px 0;display:inline-block}
+.pill.yn-good{background:#e3f4e6;color:#25683a}.pill.yn-bad{background:#fbe5df;color:#9a3b25}.pill.yn-mix{background:#fff3d6;color:#7a5a12}.pill.yn-none{background:#eee;color:#555}
+.hl-mudra>summary{cursor:pointer}.hl-mudra.on{border-color:#d9a65a;background:#fff8ec}
+@media print{.nt-card{break-inside:avoid}}

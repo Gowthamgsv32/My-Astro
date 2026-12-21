@@ -11,6 +11,7 @@ import { NITHYA_DEVIS, deviForTithi, deviPhoto } from '../lib/nithya.js'
 import { tithiTemple, tithiToday, trSource } from '../lib/tithiRules.js'
 import { CHILD_STAR_NOTE, TS_SOURCE, YOGA_SECRET, starsOf, tithiSecret } from '../lib/tithiSecrets.js'
 import { MK_GROUPS, MK_SOURCE, MUDAKKU_TEMPLES, mudakkuTemples } from '../lib/mudakkuTemples.js'
+import { YN_RULES, YN_SOURCE, yogiNama } from '../lib/yogiNama.js'
 import { DASA_ORDER, SIGN_LORDS, TAMIL_MONTHS, TITHIS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -34,6 +35,7 @@ export default function KarmaSection({ chart, lang }) {
   const list = (ps) => (ps.length ? ps.map(P).join(', ') : en ? 'none' : 'இல்லை')
   const pg = (x) => <span className="page">({en ? 'p.' : 'பக்கம்'} {x})</span>
   const now = chart.dasa ? currentPeriod(chart.dasa) : null
+  const yn = yogiNama(chart, k, now)
   const mDasas = chart.dasa ? chart.dasa.dasas.filter((d) => m.dasaLords.includes(d.lord)) : []
 
   return (
@@ -161,8 +163,35 @@ export default function KarmaSection({ chart, lang }) {
             <li>வைநாசிக நட்சத்திரம் (ஜென்ம நட்சத்திரத்திலிருந்து 22வது): <b>{nakName(lang, y.vainasika)}</b> – அதிபதி {P(DASA_ORDER[y.vainasika % 9])}</li>
             <li>88-வது பாதம் (திருமணப் பொருத்தத்திற்கு மட்டும்): <b>{nakName(lang, Math.floor(y.pada88 / 4))} {(y.pada88 % 4) + 1}-ம் பாதம்</b></li>
           </ul>
-          <p className="muted">யோகி புள்ளி = சூரியன் + சந்திரன் + 93°20′; அவயோகி புள்ளி = யோகி புள்ளி + 186°40′ (சூரியன் + சந்திரன் + 280°). சகயோகி = யோகி புள்ளி உள்ள ராசி அதிபதி. உபயோகி = விம்சோத்தரி வரிசையில் யோகிக்கு 4-வது கிரகம்.</p>
+          <p className="muted">யோகி புள்ளி = சூரியன் + சந்திரன் + 93°20′; அவயோகி புள்ளி = யோகி புள்ளி + 186°40′ (சூரியன் + சந்திரன் + 280°). சகயோகி = யோகி புள்ளி உள்ள ராசி அதிபதி. உபயோகி = விம்சோத்தரி வரிசையில் யோகிக்கு 4-வது கிரகம் (சுக்ல பட்சம்; கிருஷ்ண பட்சத்துக்குக் கீழே உள்ள அட்டையைப் பார்க்கவும்).</p>
         </div>
+
+        {yn && (
+          <div id="k-yogi-nama" className="palan-card yn-card">
+            <h3>யோகி – அவயோகி நுட்பம் ({yn.shukla ? 'சுக்ல' : 'கிருஷ்ண'} பட்சம்)</h3>
+            <ul>
+              <li>அனுயோகி (யோகி புள்ளி ராசி அதிபதி): <b>{P(yn.anuyogi)}</b> · பட்சப்படி உப யோகி: <b>{P(yn.upayogi)}</b> · உப அவயோகி: <b>{P(yn.upaAvayogi)}</b></li>
+              {yn.group.length > 0 && <li>யோகி குழு – இவர்களும் உதவுவர்: <b>{list(yn.group)}</b></li>}
+              <li>அனுபவிப்பது (யோகி {P(yn.yogi)}): {yn.karaka[yn.yogi]}</li>
+              <li>சுமக்க வேண்டியது (அவயோகி {P(yn.avayogi)}): {yn.karaka[yn.avayogi]}</li>
+            </ul>
+            {yn.now.length > 0 && (
+              <p className="yn-now">இப்போது: {yn.now.map((n) => (
+                <span key={n.w} className={`pill yn-${n.tone}`}>{n.w} {P(n.lord)}{n.roles.length ? ` – ${n.roles.join(', ')}` : ' – நடுநிலை'}</span>
+              ))}</p>
+            )}
+            {yn.good.length > 0 && <><h4>✅ யோகி முழுமையாகச் செய்யும் காரணங்கள்</h4><ul>{yn.good.map((x) => <li key={x}>{x}</li>)}</ul></>}
+            {yn.weak.length > 0 && <><h4>• யோகி நன்மை குறையும் காரணங்கள் (கெடுதல் இல்லை)</h4><ul>{yn.weak.map((x) => <li key={x}>{x}</li>)}</ul></>}
+            {yn.harm.length > 0 && <><h4>⚠️ அவயோகி கெடுதலைக் கூட்டுவது</h4><ul>{yn.harm.map((x) => <li key={x}>{x}</li>)}</ul></>}
+            {yn.safe.length > 0 && <><h4>🛡 அவயோகி கெடுதல் குறைவது</h4><ul>{yn.safe.map((x) => <li key={x}>{x}</li>)}</ul></>}
+            {yn.inAva.length > 0 && <p>அவயோகி நட்சத்திரத்தில் உள்ள கிரகங்கள் (தசா புக்தியில் கவனம்): <b>{list(yn.inAva)}</b>{yn.inAvaExa.length > 0 && <> – உச்சம் பெற்றும் மகிழ்ச்சி தராது: {list(yn.inAvaExa)}</>}</p>}
+            <details className="yn-rules">
+              <summary>நூல் விதிகள் ({YN_RULES.length})</summary>
+              <ul>{YN_RULES.map((x) => <li key={x}>{x}</li>)}</ul>
+            </details>
+            <small className="muted">ஆதாரம்: {YN_SOURCE}</small>
+          </div>
+        )}
 
         <div className="palan-card">
           <h3>{en ? 'Aarohanam / Avarohanam' : 'ஆரோகணம் / அவரோகணம்'} {pg(PG.aroha)}</h3>

@@ -11,6 +11,7 @@ import {
   SURGERY_BOOK, bookHealthYogas, onsetToday, treatToday,
 } from '../lib/healthDays.js'
 import { WEEKDAYS } from '../lib/tables.js'
+import { MUDRAS, MUDRA_DIET, MUDRA_NOTE, MUDRA_SIT, MUDRA_SOURCE } from '../lib/mudra.js'
 
 const GRADE_CLS = { 'உ': 'good', 'ம': 'mid', 'அ': 'bad' }
 const GRADE_TXT = { 'உ': 'உத்தமம்', 'ம': 'மத்திமம்', 'அ': 'அதமம்' }
@@ -39,6 +40,7 @@ export default function HealthSection({ chart }) {
   const bk = bookHealthYogas(chart)
   const on = today ? onsetToday(today, chart) : null
   const tr = today ? treatToday(today, chart) : null
+  const sugar = [...(r.combos || []), ...(r.points || []), ...(r.planetLines || [])].some((x) => /நீரிழிவு|சர்க்கரை/.test(x.text || x.line || ''))
   return (
     <section id="sec-health" className="result-block golden health">
       <h2 className="result-title">ஆரோக்கியம் – மருத்துவ ஜோதிடம்</h2>
@@ -218,6 +220,16 @@ export default function HealthSection({ chart }) {
         <p>மருந்து உண்ணத் தொடங்க உகந்த நட்சத்திரம்: {MED_STARS.map((n) => nakName('ta', n)).join(', ')} (ரிக்தை திதி தவிர).</p>
         <p>நோய் வாரியாக: {DOSHA_DAYS.map(([k, st]) => `${k} – ${st.map((n) => nakName('ta', n)).join(', ')}`).join(' · ')}</p>
         <p>{SURGERY_BOOK}</p>
+      </details>
+      <details id="hl-mudra" className={`gp-box hl-mudra${sugar ? ' on' : ''}`} open={sugar}>
+        <summary><b>🙏 சர்க்கரை நோய்க்கு முத்திரைகள்</b>{sugar ? ' – இந்த ஜாதகத்தில் நீரிழிவுக் குறிப்பு உள்ளது' : ' (பொது)'}</summary>
+        <p className="hl-doc">⚕️ {MUDRA_NOTE}</p>
+        <p>{MUDRA_SIT}</p>
+        <table className="hl-table">
+          <tbody>{MUDRAS.map(([n, how, when, use]) => <tr key={n}><th>{n}</th><td>{how}</td><td>{when}</td><td>{use}</td></tr>)}</tbody>
+        </table>
+        <p>{MUDRA_DIET}</p>
+        <small className="muted">ஆதாரம்: {MUDRA_SOURCE}</small>
       </details>
       <small className="muted">ஆதாரம்: {HEALTH_SOURCE}; {HD_SOURCE}. மரண நாள் / ஆயுள் முடிவு போன்ற கணிப்புகள் வேண்டுமென்றே சேர்க்கப்படவில்லை.</small>
     </section>

@@ -31,6 +31,7 @@ export const SECTIONS = [
   ['sec-vidhi', ['விதி விளக்கம்', 'Vidhi Vilakkam'], (c) => Number.isInteger(c.ascSign), 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5', 'வேதை, பகை புக்தி, நித்ய தசை, வார சூன்யம்'],
   ['sec-temple', ['கோவில் வழிகாட்டி', 'Temple Guide'], (c) => c.panchang, 'M3 21h18M5 21V10l7-6 7 6v11M9 21v-5h6v5M12 4V2', 'திதி, யோக, கரண, மாந்தி கோவில்கள் + பரிகாரம்'],
   ['sec-giri', ['கிரிவல வழிகாட்டி', 'Girivalam'], (c) => Number.isInteger(c.ascSign), 'M3 20l6-10 4 6 3-4 5 8zM9 10l1.5-2.5', 'யார் செல்லலாம், எந்த நட்சத்திர நாள், ரிவர்ஸ் கிரிவலம், கிழமை பலன்'],
+  ['sec-nutpam', ['ஜாதக நுட்பங்கள்', 'Chart Insights'], (c) => Number.isInteger(c.ascSign), 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5M8 11h6M11 8v6', '7-ம் பாவம், உடன்பிறப்பு, தோஷம், ஹோமம், மாந்தி, கோச்சாரப் பரிகாரம்'],
   ['sec-nakw', ['நட்சத்திர வழிபாடு', 'Star Worship'], (c) => c.panchang, 'M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z', 'தாராபல வழிபாடு, நட்சத்திரத் தொழில், பைரவர்'],
   ['sec-remedy', ['எளிய பரிகாரங்கள்', 'Simple Remedies'], () => true, 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', '100 எளிய + பளிச் பரிகாரங்கள்'],
 ]
@@ -55,7 +56,7 @@ export const CONSULT_STEPS = [
   ['வந்த கேள்விக்குப் பதில்', ['sec-kelvi', 'sec-solve', 'sec-nadimar', 'sec-health', 'sec-suya'],
     'வாடிக்கையாளர் கேட்ட விஷயம் (திருமணம், வேலை, பணம், உடல்நலம்) – அதற்கான பாவம், தசா, கோச்சாரம்.',
     'கேள்விக்கு நேரடியான பதில்: "ஆம் / தாமதம் / இந்தக் காலத்தில்" + காரணம் ஒரு வரியில்.'],
-  ['காரணம் (கர்மா) & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-rx', 'sec-remedy', 'sec-temple', 'sec-giri', 'sec-nakw'],
+  ['காரணம் (கர்மா) & பரிகாரம்', ['sec-karma', 'sec-tithi', 'sec-rx', 'sec-remedy', 'sec-temple', 'sec-giri', 'sec-nutpam', 'sec-nakw'],
     'பிரச்சனைக்கான கர்மக் காரணம், திதி சூன்யம்; அதற்கேற்ற எளிய பரிகாரம், கோவில், நட்சத்திர வழிபாடு.',
     '2–3 எளிய பரிகாரங்கள் மட்டும் (செலவில்லாதவை முதலில்). "பரிகார சீட்டு" கொடுத்து, வாடிக்கையாளர் பதிவேட்டில் குறித்து வையுங்கள்.'],
   ['கற்க / குறிப்புகள்', ['sec-tips'], 'ஜோதிட அடிப்படை, டிப்ஸ் – நீங்கள் கற்க.', ''],
@@ -105,6 +106,7 @@ export const RELATED = {
   'sec-vidhi': ['sec-dasa', 'sec-health', 'sec-tithi', 'sec-gochara'],
   'sec-temple': ['sec-nakw', 'sec-remedy', 'sec-rx', 'sec-karma'],
   'sec-giri': ['sec-temple', 'sec-rx', 'sec-remedy', 'sec-nakw'],
+  'sec-nutpam': ['sec-karma', 'sec-tithi', 'sec-rx', 'sec-health'],
   'sec-nakw': ['sec-temple', 'sec-palan', 'sec-remedy'],
   'sec-remedy': ['sec-rx', 'sec-temple', 'sec-suya', 'sec-nakw'],
 }

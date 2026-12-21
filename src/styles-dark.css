@@ -486,3 +486,10 @@ html[data-theme=dark] .giri-verdict.v-must{background:#1d2b20}html[data-theme=da
 html[data-theme=dark] .giri-caution{color:#f0a08a}html[data-theme=dark] .giri-days tr.me{background:#3a2f1c}
 html[data-theme=dark] .giri-days th,html[data-theme=dark] .giri-days td{border-color:#3a3f4a}
 html[data-theme=dark] .porutham-vainasika{background:#2e1d1a}
+html[data-theme=dark] .nt-card{background:#1f222b;border-color:#3a3f4a}
+html[data-theme=dark] .nt-planet,html[data-theme=dark] .nt-dosha{border-color:#3a3f4a}
+html[data-theme=dark] .nt-list .nt-good{color:#8fd6a0}html[data-theme=dark] .nt-list .nt-warn{color:#f0b07a}html[data-theme=dark] .nt-list .nt-info{color:#a9b8d8}
+html[data-theme=dark] .nt-lock{background:#3a2f1c;color:#f0c890}html[data-theme=dark] .nt-ask{color:#c8b89c}
+html[data-theme=dark] .pill.yn-good{background:#1d2b20;color:#8fd6a0}html[data-theme=dark] .pill.yn-bad{background:#3a221d;color:#f0a08a}
+html[data-theme=dark] .pill.yn-mix{background:#2c2619;color:#f0c890}html[data-theme=dark] .pill.yn-none{background:#2a2d35;color:#bbb}
+html[data-theme=dark] .hl-mudra.on{background:#2c2619;border-color:#7a5a2a}
