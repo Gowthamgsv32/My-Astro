@@ -32,6 +32,7 @@ export const SECTIONS = [
   ['sec-temple', ['கோவில் வழிகாட்டி', 'Temple Guide'], (c) => c.panchang, 'M3 21h18M5 21V10l7-6 7 6v11M9 21v-5h6v5M12 4V2', 'திதி, யோக, கரண, மாந்தி கோவில்கள் + பரிகாரம்'],
   ['sec-giri', ['கிரிவல வழிகாட்டி', 'Girivalam'], (c) => Number.isInteger(c.ascSign), 'M3 20l6-10 4 6 3-4 5 8zM9 10l1.5-2.5', 'யார் செல்லலாம், எந்த நட்சத்திர நாள், ரிவர்ஸ் கிரிவலம், கிழமை பலன்'],
   ['sec-nutpam', ['ஜாதக நுட்பங்கள்', 'Chart Insights'], (c) => Number.isInteger(c.ascSign), 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5M8 11h6M11 8v6', '7-ம் பாவம், உடன்பிறப்பு, தோஷம், ஹோமம், மாந்தி, கோச்சாரப் பரிகாரம்'],
+  ['sec-num', ['எண் கணிதம்', 'Numerology'], (c) => !!c.utc, 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18', 'பிறவி, விதி, பெயர் எண்; ஆண்டு எண், பொருத்தம், அதிர்ஷ்ட ஓரை'],
   ['sec-nakw', ['நட்சத்திர வழிபாடு', 'Star Worship'], (c) => c.panchang, 'M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z', 'தாராபல வழிபாடு, நட்சத்திரத் தொழில், பைரவர்'],
   ['sec-remedy', ['எளிய பரிகாரங்கள்', 'Simple Remedies'], () => true, 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', '100 எளிய + பளிச் பரிகாரங்கள்'],
 ]
@@ -44,7 +45,7 @@ export const CONSULT_STEPS = [
   ['ஜாதகம் சரிபார்', ['sec-charts', 'sec-basic', 'sec-planets', 'sec-ganitham'],
     'கட்டம், லக்னம், நட்சத்திரம் சரியா? பிறந்த நேரம் உறுதியில்லை என்றால் லக்னம் மாறுகிறதா என்று பாருங்கள்.',
     'முதலில் கடந்த கால நிகழ்வு ஒன்றிரண்டு (படிப்பு, திருமண வருடம், பெரிய மாற்றம்) கேட்டு, தசா புக்தியுடன் ஒத்துப் போகிறதா என்று உறுதி செய்யுங்கள்.'],
-  ['ஜாதகர் யார் – குணம்', ['sec-quick', 'sec-common', 'sec-palan', 'sec-golden'],
+  ['ஜாதகர் யார் – குணம்', ['sec-quick', 'sec-common', 'sec-palan', 'sec-golden', 'sec-num'],
     'லக்னம், ராசி, நட்சத்திரம், பிறந்த திதி / கிழமை சொல்லும் குணம்; பல இடங்களில் திரும்ப வரும் பொதுப் புள்ளிகள்.',
     '3–4 குணங்களைச் சொல்லுங்கள் ("நீங்கள் … மாதிரி இருப்பீர்கள்"). பொருந்தினால் நம்பிக்கை வரும்; பொருந்தாததை விட்டுவிடுங்கள்.'],
   ['கிரக பலம், யோகம், தோஷம்', ['sec-klink', 'sec-combined', 'sec-dosha', 'sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-kp'],
@@ -107,6 +108,7 @@ export const RELATED = {
   'sec-temple': ['sec-nakw', 'sec-remedy', 'sec-rx', 'sec-karma'],
   'sec-giri': ['sec-temple', 'sec-rx', 'sec-remedy', 'sec-nakw'],
   'sec-nutpam': ['sec-karma', 'sec-tithi', 'sec-rx', 'sec-health'],
+  'sec-num': ['sec-palan', 'sec-quick', 'sec-nakw', 'sec-health'],
   'sec-nakw': ['sec-temple', 'sec-palan', 'sec-remedy'],
   'sec-remedy': ['sec-rx', 'sec-temple', 'sec-suya', 'sec-nakw'],
 }

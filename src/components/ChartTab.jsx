@@ -20,6 +20,7 @@ import KarakaPalanSection from './KarakaPalanSection.jsx'
 import KarakaLinkSection from './KarakaLinkSection.jsx'
 import GirivalamSection from './GirivalamSection.jsx'
 import NutpamSection from './NutpamSection.jsx'
+import NumerologySection from './NumerologySection.jsx'
 import QuickReadingSection from './QuickReadingSection.jsx'
 import ProblemSolverSection from './ProblemSolverSection.jsx'
 import KarmaSection from './KarmaSection.jsx'
@@ -155,6 +156,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           {Number.isInteger(chart.ascSign) && <GirivalamSection key={'gv-' + (chart.utc || 'manual')} chart={chart} />}
           {Number.isInteger(chart.ascSign) && <NutpamSection key={'nt-' + (chart.utc || 'manual')} chart={chart} />}
           <NakshatraWorshipSection chart={chart} />
+          {chart.utc && <NumerologySection key={'num-' + chart.utc} chart={chart} />}
           <SimpleRemediesSection chart={chart} />
         </div>
       </article>
