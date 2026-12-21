@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  ADOPT, COMPOUND, EXAM_NOTE, HORA_NAME, HORA_USE, NUM_CAREER, NUM_DAY, NUM_EXAM, NUM_FRIENDS, NUM_GENDER, NUM_HEALTH_MIND, NUM_INCOME, NUM_INFO,
+  ADOPT, COMPOUND, FAMOUS_STUDY, LOTTERY_NOTES, NAME_EXAMPLES, NUM_FAMOUS, NUM_LOTTERY, NUM_RACE, RACE_NOTES, EXAM_NOTE, HORA_NAME, HORA_USE, NUM_CAREER, NUM_DAY, NUM_EXAM, NUM_FRIENDS, NUM_GENDER, NUM_HEALTH_MIND, NUM_INCOME, NUM_INFO,
   NUM_PLACE, NUM_PLANET, NUM_ROLE, NUM_SOURCE, NUM_SPEECH, NUM_VEHICLE, NUM_ZERO, PLACE_NOTES, REL_TA, REL_TONE, TAMIL_MONTHS, VEHICLE_NOTES,
   chakraFor, destinyNumber, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
 } from '../lib/numerology.js'
@@ -8,6 +8,7 @@ import { RxAdd } from './RxSection.jsx'
 
 const WD = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
 const SYS = [['cheiro', 'சீரோ (ஆங்கில எழுத்து)'], ['tamil', 'தமிழ் எழுத்து முறை'], ['pyth', 'பித்தகோரஸ் (ஒப்பிட)']]
+const Lock = () => <span className="nt-lock">🔒 ஜோதிடருக்கு மட்டும்</span>
 const Num = ({ n, label, sub }) => <div className="num-chip"><b>{n}</b><span>{label}</span>{sub && <small>{sub}</small>}</div>
 const Tone = ({ j }) => j?.t ? <p className={`num-verdict nt-${j.tone}`}>{j.tone === 'good' ? '✅' : j.tone === 'warn' ? '⚠️' : 'ℹ️'} {j.t}</p> : null
 const Grid3 = ({ g, cls = '' }) => <table className={'num-chakra ' + cls}><tbody>{g.map((r, i) => <tr key={i}>{r.map((v, k) => <td key={k}>{v}</td>)}</tr>)}</tbody></table>
@@ -40,6 +41,7 @@ export default function NumerologySection({ chart }) {
   const [sys, setSys] = useState('cheiro')
   const [chk, setChk] = useState({ kind: 'house', text: '' })
   const [pt, setPt] = useState({ date: '', name: '' })
+  const [tk, setTk] = useState('')
   if (!r) return null
   const { birth, destiny, dest, period, b } = r
   const info = NUM_INFO[birth]
@@ -48,6 +50,7 @@ export default function NumerologySection({ chart }) {
   const nj = judge(nn.num, birth, destiny)
   const sugg = sys === 'cheiro' && nn.total && nj.tone !== 'good' ? initialSuggestions(nn.total, birth, destiny) : []
   const cv = valueOf(chk.text)
+  const tv = valueOf(tk)
   const src = NUM_SOURCE
   const rxText = `அதிர்ஷ்ட எண் ${birth}${destiny !== birth ? ` / விதி எண் ${destiny}` : ''}; நல்ல கிழமை ${NUM_DAY[birth]}${NUM_DAY[destiny] !== NUM_DAY[birth] ? `, ${NUM_DAY[destiny]}` : ''}; நிறம்: ${info.colours}; கல்: ${info.gems}`
 
@@ -121,6 +124,7 @@ export default function NumerologySection({ chart }) {
           {info.worship && <tr><th>வழிபாடு</th><td>{info.worship}</td></tr>}
           {info.friends && <tr><th>நெருக்கம்</th><td>{info.friends}</td></tr>}
         </tbody></table>
+        <p className="astro-only hint"><b>இந்த எண்ணில் புகழ்பெற்றோர்:</b> {NUM_FAMOUS[birth]}{r.zeroFlags.length > 0 ? ` · 0 வேகம்: ${NUM_FAMOUS[0]}` : ''} <Lock /></p>
         {destiny !== birth && dInfo && <>
           <h4>விதி எண் {destiny} ({NUM_PLANET[destiny]}) – வாழ்க்கைப் போக்கு</h4>
           <ul className="nt-list">{dInfo.traits.slice(0, 5).map((t) => <li key={t}>{t}</li>)}</ul>
@@ -166,6 +170,7 @@ export default function NumerologySection({ chart }) {
           <li>குழந்தைப் பெயர், தொழில் பெயர், வீட்டுப் பெயர், வாழ்க்கைத் துணை தேர்விலும் இதே கணக்கு.</li>
           <li>9-க்கு எழுத்து இல்லை; ஒரு எழுத்தால் 9 அல்லது 0 சேர்க்க முடியாது – இரண்டு எழுத்துகள் தேவை.</li>
         </ul>
+        <details className="astro-only num-sub"><summary>பெயர் மாற்ற உதாரணங்கள் (நூலிலிருந்து) <Lock /></summary><ul className="nt-list">{NAME_EXAMPLES.map((t) => <li key={t}>{t}</li>)}</ul></details>
       </details>
 
       <details id="num-time" className="nt-card">
@@ -244,7 +249,24 @@ export default function NumerologySection({ chart }) {
         </div>
         <p className="hint">தம் எண் கிரகத்தின் சக்கரத்தைச் சந்தனம் முதலியவற்றால் எழுதிப் பூஜித்து, அணிந்தோ வழிபட்டோ அந்த கிரக வேகத்தைப் பெருக்கலாம். 9 – பரமகுரு முருகனையும் குறிக்கும்.</p>
       </details>
-      <p className="hint">ஆதாரம்: {src}. பரிசுச் சீட்டு, பந்தயம் போன்ற பகுதிகள் சேர்க்கப்படவில்லை.</p>
+      <details id="num-astro" className="nt-card astro-only">
+        <summary><b>🔒 ஜோதிடருக்கு மட்டும் – பரிசுச் சீட்டு, பந்தயம், பிரபலமானவர் ஆய்வு</b> <Lock /></summary>
+        <h4>🎟 பரிசுச் சீட்டு (பிறவி எண் {birth})</h4>
+        <p>சாதகமான சீட்டு மூல எண்கள்: <b>{NUM_LOTTERY[birth].ok.join(', ')}</b>; வாங்க நல்ல தேதி: {NUM_LOTTERY[birth].dates}; கிழமை: {NUM_LOTTERY[birth].day}.</p>
+        <div className="num-form"><input value={tk} onChange={(e) => setTk(e.target.value)} placeholder="சீட்டு எண் (வரிசை எழுத்துடன்)" aria-label="சீட்டு எண்" /></div>
+        {tv && <p className={`num-verdict nt-${NUM_LOTTERY[birth].ok.includes(tv.num) ? 'good' : 'warn'}`}>{tv.how}: {tv.total} → {tv.num} – {NUM_LOTTERY[birth].ok.includes(tv.num) ? 'சாதகமான எண்' : 'சாதகமில்லை'}</p>}
+        <ul className="nt-list hint">{LOTTERY_NOTES.map((t) => <li key={t}>{t}</li>)}</ul>
+        <h4>🏇 குதிரைப் பந்தயம்</h4>
+        <p>அதிர்ஷ்டத் தேதிகள் (எண் {birth}): <b>{NUM_RACE[birth]}</b>{destiny !== birth ? `; விதி எண் ${destiny}: ${NUM_RACE[destiny]}` : ''}</p>
+        <ul className="nt-list hint">{RACE_NOTES.map((t) => <li key={t}>{t}</li>)}</ul>
+        <p className="nt-warn">⚠️ சூதாட்டம் பண இழப்பு, கடன் தரலாம் – ஜாதகருக்கு எச்சரிக்கையுடன் மட்டும் சொல்லவும்.</p>
+        <h4>⭐ பிரபலமானவர் பிறந்த தேதி ஆய்வு (நூலிலிருந்து)</h4>
+        <table className="giri-days"><tbody>{FAMOUS_STUDY.map(([n, d, t]) => { const [dd, mm, yy] = d.split(' ')[0].split('.').map(Number); const bn = reduce(dd); const dn = destinyNumber(dd, mm, yy).num; return <tr key={n} className={bn === birth || dn === destiny ? 'me' : ''}><th>{n}<br /><small>{d} · பிறவி {bn} · விதி {dn}</small></th><td>{t}</td></tr> })}</tbody></table>
+        <p className="hint">நிறமிட்ட வரிசை – இந்த ஜாதகருக்கு அதே பிறவி / விதி எண். எந்தத் தேதியில் பிறந்தவரும் பிற அமைப்புகளின் துணையால் புகழ் பெறலாம். பழைய மரபில் 888 தெய்வீக எண், 666 ஆசைகளால் இயங்கும் மனித எண்.</p>
+        <h4>எண் வாரியாகப் புகழ்பெற்றோர்</h4>
+        <table className="giri-days"><tbody>{Object.entries(NUM_FAMOUS).map(([k, v]) => <tr key={k} className={+k === birth || +k === destiny ? 'me' : ''}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+      </details>
+      <p className="hint">ஆதாரம்: {src}. 🔒 பகுதி அச்சு / அறிக்கையில் வராது.</p>
     </section>
   )
 }
