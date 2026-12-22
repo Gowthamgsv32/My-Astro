@@ -512,3 +512,5 @@ html[data-theme=dark] .num-verdict{background:#1d2129;border-color:#3a3f4a}html[
 html[data-theme=dark] #chartout table tbody tr:hover td{background:#221c44}
 @media (max-width:640px){html[data-theme=dark] .scroll table td:first-child,html[data-theme=dark] .scroll table thead th:first-child{background:#110d26}}
 html[data-theme=dark] .lt-kind{background:#262238;border-color:#4d4380;color:#d8ccff}html[data-theme=dark] .lt-kind.on{background:#7a4cc2;color:#fff}html[data-theme=dark] .lt-day .lt-draw{color:#c9b8ff}
+html[data-theme=dark] .lt-pakshi{background:#1c1830;border-color:#3d3560}html[data-theme=dark] .lt-pk-day{background:#1d2129;border-color:#3a3f4a}
+html[data-theme=dark] .lt-pk-day.hit{background:#1f3a27;border-color:#2f5a3a}html[data-theme=dark] .lt-pk-day li.top{color:#c9b8ff}html[data-theme=dark] .lt-pk-day em{color:#7fd39a}

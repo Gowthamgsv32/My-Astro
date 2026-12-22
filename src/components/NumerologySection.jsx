@@ -5,6 +5,7 @@ import {
   chakraFor, destinyNumber, lotteryPlan, ticketRoot, LOTTO_KINDS, TICKET_RE, horaClock, hourLabel, lottoExamples, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
 } from '../lib/numerology.js'
 import { RxAdd } from './RxSection.jsx'
+import LottoPakshi from './LottoPakshi.jsx'
 
 const WD = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
 const SYS = [['cheiro', 'சீரோ (ஆங்கில எழுத்து)'], ['tamil', 'தமிழ் எழுத்து முறை'], ['pyth', 'பித்தகோரஸ் (ஒப்பிட)']]
@@ -67,6 +68,7 @@ export default function NumerologySection({ chart }) {
   const topDays = lp ? lp.list.filter((x) => x.stars >= 2).slice(0, 6) : []
   const fmtDay = (x) => `${x.d}/${x.m} ${x.wd}`
   const kind = LOTTO_KINDS[lk]
+  const pkDays = (() => { const t = new Date(); t.setHours(0, 0, 0, 0); const out = [t]; for (const x of topDays) if (x.date.toDateString() !== t.toDateString()) out.push(x.date); return out.slice(0, 5) })()
   const drawOk = (wd) => kind.draws.filter((h) => horaClock(birth, wd).includes(h))
   const todayWd = new Date().getDay()
   const buyHours = r ? horaClock(birth, todayWd).filter((h) => h >= 6 && h <= 21) : []
@@ -309,6 +311,8 @@ export default function NumerologySection({ chart }) {
             </tr>))}</tbody></table>
           <p className="hint">நூல்: தேதிகள் {NUM_LOTTERY[birth].dates}; கிழமை {NUM_LOTTERY[birth].day}. மாதம் = ஆண்டு எண் + மாதம் (நூலின் நாள் எண் முறையில்).</p>
         </details>
+
+        <LottoPakshi chart={chart} days={pkDays} draws={kind.draws} hourLabel={hourLabel} />
 
         <h4>💡 சொல்லக்கூடிய உதாரண எண்கள் <small className="hint">– தொட்டால் நகலாகும்</small></h4>
         <div className="lt-ex">{lExamples.map((e) => <button type="button" key={e} title="நகலெடு" onClick={() => navigator.clipboard?.writeText(e).catch(() => {})}>{e}</button>)}</div>
