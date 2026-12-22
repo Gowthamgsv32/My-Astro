@@ -526,3 +526,5 @@ html[data-theme=dark] .ad-list>li.on>details>summary,html[data-theme=dark] .ad-l
 /* V2.29 ஜைமினி */
 html[data-theme=dark] #jg-jaimini h4{color:#b9c8ff}
 html[data-theme=dark] .jm-kar li.ak b,html[data-theme=dark] #jg-jaimini p.good{color:#7fdcaa}
+/* V2.30 விம்சோபகம், பாவ பலம் */
+html[data-theme=dark] .sb-sub h4{color:#b9c8ff}

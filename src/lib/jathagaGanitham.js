@@ -18,6 +18,15 @@ export function vargaSign(lon, n) {
     case 9: return (Math.floor(lon / (10 / 3))) % 12
     case 10: return (s + (odd(s) ? 0 : 8) + Math.floor(d / 3)) % 12
     case 12: return (s + Math.floor(d / 2.5)) % 12
+    // விம்சோபக பலத்துக்கான கூடுதல் வர்க்கங்கள் (பராசர முறை)
+    case 4: return (s + 3 * Math.floor(d / 7.5)) % 12
+    case 16: return ([0, 4, 8][s % 3] + Math.floor(d / (30 / 16))) % 12
+    case 20: return ([0, 8, 4][s % 3] + Math.floor(d / 1.5)) % 12
+    case 24: return ((odd(s) ? 4 : 3) + Math.floor(d / 1.25)) % 12
+    case 27: return ([0, 3, 6, 9][s % 4] + Math.floor(d / (30 / 27))) % 12
+    case 40: return ((odd(s) ? 0 : 6) + Math.floor(d / 0.75)) % 12
+    case 45: return ([0, 4, 8][s % 3] + Math.floor(d / (30 / 45))) % 12
+    case 60: return (s + Math.floor(d * 2)) % 12
     case 30:
       // தமிழ் ஜாதகக் கணினி முறை (மாதிரி ஜாதகத்துடன் சரிபார்த்தது): ஒற்றை ராசியில் செவ்வாய் பாகம் விருச்சிகம்,
       // புதன் பாகம் கன்னி; இரட்டை ராசியில் செவ்வாய் மேஷம், புதன் மிதுனம் (பராசர அட்டவணையில் இவை மாறி வரும்)

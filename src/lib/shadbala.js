@@ -36,7 +36,7 @@ function relationScore(p, lord, pSign, lordSign) {
 }
 
 /** Sputa drishti (0–60) of a graha on a point dk degrees ahead of it. */
-function drishti(dk, p) {
+export function drishti(dk, p) {
   dk = mod(dk)
   let v = 0
   if (dk >= 30 && dk < 60) v = (dk - 30) / 2
@@ -177,4 +177,77 @@ export function shadbala(chart, inp) {
   }
   const order = [...SEVEN].sort((a, b) => R[b].ratio - R[a].ratio)
   return { rows: R, order, war, lords: { ...lords, tribhaga: tribhagaLord }, dayBirth }
+}
+
+// ── விம்சோபக பலம் (20 புள்ளி அளவு) ──
+export const VIMSHOPAKA = {
+  shad: ['ஷட் வர்க்கம்', { 1: 6, 2: 2, 3: 4, 9: 5, 12: 2, 30: 1 }],
+  sapta: ['சப்த வர்க்கம்', { 1: 5, 2: 2, 3: 3, 7: 2.5, 9: 4.5, 12: 2, 30: 1 }],
+  dasa: ['தச வர்க்கம்', { 1: 3, 2: 1.5, 3: 1.5, 7: 1.5, 9: 1.5, 10: 1.5, 12: 1.5, 16: 1.5, 30: 1.5, 60: 5 }],
+  shodasa: ['ஷோடச வர்க்கம்', { 1: 3.5, 2: 1, 3: 1, 4: 0.5, 7: 0.5, 9: 3, 10: 0.5, 12: 0.5, 16: 2, 20: 0.5, 24: 0.5, 27: 0.5, 30: 1, 40: 0.5, 45: 0.5, 60: 4 }],
+}
+const EX_SIGN = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6 }
+// தச வர்க்கத்தில் ஆட்சி / உச்சம் / மூலத்திரிகோணம் பெற்ற எண்ணிக்கைக்குப் பெயர்
+export const VARGA_RANK = { 2: 'பாரிஜாதாம்சம்', 3: 'உத்தமாம்சம்', 4: 'கோபுராம்சம்', 5: 'சிம்ஹாசனாம்சம்', 6: 'பாராவதாம்சம்', 7: 'தேவலோகாம்சம்', 8: 'பிரம்மலோகாம்சம்', 9: 'ஐராவதாம்சம்', 10: 'ஸ்ரீதாமாம்சம்' }
+
+/** விம்சோபக பலம் of the seven grahas in the four schemes, plus the தச வர்க்க dignity count. */
+export function vimshopaka(chart) {
+  const pos = chart?.positions
+  if (!pos || SEVEN.some((p) => lonOf(pos[p]) == null)) return null
+  const L = Object.fromEntries(SEVEN.map((p) => [p, lonOf(pos[p])]))
+  const out = {}
+  for (const p of SEVEN) {
+    const sc = {}, good = new Set()
+    const score = (n) => {
+      if (sc[n] != null) return sc[n]
+      const vs = vargaSign(L[p], n)
+      const [ms] = MOOL[p]
+      let v
+      if (vs === ms || OWN[p].includes(vs) || vs === EX_SIGN[p]) { v = 20; good.add(n) } else {
+        const lord = LORD[vs]
+        const nat = FRIEND[p].includes(lord) ? 1 : ENEMY[p].includes(lord) ? -1 : 0
+        const tmp = [1, 2, 3, 9, 10, 11].includes(mod(Math.floor(L[lord] / 30) - Math.floor(L[p] / 30), 12)) ? 1 : -1
+        v = { 2: 18, 1: 15, 0: 10, '-1': 7, '-2': 5 }[nat + tmp]
+      }
+      return (sc[n] = v)
+    }
+    const r = {}
+    for (const [k, [, w]] of Object.entries(VIMSHOPAKA)) r[k] = Object.entries(w).reduce((a, [n, wt]) => a + (score(+n) / 20) * wt, 0)
+    const dasaGood = Object.keys(VIMSHOPAKA.dasa[1]).filter((n) => good.has(+n)).length
+    out[p] = { ...r, dasaGood, rank: VARGA_RANK[Math.min(10, dasaGood)] || null }
+  }
+  return out
+}
+
+// ── பாவ பலம் = பாவாதிபதி ஷட்பலம் + பாவ திக் பலம் + பாவ திருக் பலம் ──
+const NATURE = ['c', 'c', 'n', 'j', 'c', 'n', 'n', 'k', 'n|c', 'c|j', 'n', 'j'] // c நாற்கால், n மனித, j நீர், k கீட
+const DIG = {
+  n: [60, 50, 40, 30, 20, 10, 0, 10, 20, 30, 40, 50], j: [30, 40, 50, 60, 50, 40, 30, 20, 10, 0, 10, 20],
+  c: [30, 20, 10, 0, 10, 20, 30, 40, 50, 60, 50, 40], k: [0, 10, 20, 30, 40, 50, 60, 50, 40, 30, 20, 10],
+}
+export const NATURE_TA = { n: 'மனித ராசி', j: 'நீர் ராசி', c: 'நாற்கால் ராசி', k: 'கீட ராசி' }
+
+/** பாவ பலம் of the 12 bhavas, given the shadbala() result. Bhava madhya = lagna degree + 30° × (n − 1). */
+export function bhavaBala(chart, sb) {
+  const pos = chart?.positions
+  const asc = lonOf(chart?.ascDetails) ?? chart?.asc
+  if (!sb || asc == null) return null
+  const ascSign = Math.floor(asc / 30), half = (asc % 30) < 15 ? 0 : 1
+  const waxing = mod(lonOf(pos.Moon) - lonOf(pos.Sun)) < 180
+  const benefic = (p) => ['Jupiter', 'Venus', 'Mercury'].includes(p) || (p === 'Moon' && waxing)
+  const rows = []
+  for (let h = 1; h <= 12; h++) {
+    const s = mod(ascSign + h - 1, 12)
+    const nat = NATURE[s].split('|')[NATURE[s].includes('|') ? half : 0]
+    const lord = LORD[s]
+    const madhya = mod(asc + 30 * (h - 1))
+    let drik = 0
+    for (const q of SEVEN) drik += (benefic(q) ? 1 : -1) * drishti(madhya - lonOf(pos[q]), q)
+    const r = { house: h, sign: s, lord, nature: nat, adhipati: sb.rows[lord].total, dig: DIG[nat][h - 1], drik: drik / 4 }
+    r.total = r.adhipati + r.dig + r.drik
+    r.rupa = r.total / 60
+    rows.push(r)
+  }
+  const order = [...rows].sort((a, b) => b.total - a.total).map((r) => r.house)
+  return { rows, order }
 }

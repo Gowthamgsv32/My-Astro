@@ -2393,3 +2393,7 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 #jg-jaimini h4{margin:14px 0 6px;font-size:15px;color:#203b70}
 .jm-kar{margin:4px 0;padding-left:1.4em;line-height:1.7}.jm-kar li.ak b{color:#0b6b3a}
 #jg-jaimini p.good{color:#0b6b3a}
+/* V2.30 விம்சோபகம், பாவ பலம் */
+.sb-sub{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.sb-sub h4{margin:0 0 8px;font-size:15px;color:#203b70}
+.sb-sub td small,.sb-sub th small{opacity:.75;font-weight:400}

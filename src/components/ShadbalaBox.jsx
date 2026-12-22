@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { strengthInputs } from '../lib/astro.js'
-import { planetName } from '../lib/i18n.js'
-import { SEVEN, shadbala } from '../lib/shadbala.js'
+import { planetName, signName } from '../lib/i18n.js'
+import { NATURE_TA, SEVEN, VIMSHOPAKA, bhavaBala, shadbala, vimshopaka } from '../lib/shadbala.js'
 
 const N = (p) => planetName('ta', p)
+const S = (s) => signName('ta', s)
+const vTone = (x) => (x >= 15 ? 'av-hi' : x < 10 ? 'av-lo' : '')
+const BHAVA = ['லக்னம் – உடல், குணம்', 'தனம், குடும்பம், வாக்கு', 'தைரியம், இளைய உடன்பிறப்பு', 'தாய், வீடு, வாகனம், கல்வி', 'குழந்தை, அறிவு, பூர்வ புண்ணியம்', 'எதிரி, கடன், நோய் எதிர்ப்பு', 'வாழ்க்கைத் துணை, கூட்டாளி', 'ஆயுள், மறைபொருள், திடீர் மாற்றம்', 'தந்தை, பாக்கியம், தர்மம்', 'தொழில், பதவி, கர்மம்', 'லாபம், மூத்த உடன்பிறப்பு', 'செலவு, வெளிநாடு, மோட்சம்']
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1)
 const f0 = (x) => Math.round(x)
 const COLS = [
@@ -27,6 +30,8 @@ export default function ShadbalaBox({ chart }) {
     return () => { live = false }
   }, [chart])
   const sb = useMemo(() => (inp ? shadbala(chart, inp) : null), [chart, inp])
+  const vb = useMemo(() => vimshopaka(chart), [chart])
+  const bb = useMemo(() => (sb ? bhavaBala(chart, sb) : null), [chart, sb])
   if (!sb) return null
   const R = sb.rows
   const max = Math.max(...SEVEN.map((p) => R[p].rupa))
@@ -35,7 +40,7 @@ export default function ShadbalaBox({ chart }) {
   const ten = SEVEN.filter((p) => R[p].rupa >= 10)
   return (
     <div id="jg-shadbala" className="gp-box">
-      <h3>ஷட்பலம் – கிரகங்களின் ஆறு வித வலிமை</h3>
+      <h3>ஷட்பலம், விம்சோபக பலம், பாவ பலம்</h3>
       <div className="sb-bars">
         {sb.order.map((p, i) => (
           <div key={p} className={`sb-bar ${R[p].ratio >= 1.2 ? 'hi' : R[p].ratio < 1 ? 'lo' : ''}`}>
@@ -87,6 +92,59 @@ export default function ShadbalaBox({ chart }) {
         </ul>
         <p className="hint">ராகு, கேது நிழல் கிரகங்கள் என்பதால் ஷட்பலத்தில் இடம் இல்லை. உச்சம், ஆட்சி, வக்கிரம் போன்ற ஒரு நிலையை மட்டும் வைத்து பலம் முடிவு செய்யக்கூடாது – ஆறு பலத்தையும் சேர்த்துப் பார்க்க வேண்டும்.</p>
       </details>
+
+      {vb && (
+        <div id="jg-vimshopaka" className="sb-sub">
+          <h4>விம்சோபக பலம் (20 புள்ளிக்கு) – வர்க்கக் கட்டங்களில் கிரக வலிமை</h4>
+          <div className="scroll">
+            <table>
+              <thead><tr><th>கிரகம்</th>{Object.values(VIMSHOPAKA).map(([t]) => <th key={t}>{t}</th>)}<th>தச வர்க்க அந்தஸ்து</th></tr></thead>
+              <tbody>
+                {SEVEN.map((p) => (
+                  <tr key={p}>
+                    <th>{N(p)}</th>
+                    {Object.keys(VIMSHOPAKA).map((k) => <td key={k} className={vTone(vb[p][k])}>{f1(vb[p][k])}</td>)}
+                    <td>{vb[p].rank ? `${vb[p].rank} (${vb[p].dasaGood})` : `— (${vb[p].dasaGood})`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint">15-க்கு மேல் = மிக நல்ல வர்க்க பலம்; 10–15 = நடுத்தரம்; 10-க்குக் கீழ் = பலவீனம். ஷோடச வர்க்கம் (16 கட்டம்: D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45, D60) முழுமையான அளவு. தச வர்க்கத்தில் ஆட்சி / உச்சம் / மூலத்திரிகோணம் பெற்ற கட்டங்கள் 2 என்றால் பாரிஜாதாம்சம், 3 உத்தமாம்சம், 4 கோபுராம்சம், 5 சிம்ஹாசனாம்சம் … 10 ஸ்ரீதாமாம்சம். D60 முதலிய நுண் வர்க்கங்கள் பிறப்பு நேரம் சில நிமிடம் மாறினாலும் மாறும்.</p>
+        </div>
+      )}
+
+      {bb && (
+        <div id="jg-bhavabala" className="sb-sub">
+          <h4>பாவ பலம் – 12 பாவங்களின் வலிமை</h4>
+          <ul className="vg-list">
+            <li className="good">பலமான பாவங்கள்: {bb.order.slice(0, 3).map((h) => `${h}-ம் பாவம் (${BHAVA[h - 1].split(' – ')[0].split(',')[0]})`).join(', ')}</li>
+            <li className="bad">பலம் குறைந்த பாவங்கள்: {bb.order.slice(-3).reverse().map((h) => `${h}-ம் பாவம் (${BHAVA[h - 1].split(' – ')[0].split(',')[0]})`).join(', ')}</li>
+          </ul>
+          <div className="scroll">
+            <table>
+              <thead><tr><th>பாவம்</th><th>ராசி</th><th>அதிபதி பலம்</th><th>திக்</th><th>திருக்</th><th>ரூபம்</th><th>வரிசை</th></tr></thead>
+              <tbody>
+                {bb.rows.map((r) => {
+                  const rank = bb.order.indexOf(r.house) + 1
+                  return (
+                    <tr key={r.house}>
+                      <th title={BHAVA[r.house - 1]}>{r.house} <small>{BHAVA[r.house - 1].split(',')[0].split(' – ')[0]}</small></th>
+                      <td>{S(r.sign)} <small>({NATURE_TA[r.nature]})</small></td>
+                      <td>{f0(r.adhipati)} <small>({N(r.lord)})</small></td>
+                      <td>{r.dig}</td>
+                      <td>{f0(r.drik)}</td>
+                      <td className={rank <= 3 ? 'av-hi' : rank >= 10 ? 'av-lo' : ''}><b>{f1(r.rupa)}</b></td>
+                      <td>{rank}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint">பாவ பலம் = பாவாதிபதியின் ஷட்பலம் + பாவ திக் பலம் (மனித ராசி லக்னத்தில், நீர் ராசி 4-ல், கீட ராசி (விருச்சிகம்) 7-ல், நாற்கால் ராசி 10-ல் முழு பலம்) + பாவ மத்தியத்தின் மீது சுப / பாப கிரகப் பார்வை. பலமான பாவத்தின் காரகத்துவங்கள் எளிதாக நிறைவேறும்; பலம் குறைந்த பாவத்துக்கு முயற்சியும் பரிகாரமும் தேவை.</p>
+        </div>
+      )}
     </div>
   )
 }
