@@ -510,3 +510,36 @@ export function lotteryPlan(r, today = new Date(), days = 45) {
   }
   return { okB, okD, best, list, months, examples, dB }
 }
+
+/** லாட்டரி வகைகள் – சீட்டு வடிவம், குலுக்கல் நேரம் (மணி, 24 மணி முறை). */
+export const LOTTO_KINDS = {
+  kerala: { ta: 'கேரளா', fmt: 'MD 749795', draws: [15], note: 'தினமும் மதியம் 3 மணி; 2 எழுத்து + 6 இலக்கம். முதல் எழுத்து லாட்டரியின் பெயரைப் பொறுத்தது.' },
+  dear: { ta: 'Dear (நாகாலாந்து)', fmt: '78A 12345', draws: [13, 18, 20], note: 'தினமும் 3 குலுக்கல் – மதியம் 1, மாலை 6, இரவு 8; 2 இலக்கம் + 1 எழுத்து + 5 இலக்கம்.' },
+  other: { ta: 'மற்றவை', fmt: '1326246', draws: [], note: 'எந்த வடிவமானாலும் எல்லா இலக்கங்களும் எழுத்துகளும் கூட்டப்படும்.' },
+}
+export const TICKET_RE = /\d{2}\s?[A-Z]\s?\d{5}|[A-Z]{1,3}\s?\d{3,}|\d{3,}/g
+/** ஒரு கிழமையில் பிறவி எண் கிரக ஓரை தொடங்கும் மணிகள் (காலை 6 உதயம், 0–23). */
+export function horaClock(num, wd) {
+  const target = planetOf(num)
+  const start = HORA_SEQ.indexOf(DAY_START[wd])
+  const out = []
+  for (let h = 0; h < 24; h++) if (HORA_SEQ[(start + h) % 7] === target) out.push((6 + h) % 24)
+  return out.sort((a, b) => a - b)
+}
+export const hourLabel = (h) => `${h % 12 || 12}${h < 12 ? ' காலை' : h < 16 ? ' மதியம்' : h < 19 ? ' மாலை' : ' இரவு'}`
+/** வடிவத்துக்கேற்ற உதாரணச் சீட்டுகள் – எழுத்து உட்பட மொத்த மூல எண் விரும்பிய பட்டியலில். */
+export function lottoExamples(kind, want, ends, seed0) {
+  const L = 'ABCDEFGHJKLMNOPRSTUVWXYZ'
+  const out = []
+  let seed = seed0 % 2147483646 + 1
+  const rnd = (n) => { seed = (seed * 48271) % 2147483647; return seed % n }
+  for (let g = 0; out.length < 6 && g < 20000; g++) {
+    const end = String(ends[out.length % ends.length])
+    let t
+    if (kind === 'kerala') t = `${L[rnd(L.length)]}${L[rnd(L.length)]} ${1 + rnd(9)}${String(rnd(10000)).padStart(4, '0')}${end}`
+    else if (kind === 'dear') t = `${String(10 + rnd(90))}${L[rnd(L.length)]} ${1 + rnd(9)}${String(rnd(1000)).padStart(3, '0')}${end}`
+    else t = `${1 + rnd(9)}${String(rnd(10000)).padStart(4, '0')}${end}`
+    if (want.includes(ticketRoot(t).num) && !out.includes(t)) out.push(t)
+  }
+  return out
+}

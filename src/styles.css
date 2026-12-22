@@ -2360,3 +2360,6 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
   .scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 4px #0000000f}
   .scroll table thead th:first-child{background:#eef3fa}
 }
+.lt-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.lt-kind{border:1px solid #d6cdf0;background:#f6f2ff;color:#4b2f8a;border-radius:999px;padding:6px 14px;font-weight:600}
+.lt-kind.on{background:#7a4cc2;border-color:#7a4cc2;color:#fff}.lt-knote{margin:2px 0 4px}
+.lt-day .lt-draw{font-style:normal;font-size:.75em;color:#4b2f8a}

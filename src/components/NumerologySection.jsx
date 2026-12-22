@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   ADOPT, COMPOUND, FAMOUS_STUDY, LOTTERY_NOTES, NAME_EXAMPLES, NUM_FAMOUS, NUM_LOTTERY, NUM_RACE, RACE_NOTES, EXAM_NOTE, HORA_NAME, HORA_USE, NUM_CAREER, NUM_DAY, NUM_EXAM, NUM_FRIENDS, NUM_GENDER, NUM_HEALTH_MIND, NUM_INCOME, NUM_INFO,
   NUM_PLACE, NUM_PLANET, NUM_ROLE, NUM_SOURCE, NUM_SPEECH, NUM_VEHICLE, NUM_ZERO, PLACE_NOTES, REL_TA, REL_TONE, TAMIL_MONTHS, VEHICLE_NOTES,
-  chakraFor, destinyNumber, lotteryPlan, ticketRoot, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
+  chakraFor, destinyNumber, lotteryPlan, ticketRoot, LOTTO_KINDS, TICKET_RE, horaClock, hourLabel, lottoExamples, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
 } from '../lib/numerology.js'
 import { RxAdd } from './RxSection.jsx'
 
@@ -42,6 +42,8 @@ export default function NumerologySection({ chart }) {
   const [chk, setChk] = useState({ kind: 'house', text: '' })
   const [pt, setPt] = useState({ date: '', name: '' })
   const [tk, setTk] = useState('')
+  const [lk, setLkRaw] = useState(() => { try { return LOTTO_KINDS[localStorage.getItem('lt-kind')] ? localStorage.getItem('lt-kind') : 'kerala' } catch { return 'kerala' } })
+  const setLk = (k) => { setLkRaw(k); try { localStorage.setItem('lt-kind', k) } catch { /* ignore */ } }
   const lp = useMemo(() => (r ? lotteryPlan(r) : null), [r])
   if (!r) return null
   const { birth, destiny, dest, period, b } = r
@@ -53,7 +55,7 @@ export default function NumerologySection({ chart }) {
   const cv = valueOf(chk.text)
   const lottoGood = lp ? (lp.best.length ? lp.best : lp.okB) : []
   const TONE_ORDER = { good: 0, info: 1, warn: 2 }
-  const tickets = [...new Set(((tk || '').toUpperCase().match(/[A-Z]{0,3}\s?\d{3,}/g) || []).map((x) => x.replace(/\s+/g, ' ').trim()))].slice(0, 40).map((text) => {
+  const tickets = [...new Set(((tk || '').toUpperCase().match(TICKET_RE) || []).map((x) => x.replace(/\s+/g, ' ').trim()))].slice(0, 40).map((text) => {
     const t = ticketRoot(text)
     const tone = lottoGood.includes(t.num) ? 'good' : lp.okB.includes(t.num) || lp.okD.includes(t.num) ? 'info' : 'warn'
     const say = tone === 'good' ? 'வாங்கலாம்' : tone === 'info' ? (lp.okB.includes(t.num) ? 'பிறவி எண்ணுக்கு' : 'விதி எண்ணுக்கு') : 'வேண்டாம்'
@@ -64,6 +66,11 @@ export default function NumerologySection({ chart }) {
   const nextBest = lp ? (lp.list.find((x) => x.stars >= 2 && x !== today0) || lp.list.find((x) => x !== today0)) : null
   const topDays = lp ? lp.list.filter((x) => x.stars >= 2).slice(0, 6) : []
   const fmtDay = (x) => `${x.d}/${x.m} ${x.wd}`
+  const kind = LOTTO_KINDS[lk]
+  const drawOk = (wd) => kind.draws.filter((h) => horaClock(birth, wd).includes(h))
+  const todayWd = new Date().getDay()
+  const buyHours = r ? horaClock(birth, todayWd).filter((h) => h >= 6 && h <= 21) : []
+  const lExamples = r ? lottoExamples(lk, lottoGood, birth === destiny ? [birth] : [birth, destiny], r.b.d * 1000003 + r.b.m * 7919 + r.b.y) : []
   const src = NUM_SOURCE
   const rxText = `அதிர்ஷ்ட எண் ${birth}${destiny !== birth ? ` / விதி எண் ${destiny}` : ''}; நல்ல கிழமை ${NUM_DAY[birth]}${NUM_DAY[destiny] !== NUM_DAY[birth] ? `, ${NUM_DAY[destiny]}` : ''}; நிறம்: ${info.colours}; கல்: ${info.gems}`
 
@@ -264,15 +271,18 @@ export default function NumerologySection({ chart }) {
       </details>
       <details id="num-lotto" className="nt-card astro-only">
         <summary><b>🎟 லாட்டரி ஆலோசனை – ஜாதகர் கேட்டால்</b> <Lock /></summary>
+        <div className="lt-kinds" role="group" aria-label="லாட்டரி வகை">{Object.entries(LOTTO_KINDS).map(([k, v]) => <button key={k} type="button" className={`lt-kind${lk === k ? ' on' : ''}`} aria-pressed={lk === k} onClick={() => setLk(k)}>{v.ta}</button>)}</div>
+        <p className="hint lt-knote">{kind.note}</p>
         <div className={`lt-banner lt-${today0 ? (today0.stars >= 2 ? 'good' : 'info') : 'wait'}`}>
           <div className="lt-big">{today0 ? (today0.stars >= 2 ? '✅ இன்று வாங்க நல்ல நாள்' : '🟡 இன்று பரவாயில்லை') : '⏳ இன்று உகந்த நாள் இல்லை'}</div>
           <div>{nextBest && <>அடுத்த சிறந்த நாள்: <b>{fmtDay(nextBest)}</b> {'★'.repeat(Math.max(1, nextBest.stars))}</>}</div>
+          {buyHours.length > 0 && <div>🕐 இன்று வாங்க நல்ல நேரம் (பிறவி எண் கிரக ஓரை): <b>{buyHours.map(hourLabel).join(', ')}</b>{kind.draws.length > 0 && <> · ஓரை ஒத்த குலுக்கல்: <b>{drawOk(todayWd).length ? drawOk(todayWd).map(hourLabel).join(', ') : 'இல்லை'}</b></>}</div>}
           <div className="lt-roots">சீட்டின் மூல எண் {lottoGood.map((n) => <b key={n} className="lt-n">{n}</b>)} ஆக இருக்கட்டும் <small>({lp.best.length ? 'பிறவி + விதி இரண்டுக்கும் பொது' : `பிறவி எண் ${birth}`})</small></div>
         </div>
 
         <h4>🔍 கடையில் உள்ள சீட்டுகளைச் சரிபார்க்க</h4>
         <div className="num-form lt-form">
-          <textarea rows={2} value={tk} onChange={(e) => setTk(e.target.value)} placeholder="சீட்டு எண்களை வரிசை எழுத்துடன் இடவும் – எப்படிப் பிரித்தாலும் சரி (எ.கா. MD 749795 KU400365)" aria-label="சீட்டு எண்" />
+          <textarea rows={2} value={tk} onChange={(e) => setTk(e.target.value)} placeholder={`சீட்டு எண்களை எழுத்துடன் இடவும் – எப்படிப் பிரித்தாலும் சரி (எ.கா. ${kind.fmt})`} aria-label="சீட்டு எண்" />
           {tk && <button type="button" className="lt-clear" onClick={() => setTk('')}>✕ அழி</button>}
         </div>
         {tickets.length > 0 && <>
@@ -288,7 +298,8 @@ export default function NumerologySection({ chart }) {
 
         <h4>📅 வாங்க நல்ல நாட்கள்</h4>
         <p className="num-months">{lp.months.map((m) => <span key={m.m} className={`num-mon nm-${m.tone}`}>{m.m}/{m.y}: {m.tone === 'good' ? 'சாதக மாதம்' : m.tone === 'warn' ? 'பாதக மாதம்' : 'சம மாதம்'} ({m.n})</span>)}</p>
-        {topDays.length > 0 && <div className="lt-days">{topDays.map((x) => <span key={x.date.toISOString()} className="lt-day"><b>{x.d}/{x.m}</b><small>{x.wd}</small><i>{'★'.repeat(x.stars)}</i></span>)}</div>}
+        {topDays.length > 0 && <div className="lt-days">{topDays.map((x) => <span key={x.date.toISOString()} className="lt-day"><b>{x.d}/{x.m}</b><small>{x.wd}</small><i>{'★'.repeat(x.stars)}</i>{drawOk(x.date.getDay()).length > 0 && <em className="lt-draw">🕐 {drawOk(x.date.getDay()).map(hourLabel).join(', ')}</em>}</span>)}</div>}
+        {kind.draws.length > 0 && <p className="hint">🕐 = அன்று பிறவி எண் கிரக ஓரையில் நடக்கும் குலுக்கல் ({kind.draws.map(hourLabel).join(' / ')} குலுக்கல்களில்). உதயம் காலை 6 மணி எனக் கொண்ட ஓரை – உதயம் தள்ளிப்போனால் குலுக்கல் நேரம் ஓரையின் விளிம்பில் இருக்கலாம்; வாங்கும் நேரமாகவே கொள்வது நல்லது.</p>}
         <details className="lt-more">
           <summary>எல்லா நாட்களும் (அடுத்த 45 நாள், {lp.list.length})</summary>
           <table className="giri-days num-lotto-days"><tbody>{lp.list.map((x) => (
@@ -300,8 +311,8 @@ export default function NumerologySection({ chart }) {
         </details>
 
         <h4>💡 சொல்லக்கூடிய உதாரண எண்கள் <small className="hint">– தொட்டால் நகலாகும்</small></h4>
-        <div className="lt-ex">{lp.examples.map((e) => <button type="button" key={e} title="நகலெடு" onClick={() => navigator.clipboard?.writeText(e).catch(() => {})}>{e}</button>)}</div>
-        <p className="hint">கூட்ட முடியாவிட்டால் <b>{birth === destiny ? birth : `${birth} அல்லது ${destiny}`}</b>-ல் முடியும் / தொடங்கும் சீட்டு. உதாரண எண்கள் இலக்கக் கூட்டு மட்டும் – வரிசை எழுத்து சேர்ந்தால் மாறும்; கடைச் சீட்டை மேலே சரிபார்க்கவும்.</p>
+        <div className="lt-ex">{lExamples.map((e) => <button type="button" key={e} title="நகலெடு" onClick={() => navigator.clipboard?.writeText(e).catch(() => {})}>{e}</button>)}</div>
+        <p className="hint">கூட்ட முடியாவிட்டால் <b>{birth === destiny ? birth : `${birth} அல்லது ${destiny}`}</b>-ல் முடியும் / தொடங்கும் சீட்டு. உதாரண எண்கள் {kind.ta} வடிவில், எழுத்தும் சேர்த்து சரியான மூல எண் தருபவை – கடையில் உள்ள வரிசை எழுத்து வேறுபடும் என்பதால் வழிகாட்டி மட்டுமே; கடைச் சீட்டை மேலே சரிபார்க்கவும்.</p>
 
         <p className="nt-warn">⚠️ பரிசு உறுதி இல்லை. சிறு தொகை, "வந்தால் லாபம்" என்ற அளவில் மட்டும்; கடன் வாங்கி வாங்க வேண்டாம். (தமிழ்நாட்டில் லாட்டரி தடை.)</p>
         <details className="lt-more">
