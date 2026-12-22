@@ -3,6 +3,7 @@ import SouthIndianChart from './SouthIndianChart.jsx'
 import ShadbalaBox from './ShadbalaBox.jsx'
 import AltDasaBox from './AltDasaBox.jsx'
 import JaiminiBox from './JaiminiBox.jsx'
+import AvGocharaBox from './AvGocharaBox.jsx'
 import { planetName, signName } from '../lib/i18n.js'
 import { VARGAS, ashtakavarga, classicYogas, nazhigai, vargaChart } from '../lib/jathagaGanitham.js'
 
@@ -93,6 +94,8 @@ export default function GanithamSection({ chart }) {
           <p className="hint">சர்வாஷ்டவர்க்கத்தில் 28-க்கு மேல் = நல்ல பாவம்; 25-க்குக் கீழ் = பலவீனம். கோச்சாரத்தில் ஒரு கிரகம் தன் பின்னத்தில் 4-க்கு மேல் புள்ளியுள்ள ராசியில் செல்லும்போது நன்மை, 3-க்குக் கீழ் உள்ள ராசியில் சிரமம்.</p>
         </div>
       )}
+
+      <AvGocharaBox chart={chart} av={av} />
 
       {yogas.length > 0 && (
         <div id="jg-yoga" className="gp-box">

@@ -44,7 +44,53 @@ export const EVENTS = {
     // மருத்துவமும் சோதிடமும்: பிரதமை தவிர்த்து 2, 3, 4, 5, 7, 8, 10, 12, 13 & பௌர்ணமி
     tithis: { shukla: [2, 3, 4, 5, 7, 8, 10, 12, 13, 15], krishna: [2, 3, 4, 5, 7, 8, 10, 12, 13] },
   },
+  // ── கீழ்க்கண்டவை: பழைய முகூர்த்த நூல் விதிகள் (MIT திறந்த மூல VedAstro தரவுத் தொகுப்பில் உள்ளவை, தமிழில் சுருக்கம்) ──
+  travel: {
+    label: 'பயணம் / வெளியூர்', icon: '🧳',
+    stars: [0, 4, 6, 7, 12, 16, 18, 21, 22, 26],
+    days: { great: [1, 3, 4, 5], ok: [0, 2, 6] },
+    avoidMonths: [], shuklaOnly: false,
+    tithis: { shukla: [2, 3, 5, 7, 10, 11, 13], krishna: [2, 3, 5, 7, 10, 11, 13] },
+  },
+  building: {
+    label: 'வீடு கட்டத் தொடங்க / பூமி பூஜை', icon: '🧱',
+    stars: [3, 4, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26],
+    days: { great: [1, 3, 4, 5], ok: [] },
+    avoidMonths: [2, 5, 8, 11], shuklaOnly: true, // சூரியன் உபய ராசியில் (ஆனி, புரட்டாசி, மார்கழி, பங்குனி) தவிர்
+    tithis: { shukla: [2, 3, 5, 6, 7, 10, 11, 13, 15], krishna: [] },
+  },
+  sowing: {
+    label: 'விதைப்பு / நடவு / விவசாயம்', icon: '🌱',
+    stars: [0, 3, 7, 9, 11, 12, 13, 14, 16, 18, 20, 25, 26],
+    days: { great: [1, 3, 4, 5], ok: [0, 6] },
+    avoidMonths: [], shuklaOnly: false,
+    tithis: { shukla: [2, 3, 4, 5, 7, 11, 13, 15], krishna: [2, 3, 4, 5, 7, 11, 13] },
+  },
+  jewel: {
+    label: 'நகை / பாத்திரம் வாங்க', icon: '💎',
+    stars: [0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26],
+    days: { great: [1, 3, 4, 5], ok: [0] },
+    avoidMonths: [], shuklaOnly: false,
+  },
+  selling: {
+    label: 'விற்பனை / சொத்து விற்க', icon: '🤝',
+    stars: [0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26],
+    days: { great: [1, 3, 4], ok: [5, 0] },
+    avoidMonths: [], shuklaOnly: false,
+  },
+  haircut: {
+    label: 'முடி / நகம் வெட்ட (முதல் மொட்டை அல்ல)', icon: '✂️',
+    stars: [0, 4, 6, 7, 12, 13, 14, 17, 21, 22, 23, 26],
+    days: { great: [1, 3, 4], ok: [0] },
+    avoidMonths: [], shuklaOnly: false,
+    tithis: { shukla: [1, 2, 3, 5, 7, 10, 11, 12, 13], krishna: [1, 2, 3, 5, 7, 10, 11, 12, 13] },
+  },
 }
+
+// அமிர்த சித்த யோகம்: ஞாயிறு முதல் சனி வரை முறையே அஸ்தம், திருவோணம், அசுவினி, அனுஷம், பூசம், ரேவதி, ரோகிணி
+const AMRITA_SIDDHA = [12, 21, 0, 16, 7, 26, 3]
+// சூலம்: அந்தக் கிழமை அந்தத் திசைப் பயணம் தவிர்
+const SOOLAM = ['மேற்கு', 'கிழக்கு', 'வடக்கு', 'வடக்கு', 'தெற்கு', 'மேற்கு', 'கிழக்கு']
 
 // paksha day number 1..15; rikta (4, 9, 14), ashtami (8) and amavasya are avoided
 const GOOD_SHUKLA = [2, 3, 5, 7, 10, 11, 13, 15]
@@ -76,6 +122,11 @@ export function judgeDay(day, eventKey, person) {
     if (day.weekday === 0) { score -= 1; why.push('நாடி நூல்: ஞாயிறு ஆகாது') }
     if (shukla && n === 15) { score -= 1; why.push('நாடி நூல்: பௌர்ணமி ஆகாது') }
   }
+  if (AMRITA_SIDDHA[day.weekday] === pickStar) { score += 2; why.unshift('அமிர்த சித்த யோகம் (கிழமை + நட்சத்திரம்) – மிகச் சிறப்பு') }
+  if (eventKey === 'travel') why.push(`இன்று ${SOOLAM[day.weekday]} திசை சூலம் – அந்தத் திசைப் பயணம் தவிர்க்கவும்`)
+  if (eventKey === 'selling' && [1, 3, 11].includes(day.rise.moonSign)) { score += 1; why.push('சந்திரன் ரிஷபம் / கடகம் / மீனத்தில் – விற்பவருக்குச் சாதகம்') }
+  if (eventKey === 'sowing') why.push('லக்னம்: கிழமை அதிபதியின் ராசி நல்லது; மிதுனம், சிம்மம் தவிர்; 8-ம் இடம் காலியாக இருக்கட்டும்')
+  if (eventKey === 'building') why.push('வளர்பிறை மட்டும்; சனி, ஞாயிறு தவிர்')
   let tara = null
   if (person) {
     if (day.rise.moonSign === (person.moonSign + 7) % 12) return null // சந்திராஷ்டமம்
