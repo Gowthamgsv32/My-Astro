@@ -523,3 +523,6 @@ html[data-theme=dark] .ad-now.bad{background:#3a1826;border-color:#e0708a}
 html[data-theme=dark] .ad-ok,html[data-theme=dark] .ad-list p.good{color:#7fdcaa}
 html[data-theme=dark] .ad-list p.bad{color:#f09aae}
 html[data-theme=dark] .ad-list>li.on>details>summary,html[data-theme=dark] .ad-list ul li.on{color:#b9c8ff}
+/* V2.29 ஜைமினி */
+html[data-theme=dark] #jg-jaimini h4{color:#b9c8ff}
+html[data-theme=dark] .jm-kar li.ak b,html[data-theme=dark] #jg-jaimini p.good{color:#7fdcaa}

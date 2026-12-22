@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import SouthIndianChart from './SouthIndianChart.jsx'
 import ShadbalaBox from './ShadbalaBox.jsx'
 import AltDasaBox from './AltDasaBox.jsx'
+import JaiminiBox from './JaiminiBox.jsx'
 import { planetName, signName } from '../lib/i18n.js'
 import { VARGAS, ashtakavarga, classicYogas, nazhigai, vargaChart } from '../lib/jathagaGanitham.js'
 
@@ -27,7 +28,7 @@ export default function GanithamSection({ chart }) {
   const grid = av && (bav === 'sarva' ? sav : av[bav])
   return (
     <section id="sec-ganitham" className="result-block golden ganitham">
-      <h2 className="result-title">ஜாதகக் கணிதம் – வர்க்கக் கட்டம், அஷ்டவர்க்கம், யோகங்கள், ஷட்பலம், மாற்று தசைகள்</h2>
+      <h2 className="result-title">ஜாதகக் கணிதம் – வர்க்கக் கட்டம், அஷ்டவர்க்கம், யோகங்கள், ஷட்பலம், மாற்று தசைகள், ஜைமினி</h2>
 
       {(nz.udayadi != null || nz.starDone != null) && (
         <div id="jg-nazhigai" className="gp-box">
@@ -105,6 +106,7 @@ export default function GanithamSection({ chart }) {
 
       <ShadbalaBox chart={chart} />
       <AltDasaBox chart={chart} />
+      <JaiminiBox chart={chart} />
     </section>
   )
 }

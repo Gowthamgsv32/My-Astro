@@ -2389,3 +2389,7 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .ad-list ul li.on{font-weight:700;color:#203b70}
 .ad-list p.good{color:#0b6b3a;margin:4px 0}.ad-list p.bad{color:#a51e34;margin:4px 0}
 @media (max-width:640px){.sb-bars{grid-template-columns:auto 1fr;gap:2px 10px}.sb-val{grid-column:1/-1;text-align:right;margin-bottom:4px}}
+/* V2.29 ஜைமினி */
+#jg-jaimini h4{margin:14px 0 6px;font-size:15px;color:#203b70}
+.jm-kar{margin:4px 0;padding-left:1.4em;line-height:1.7}.jm-kar li.ak b{color:#0b6b3a}
+#jg-jaimini p.good{color:#0b6b3a}
