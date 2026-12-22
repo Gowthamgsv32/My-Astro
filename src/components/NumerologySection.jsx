@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   ADOPT, COMPOUND, FAMOUS_STUDY, LOTTERY_NOTES, NAME_EXAMPLES, NUM_FAMOUS, NUM_LOTTERY, NUM_RACE, RACE_NOTES, EXAM_NOTE, HORA_NAME, HORA_USE, NUM_CAREER, NUM_DAY, NUM_EXAM, NUM_FRIENDS, NUM_GENDER, NUM_HEALTH_MIND, NUM_INCOME, NUM_INFO,
   NUM_PLACE, NUM_PLANET, NUM_ROLE, NUM_SOURCE, NUM_SPEECH, NUM_VEHICLE, NUM_ZERO, PLACE_NOTES, REL_TA, REL_TONE, TAMIL_MONTHS, VEHICLE_NOTES,
-  chakraFor, destinyNumber, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
+  chakraFor, destinyNumber, lotteryPlan, ticketRoot, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
 } from '../lib/numerology.js'
 import { RxAdd } from './RxSection.jsx'
 
@@ -42,6 +42,7 @@ export default function NumerologySection({ chart }) {
   const [chk, setChk] = useState({ kind: 'house', text: '' })
   const [pt, setPt] = useState({ date: '', name: '' })
   const [tk, setTk] = useState('')
+  const lp = useMemo(() => (r ? lotteryPlan(r) : null), [r])
   if (!r) return null
   const { birth, destiny, dest, period, b } = r
   const info = NUM_INFO[birth]
@@ -50,7 +51,14 @@ export default function NumerologySection({ chart }) {
   const nj = judge(nn.num, birth, destiny)
   const sugg = sys === 'cheiro' && nn.total && nj.tone !== 'good' ? initialSuggestions(nn.total, birth, destiny) : []
   const cv = valueOf(chk.text)
-  const tv = valueOf(tk)
+  const lottoGood = lp ? (lp.best.length ? lp.best : lp.okB) : []
+  const tickets = (tk || '').split(/[,\n;]+/).map((x) => x.trim()).filter((x) => /\d/.test(x)).slice(0, 30).map((text) => {
+    const t = ticketRoot(text)
+    const tone = lottoGood.includes(t.num) ? 'good' : lp.okB.includes(t.num) || lp.okD.includes(t.num) ? 'info' : 'warn'
+    const say = tone === 'good' ? 'வாங்கலாம்' : tone === 'info' ? (lp.okB.includes(t.num) ? 'பிறவி எண்ணுக்கு மட்டும் சாதகம்' : 'விதி எண்ணுக்கு மட்டும் சாதகம்') : 'சாதகமில்லை'
+    return { text: text.toUpperCase(), ...t, tone, say }
+  }).sort((a, b) => ({ good: 0, info: 1, warn: 2 }[a.tone] - { good: 0, info: 1, warn: 2 }[b.tone]))
+  const lottoText = lp ? `லாட்டரி (சிறு தொகை, உறுதி இல்லை): சீட்டு எண்களைக் கூட்டி வரும் மூல எண் ${lottoGood.join(' / ')} ஆக இருக்கட்டும்; வாங்க நல்ல தேதி ${NUM_LOTTERY[birth].dates}; கிழமை ${NUM_LOTTERY[birth].day.split(' (')[0]}.` : ''
   const src = NUM_SOURCE
   const rxText = `அதிர்ஷ்ட எண் ${birth}${destiny !== birth ? ` / விதி எண் ${destiny}` : ''}; நல்ல கிழமை ${NUM_DAY[birth]}${NUM_DAY[destiny] !== NUM_DAY[birth] ? `, ${NUM_DAY[destiny]}` : ''}; நிறம்: ${info.colours}; கல்: ${info.gems}`
 
@@ -249,13 +257,37 @@ export default function NumerologySection({ chart }) {
         </div>
         <p className="hint">தம் எண் கிரகத்தின் சக்கரத்தைச் சந்தனம் முதலியவற்றால் எழுதிப் பூஜித்து, அணிந்தோ வழிபட்டோ அந்த கிரக வேகத்தைப் பெருக்கலாம். 9 – பரமகுரு முருகனையும் குறிக்கும்.</p>
       </details>
-      <details id="num-astro" className="nt-card astro-only">
-        <summary><b>🔒 ஜோதிடருக்கு மட்டும் – பரிசுச் சீட்டு, பந்தயம், பிரபலமானவர் ஆய்வு</b> <Lock /></summary>
-        <h4>🎟 பரிசுச் சீட்டு (பிறவி எண் {birth})</h4>
-        <p>சாதகமான சீட்டு மூல எண்கள்: <b>{NUM_LOTTERY[birth].ok.join(', ')}</b>; வாங்க நல்ல தேதி: {NUM_LOTTERY[birth].dates}; கிழமை: {NUM_LOTTERY[birth].day}.</p>
-        <div className="num-form"><input value={tk} onChange={(e) => setTk(e.target.value)} placeholder="சீட்டு எண் (வரிசை எழுத்துடன்)" aria-label="சீட்டு எண்" /></div>
-        {tv && <p className={`num-verdict nt-${NUM_LOTTERY[birth].ok.includes(tv.num) ? 'good' : 'warn'}`}>{tv.how}: {tv.total} → {tv.num} – {NUM_LOTTERY[birth].ok.includes(tv.num) ? 'சாதகமான எண்' : 'சாதகமில்லை'}</p>}
+      <details id="num-lotto" className="nt-card astro-only">
+        <summary><b>🎟 லாட்டரி ஆலோசனை – ஜாதகர் கேட்டால்</b> <Lock /> <RxAdd chart={chart} item={{ id: 'num:lotto', title: 'லாட்டரி – அதிர்ஷ்ட எண்கள்', text: lottoText, src }} /></summary>
+        <div className="num-chips">
+          <Num n={(lp.best.length ? lp.best : lp.okB).join(', ')} label={lp.best.length ? 'மிகச் சிறந்த மூல எண்' : 'சாதகமான மூல எண்'} sub={lp.best.length ? 'பிறவி + விதி இரண்டுக்கும்' : `பிறவி எண் ${birth}`} />
+          <Num n={lp.okB.join(', ')} label={`பிறவி எண் ${birth}-க்கு`} sub={`கிழமை: ${NUM_LOTTERY[birth].day.split(' (')[0]}`} />
+          {destiny !== birth && <Num n={lp.okD.join(', ')} label={`விதி எண் ${destiny}-க்கு`} />}
+          <Num n={birth === destiny ? birth : `${birth} / ${destiny}`} label="சீட்டு முடிய / தொடங்க" sub="கூட்ட முடியாவிட்டால்" />
+        </div>
+        <h4>📅 வாங்க நல்ல நாட்கள் (அடுத்த 45 நாள்)</h4>
+        <p className="hint">நூல்: தேதிகள் {NUM_LOTTERY[birth].dates}; கிழமை {NUM_LOTTERY[birth].day}. மாதம் = ஆண்டு எண் + மாதம் (நூலின் நாள் எண் முறையில்) – பாதகமான மாதமெனில் யோசிக்கச் சொல்கிறது நூல்.</p>
+        <p className="num-months">{lp.months.map((m) => <span key={m.m} className={`num-mon nm-${m.tone}`}>{m.m}/{m.y}: எண் {m.n} – {m.tone === 'good' ? 'சாதகம்' : m.tone === 'warn' ? 'பாதகம்' : 'சமம்'}</span>)}</p>
+        <table className="giri-days num-lotto-days"><tbody>{lp.list.map((x) => (
+          <tr key={x.date.toISOString()} className={x.stars >= 2 ? 'me' : ''}>
+            <th>{x.d}/{x.m} {x.wd}</th>
+            <td>{'★'.repeat(Math.max(1, x.stars))} {x.onDate && x.onDay ? 'தேதியும் கிழமையும் ஒத்தது' : x.onDate ? 'அதிர்ஷ்டத் தேதி' : 'அதிர்ஷ்டக் கிழமை'}{x.month.tone === 'warn' ? ' · ⚠️ பாதக மாதம்' : x.month.tone === 'good' ? ' · சாதக மாதம்' : ''}</td>
+          </tr>))}</tbody></table>
+        <h4>🔍 கடையில் உள்ள சீட்டுகளைச் சரிபார்க்க</h4>
+        <div className="num-form"><textarea rows={3} value={tk} onChange={(e) => setTk(e.target.value)} placeholder="சீட்டு எண்கள் – ஒவ்வொன்றும் வரிசை எழுத்துடன் (எ.கா. MD 749795, KU 400365)" aria-label="சீட்டு எண்" /></div>
+        {tickets.length > 0 && <table className="giri-days"><tbody>{tickets.map((t, i) => (
+          <tr key={i} className={t.tone === 'good' ? 'me' : ''}>
+            <th>{t.text}</th>
+            <td>{t.tone === 'good' ? '✅' : t.tone === 'info' ? '🟡' : '❌'} {t.letters ? `எழுத்து ${t.letters} + ` : ''}இலக்கம் {t.digits} = {t.total} → <b>{t.num}</b> – {t.say}</td>
+          </tr>))}</tbody></table>}
+        <h4>💡 சொல்லக்கூடிய உதாரண எண்கள்</h4>
+        <p><b>{lp.examples.join(' · ')}</b></p>
+        <p className="hint">இவை இலக்கக் கூட்டில் மட்டும் சிறந்த மூல எண் தரும், ஜாதகர் எண்ணில் முடியும் எண்கள். கேரளச் சீட்டுகள் வரிசை எழுத்துடன் வருவதால் அதே எண் கிடைப்பது அரிது – கடையில் உள்ள சீட்டுகளை மேலே உள்ள பெட்டியில் இட்டுச் சரிபார்ப்பதே நடைமுறை.</p>
         <ul className="nt-list hint">{LOTTERY_NOTES.map((t) => <li key={t}>{t}</li>)}</ul>
+        <p className="nt-warn">⚠️ பரிசு உறுதி இல்லை – நூலே சொல்கிறது. நம் சோதனையில் (30 கேரளக் குலுக்கல்கள், நவ–டிச 2026) நூலின் தேதி / கிழமை விதிக்கும் வெற்றிச் சீட்டுக்கும் தற்செயலைவிட அதிகப் பொருத்தம் இல்லை. சிறு தொகை, "வந்தால் லாபம்" என்ற அளவில் மட்டும் சொல்லவும்; கடன் வாங்கி வாங்க வேண்டாம் என்றும் சொல்லவும். (தமிழ்நாட்டில் லாட்டரி தடை.)</p>
+      </details>
+      <details id="num-astro" className="nt-card astro-only">
+        <summary><b>🔒 ஜோதிடருக்கு மட்டும் – பந்தயம், பிரபலமானவர் ஆய்வு</b> <Lock /></summary>
         <h4>🏇 குதிரைப் பந்தயம்</h4>
         <p>அதிர்ஷ்டத் தேதிகள் (எண் {birth}): <b>{NUM_RACE[birth]}</b>{destiny !== birth ? `; விதி எண் ${destiny}: ${NUM_RACE[destiny]}` : ''}</p>
         <ul className="nt-list hint">{RACE_NOTES.map((t) => <li key={t}>{t}</li>)}</ul>

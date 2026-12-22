@@ -498,3 +498,6 @@ html[data-theme=dark] .num-letters span,html[data-theme=dark] .num-cal span,html
 html[data-theme=dark] .num-cal .nc-good{background:#1f3a27}html[data-theme=dark] .num-cal .nc-warn{background:#43301d}html[data-theme=dark] .num-lvl td.on{background:#3a3020}
 html[data-theme=dark] .num-verdict.nt-good{color:#8fd6a0}html[data-theme=dark] .num-verdict.nt-warn{color:#f0b07a}html[data-theme=dark] .num-verdict.nt-info{color:#a9b8d8}
 html[data-theme=dark] .num-chakra td{border-color:#c98a4a}html[data-theme=dark] .num-chakra.alt td{border-color:#8fa3cf}
+html[data-theme=dark] .num-form textarea{background:#1d2129;color:inherit;border-color:#3a3f4a}
+html[data-theme=dark] .num-mon{border-color:#3a3f4a}html[data-theme=dark] .num-mon.nm-good{background:#1f3a27}html[data-theme=dark] .num-mon.nm-warn{background:#43301d}
+html[data-theme=dark] .num-lotto-days td{color:#e2b54a}

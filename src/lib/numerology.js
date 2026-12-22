@@ -470,3 +470,43 @@ export const NAME_EXAMPLES = [
   'காமராஜ் – 3: அவர் முன் யாரும் எதிர்க்க முடியாத வேகம்.',
   'நூலின் உதாரணம்: வெங்கட்ராமன் என்பவர் பெயர் எண் 2-ல் தடுமாறினார்; பிறவி எண் 6-க்கு இசைய ஊரின் முதல் எழுத்து "M" சேர்த்த பின் வாழ்வு சீரானது.',
 ]
+
+/** லாட்டரி ஆலோசனை: பிறவி / விதி எண்ணுக்கு ஏற்ற மூல எண், வரும் நல்ல தேதிகள், மாதம், உதாரண எண்கள். */
+export const lottoDates = (n) => NUM_LOTTERY[n].dates.split(/[,;]/).map((s) => +s.trim()).filter(Boolean)
+export const ticketRoot = (t) => {
+  const s = String(t || '').toUpperCase()
+  const digits = s.replace(/\D/g, '').split('').reduce((a, d) => a + +d, 0)
+  const letters = [...s.replace(/[^A-Z]/g, '')].reduce((a, c) => a + (CHEIRO[c] || 0), 0)
+  return { digits, letters, total: digits + letters, num: reduce(digits + letters) }
+}
+export function lotteryPlan(r, today = new Date(), days = 45) {
+  const { birth, destiny, b } = r
+  const okB = NUM_LOTTERY[birth].ok
+  const okD = NUM_LOTTERY[destiny].ok
+  const best = okB.filter((n) => okD.includes(n))
+  const WDN = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
+  const dB = lottoDates(birth)
+  const monthTone = (y, m) => { const n = reduce(yearNumber(b.d, b.m, y) + reduce(m)); return { n, tone: judge(n, birth, destiny).tone } }
+  const list = []
+  for (let i = 0; i < days; i++) {
+    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
+    const d = t.getDate(); const wd = t.getDay()
+    const onDate = dB.includes(d); const onDay = NUM_LOTTERY[birth].day.includes(WDN[wd])
+    if (!onDate && !onDay) continue
+    const mt = monthTone(t.getFullYear(), t.getMonth() + 1)
+    const stars = (onDate ? 1 : 0) + (onDay ? 1 : 0) + (mt.tone === 'good' ? 1 : 0) - (mt.tone === 'warn' ? 1 : 0)
+    list.push({ date: t, d, m: t.getMonth() + 1, wd: WDN[wd], onDate, onDay, month: mt, stars })
+  }
+  const months = [0, 1, 2].map((k) => { const t = new Date(today.getFullYear(), today.getMonth() + k, 1); return { y: t.getFullYear(), m: t.getMonth() + 1, ...monthTone(t.getFullYear(), t.getMonth() + 1) } })
+  // உதாரண 6 இலக்க எண்கள் – தம் எண்ணில் முடியும், மூல எண் சிறந்த பட்டியலில் (வரிசை எழுத்து சேர்க்கும் முன்)
+  const want = best.length ? best : okB
+  const examples = []
+  let seed = b.d * 1000003 + b.m * 7919 + b.y
+  for (let guard = 0; examples.length < 6 && guard < 5000; guard++) {
+    seed = (seed * 48271) % 2147483647
+    const head = String(10000 + (seed % 90000))
+    const num = head + String(examples.length % 2 ? destiny : birth)
+    if (want.includes(ticketRoot(num).num) && !examples.includes(num)) examples.push(num)
+  }
+  return { okB, okD, best, list, months, examples, dB }
+}
