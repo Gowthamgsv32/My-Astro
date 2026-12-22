@@ -16,6 +16,7 @@ import BabyNameTab from './components/BabyNameTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
 import RulesTab from './components/RulesTab.jsx'
 import PanchaPakshiTab from './components/PanchaPakshiTab.jsx'
+import JaiminiTab from './components/JaiminiTab.jsx'
 import ConsultTab from './components/ConsultTab.jsx'
 import { calculateChart } from './lib/astro.js'
 import { matchRule } from './lib/rules.js'
@@ -24,7 +25,7 @@ import { CloudButton } from './components/CloudGate.jsx'
 import { onCloud, schedule as cloudSchedule, getConfig as cloudConfig, session as cloudSession } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V2.31'
+const VERSION = 'V2.32'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
@@ -33,6 +34,7 @@ const TABS = [
   ['babyname', 'குழந்தை பெயர் எழுத்து', 'M12 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 21v-3a6 6 0 0 1 12 0v3M9 15h6'],
   ['karaka', 'காரகத்துவம்', 'M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.3 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8zM5 21h14'],
   ['pakshi', 'பஞ்சபட்சி', 'M3 14c3-1 5-4 6-7 2 2 5 2 7 0l2-2 3 1-2 3c0 5-4 9-9 9H5zM14 8h.01'],
+  ['jaimini', 'ஜைமினி சர தசை', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3M12 3v2M12 19v2M3 12h2M19 12h2'],
   ['customers', 'வாடிக்கையாளர் பதிவேடு', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6'],
   ['reports', 'Prediction Reports', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
   ['rules', 'Astrology Rules', 'M4 6h16M4 12h16M4 18h10'],
@@ -402,6 +404,7 @@ export default function App() {
         <BabyNameTab hidden={tab !== 'babyname'} customers={db.customers} mainForm={form} notify={notify} />
         <KarakaTabM hidden={tab !== 'karaka'} />
         <PanchaPakshiTab hidden={tab !== 'pakshi'} chart={chart} onHide={() => togglePakshi(true)} />
+        <JaiminiTab hidden={tab !== 'jaimini'} chart={chart} />
         <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
         <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
         <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} onUpdate={updateCustomer} notify={notify} />

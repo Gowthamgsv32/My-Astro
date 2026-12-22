@@ -2397,3 +2397,16 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .sb-sub{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
 .sb-sub h4{margin:0 0 8px;font-size:15px;color:#203b70}
 .sb-sub td small,.sb-sub th small{opacity:.75;font-weight:400}
+/* V2.32 ஜைமினி சர தசை டேப் */
+.jm-tab article{margin-bottom:14px}
+.jm-head h2{margin:0 0 6px}
+.cd-now{border-left:4px solid #203b70}
+.cd-read{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f7f9fd}
+.cd-read h4{margin:0 0 6px;font-size:15px}
+.cd-theme{margin:4px 0 6px}
+.cd-cues{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.cd-cues li{padding:6px 10px;border-radius:8px;background:#fff6e5;line-height:1.5}
+.cd-agree{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#eaf7ef;color:#0b6b3a;font-weight:600}
+.cd-learn h4{margin:14px 0 6px;color:#203b70}
+.cd-learn li{margin:4px 0;line-height:1.7}
+.cd-eg{padding:10px 12px;border-left:4px solid #c99a2e;background:#fffaf0;border-radius:8px;line-height:1.7;font-style:italic}

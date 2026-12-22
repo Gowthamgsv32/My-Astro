@@ -528,3 +528,10 @@ html[data-theme=dark] #jg-jaimini h4{color:#b9c8ff}
 html[data-theme=dark] .jm-kar li.ak b,html[data-theme=dark] #jg-jaimini p.good{color:#7fdcaa}
 /* V2.30 விம்சோபகம், பாவ பலம் */
 html[data-theme=dark] .sb-sub h4{color:#b9c8ff}
+/* V2.32 ஜைமினி சர தசை டேப் */
+html[data-theme=dark] .cd-read{background:#1a1636;border-color:#33305a}
+html[data-theme=dark] .cd-cues li{background:#2d2614}
+html[data-theme=dark] .cd-agree{background:#14302a;color:#7fdcaa}
+html[data-theme=dark] .cd-learn h4{color:#b9c8ff}
+html[data-theme=dark] .cd-eg{background:#2a2414}
+html[data-theme=dark] .cd-now{border-left-color:#8ea4e6}
