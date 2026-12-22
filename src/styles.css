@@ -2346,3 +2346,17 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .lt-more{margin:6px 0}.lt-more>summary{cursor:pointer;color:#7a4cc2;font-weight:600}
 .lt-ex{display:flex;flex-wrap:wrap;gap:8px}.lt-ex button{font:inherit;font-weight:700;letter-spacing:.06em;padding:6px 12px;border-radius:10px;border:1px dashed #b9a6e0;background:#f6f2ff;cursor:pointer}
 @media (max-width:600px){.lt-tix{grid-template-columns:1fr 1fr}.lt-big{font-size:1.05em}}
+/* V2.23 – கைபேசி UX: சுருக்கமான மேல் வழிசெலுத்தல், அகல அட்டவணை, முடிவுப் பதாகை */
+.swipe-hint{display:none;font-size:12px;color:#7a6a99;margin:2px 0 6px;text-align:center}
+.num-verdict{padding:8px 12px;border-radius:10px;border:1px solid #e6dccb;border-left-width:5px;background:#fffdf8;margin:8px 0}
+.num-verdict.nt-good{background:#eef8f0;border-color:#9fd3ab}.num-verdict.nt-warn{background:#fdf2e6;border-color:#efb979}.num-verdict.nt-info{background:#f1f4fa;border-color:#b9c6de}
+.nt-card>summary{padding:6px 0;min-height:32px}
+@media (max-width:640px){
+  .pn-rel{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  .pn-rel::-webkit-scrollbar{display:none}.pn-rel .pn-chip,.pn-rel small{flex:0 0 auto;white-space:nowrap}
+  .pop-nav{margin-bottom:8px}
+  .swipe-hint{display:block}
+  #chartout{overflow:visible}#chartout table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .scroll table th:first-child,.scroll table td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:2px 0 4px #0000000f}
+  .scroll table thead th:first-child{background:#eef3fa}
+}

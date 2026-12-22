@@ -107,6 +107,7 @@ export default function HoroscopeView({ chart, lang = 'ta' }) {
       <h2 className="result-title">{t(lang, 'planets')}</h2>
       <div id="chartout" className="scroll">
         <p><b>{t(lang, 'lagna')}:</b> {signName(lang, chart.ascSign)} {chart.ayanamsa ? ` | ${(AYANAMSAS[chart.ayanamsaKey] || AYANAMSAS.lahiri)[lang === 'en' ? 'en' : 'ta']} அயனாம்சம்: ${dms(chart.ayanamsa)}` : ''}</p>
+        <p className="swipe-hint">{en ? '← swipe the table for more columns →' : '← மேலும் நெடுவரிசைகளுக்கு அட்டவணையை நகர்த்தவும் →'}</p>
         <table>
           <thead>
             <tr>

@@ -507,3 +507,7 @@ html[data-theme=dark] .lt-banner.lt-info,html[data-theme=dark] .lt-tk.lt-info,ht
 html[data-theme=dark] .lt-banner.lt-wait{background:#262238;border-color:#3d3560}
 html[data-theme=dark] .lt-ex button{background:#262238;border-color:#4d4380;color:inherit}html[data-theme=dark] .lt-clear{background:#1d2129;color:inherit;border-color:#3a3f4a}
 html[data-theme=dark] .lt-g{color:#7fd39a}html[data-theme=dark] .lt-i{color:#e2b54a}html[data-theme=dark] .lt-more>summary{color:#b9a6ff}
+html[data-theme=dark] .swipe-hint{color:#a99bd0}
+html[data-theme=dark] .num-verdict{background:#1d2129;border-color:#3a3f4a}html[data-theme=dark] .num-verdict.nt-good{background:#1f3a27;border-color:#2f5a3a;color:#9fe0b0}html[data-theme=dark] .num-verdict.nt-warn{background:#43301d;border-color:#6a4a2a;color:#f0c08a}html[data-theme=dark] .num-verdict.nt-info{background:#1f2636;border-color:#3a4660;color:#b9c6de}
+html[data-theme=dark] #chartout table tbody tr:hover td{background:#221c44}
+@media (max-width:640px){html[data-theme=dark] .scroll table td:first-child,html[data-theme=dark] .scroll table thead th:first-child{background:#110d26}}
