@@ -319,7 +319,7 @@ export default function NumerologySection({ chart }) {
           <summary>நூலின் விதிகள், சோதனை முடிவு</summary>
           <p>பிறவி எண் {birth}: {lp.okB.join(', ')}{destiny !== birth ? ` · விதி எண் ${destiny}: ${lp.okD.join(', ')}` : ''}</p>
           <ul className="nt-list hint">{LOTTERY_NOTES.map((t) => <li key={t}>{t}</li>)}</ul>
-          <p className="hint">நம் சோதனை (30 கேரளக் குலுக்கல்கள், நவ–டிச 2026): நூலின் தேதி / கிழமை விதிக்கும் வெற்றிச் சீட்டுக்கும் தற்செயலைவிட அதிகப் பொருத்தம் இல்லை.</p>
+          <p className="hint">நம் சோதனை: கேரளா 30 குலுக்கல்கள் (நவ–டிச 2026), Dear 251 குலுக்கல்கள் (ஜூன், ஜூலை–அக் 2026). நூலின் தேதி, கிழமை, ஓரை விதிகள் எதற்கும் வெற்றிச் சீட்டுடன் தற்செயலைவிட (44%) அதிகப் பொருத்தம் இல்லை – Dear-ல் எல்லா விதியும் சேர்ந்த நாட்களிலும் 45% தான்.</p>
         </details>
       </details>
       <details id="num-astro" className="nt-card astro-only">
