@@ -484,3 +484,34 @@ export async function pakshiDay({ lat = 13.0827, lon = 80.2707, timeZone } = {},
     tithiRise: tithi(rise), tithiSet: tithi(set), tithiNow: tithi(jd), nakshatraNow: Math.floor(moon(jd) / NAK_SPAN) % 27,
   }
 }
+
+/**
+ * Extra inputs for ஷட்பலம் that need the ephemeris: declination of each graha (for அயன பலம்),
+ * and the weekdays of the Sun's last entry into Mesha (வருட அதிபதி) and into its present sign
+ * (மாத அதிபதி). Weekday 0 = Sunday, counted sunrise to sunrise (about 6 am local mean time).
+ */
+export async function strengthInputs(chart) {
+  if (!chart?.utc || chart.lat == null || chart.lon == null) return null
+  const swe = await getSwe()
+  const jd = swe.dateToJulianDay(new Date(chart.utc))
+  const sidereal = makeSidereal(swe)
+  const T = (jd - 2451545) / 36525
+  const eps = (23.43929 - 0.0130042 * T) * Math.PI / 180
+  const decl = {}
+  for (const [name, body] of Object.entries(BODIES)) {
+    if (name === 'Rahu') continue
+    const r = swe.calculatePosition(jd, body, CalculationFlag.MoshierEphemeris)
+    const l = r.longitude * Math.PI / 180, b = r.latitude * Math.PI / 180
+    decl[name] = Math.asin(Math.sin(b) * Math.cos(eps) + Math.cos(b) * Math.sin(eps) * Math.sin(l)) * 180 / Math.PI
+  }
+  const sunAt = (t) => sidereal(t, Planet.Sun).longitude
+  const ingress = (target) => {
+    let t = jd - mod(sunAt(jd) - target) / 0.9856
+    for (let i = 0; i < 8; i++) t -= (((sunAt(t) - target + 540) % 360) - 180) / 0.9856
+    return t
+  }
+  const lon = +chart.lon
+  const wd = (t) => mod(Math.floor(t + lon / 360 - 0.25 + 1.5), 7)
+  const sunSign = Math.floor(sunAt(jd) / 30)
+  return { decl, T, varshaWd: wd(ingress(0)), maasaWd: wd(ingress(sunSign * 30)) }
+}

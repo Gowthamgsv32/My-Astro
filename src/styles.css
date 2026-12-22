@@ -2371,3 +2371,21 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .lt-pk-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0}
 .lt-pk-day{border:1px solid #e3dcf5;border-radius:12px;padding:8px 10px;background:#fff;display:grid;gap:4px}.lt-pk-day.hit{border-color:#9fd3ab;background:#f1faf3}
 .lt-pk-day ul{margin:0;padding-left:18px}.lt-pk-day li small{opacity:.75}.lt-pk-day li.top{font-weight:700;color:#7a4cc2}.lt-pk-day em{font-style:normal;color:#1f7a3a;font-weight:600}
+/* V2.28 ஷட்பலம் + மாற்று தசை */
+.sb-bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:6px 0;font-size:14px}
+.sb-bar{display:contents}.sb-name{white-space:nowrap}
+.sb-track{position:relative;height:12px;border-radius:999px;background:#eef1f7;overflow:visible}
+.sb-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#6b86c9}
+.sb-bar.hi .sb-track i{background:#1f8a54}.sb-bar.lo .sb-track i{background:#c9485f}
+.sb-track em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#203b70;border-radius:1px}
+.sb-val{font-size:13px;white-space:nowrap}
+.ad-now{margin:6px 0;padding:10px 12px;border-left:4px solid #6b86c9;border-radius:10px;background:#f2f5fc;line-height:1.6}
+.ad-now.good{border-color:#1f8a54;background:#eef8f2}.ad-now.bad{border-color:#c9485f;background:#fcf0f2}
+.ad-ok{color:#0b6b3a}
+.ad-list{margin:8px 0;padding-left:1.4em}
+.ad-list>li{margin:4px 0}.ad-list>li.past{opacity:.6}.ad-list>li.on>details>summary{color:#203b70;font-weight:600}
+.ad-list summary{cursor:pointer;line-height:1.6}
+.ad-list ul{margin:4px 0 8px;padding-left:1.2em;font-size:13.5px;line-height:1.7}
+.ad-list ul li.on{font-weight:700;color:#203b70}
+.ad-list p.good{color:#0b6b3a;margin:4px 0}.ad-list p.bad{color:#a51e34;margin:4px 0}
+@media (max-width:640px){.sb-bars{grid-template-columns:auto 1fr;gap:2px 10px}.sb-val{grid-column:1/-1;text-align:right;margin-bottom:4px}}
