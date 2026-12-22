@@ -2330,3 +2330,19 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .num-months{display:flex;flex-wrap:wrap;gap:6px}.num-mon{padding:3px 10px;border-radius:12px;border:1px solid #e6dccb;font-size:.9em}
 .num-mon.nm-good{background:#e7f6ea;border-color:#9fd3ab}.num-mon.nm-warn{background:#fdeedd;border-color:#efb979}
 .num-lotto-days td{color:#b07a00}
+.lt-banner{border-radius:14px;padding:12px 14px;margin:8px 0;display:grid;gap:6px;border:1px solid #e6dccb;background:#fff8ec}
+.lt-banner.lt-good{background:#e7f6ea;border-color:#9fd3ab}.lt-banner.lt-info{background:#fff6d9;border-color:#ecd38a}.lt-banner.lt-wait{background:#f4f1fb;border-color:#d6cdf0}
+.lt-big{font-size:1.15em;font-weight:700}
+.lt-roots{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.lt-n{display:inline-grid;place-items:center;width:2em;height:2em;border-radius:50%;background:#7a4cc2;color:#fff;font-size:1.05em}
+.lt-form{align-items:flex-start}.lt-clear{border:1px solid #d8cbb3;background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.lt-sum{margin:4px 0 6px}.lt-g{color:#1f7a3a}.lt-i{color:#a07400}
+.lt-tix{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.lt-tk{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 10px;border-radius:12px;border:1px solid #e6dccb;background:#fff}
+.lt-tk b{letter-spacing:.04em}.lt-tk small{grid-column:1;opacity:.7}.lt-tk em{grid-column:1/3;font-style:normal;font-size:.9em}
+.lt-root{grid-row:1/3;grid-column:2;font-size:1.6em;font-weight:700;align-self:center}
+.lt-tk.lt-good{background:#e7f6ea;border-color:#9fd3ab}.lt-tk.lt-info{background:#fff6d9;border-color:#ecd38a}.lt-tk.lt-warn{opacity:.65}
+.lt-days{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.lt-day{display:grid;justify-items:center;min-width:74px;padding:6px 8px;border-radius:12px;border:1px solid #ecd38a;background:#fff6d9}.lt-day b{font-size:1.15em}.lt-day i{font-style:normal;color:#b07a00}
+.lt-more{margin:6px 0}.lt-more>summary{cursor:pointer;color:#7a4cc2;font-weight:600}
+.lt-ex{display:flex;flex-wrap:wrap;gap:8px}.lt-ex button{font:inherit;font-weight:700;letter-spacing:.06em;padding:6px 12px;border-radius:10px;border:1px dashed #b9a6e0;background:#f6f2ff;cursor:pointer}
+@media (max-width:600px){.lt-tix{grid-template-columns:1fr 1fr}.lt-big{font-size:1.05em}}

@@ -501,3 +501,9 @@ html[data-theme=dark] .num-chakra td{border-color:#c98a4a}html[data-theme=dark] 
 html[data-theme=dark] .num-form textarea{background:#1d2129;color:inherit;border-color:#3a3f4a}
 html[data-theme=dark] .num-mon{border-color:#3a3f4a}html[data-theme=dark] .num-mon.nm-good{background:#1f3a27}html[data-theme=dark] .num-mon.nm-warn{background:#43301d}
 html[data-theme=dark] .num-lotto-days td{color:#e2b54a}
+html[data-theme=dark] .lt-banner,html[data-theme=dark] .lt-tk{background:#1d2129;border-color:#3a3f4a}
+html[data-theme=dark] .lt-banner.lt-good,html[data-theme=dark] .lt-tk.lt-good{background:#1f3a27;border-color:#2f5a3a}
+html[data-theme=dark] .lt-banner.lt-info,html[data-theme=dark] .lt-tk.lt-info,html[data-theme=dark] .lt-day{background:#3a3020;border-color:#5a4a2a}
+html[data-theme=dark] .lt-banner.lt-wait{background:#262238;border-color:#3d3560}
+html[data-theme=dark] .lt-ex button{background:#262238;border-color:#4d4380;color:inherit}html[data-theme=dark] .lt-clear{background:#1d2129;color:inherit;border-color:#3a3f4a}
+html[data-theme=dark] .lt-g{color:#7fd39a}html[data-theme=dark] .lt-i{color:#e2b54a}html[data-theme=dark] .lt-more>summary{color:#b9a6ff}
