@@ -552,3 +552,6 @@ html[data-theme=dark] .sm-pk-best td{background:#14302a}
 html[data-theme=dark] .sm-pk-avoid td{background:#2e1616}
 html[data-theme=dark] .sm-pk-who select{background:#1a1636;color:inherit}
 html[data-theme=dark] .sm-kp-strip i.neutral{background:#3a405a}
+/* V2.36 */
+html[data-theme=dark] .sm-co-form input,html[data-theme=dark] .sm-co-form select{background:#1a1636;color:inherit}
+html[data-theme=dark] .sm-co-x{color:#ff9c94}

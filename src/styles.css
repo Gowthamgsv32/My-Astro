@@ -2443,3 +2443,9 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 /* V2.35 KP strip */
 .sm-kp-strip{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0;border:1px solid var(--line)}
 .sm-kp-strip i{display:block;min-width:2px}.sm-kp-strip i.buy{background:#3fae6b}.sm-kp-strip i.sell{background:#d9534f}.sm-kp-strip i.neutral{background:#cfd5e2}
+/* V2.36 நிறுவன ஜாதகம் */
+.sm-co-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sm-co-form input,.sm-co-form select{padding:7px 9px;border:1px solid var(--line);border-radius:8px}
+.sm-co-form button{padding:7px 16px;border-radius:8px;border:0;background:#203b70;color:#fff;font-weight:700}
+.sm-co-list{margin-top:10px}.sm-co-chip{display:inline-flex;align-items:center;gap:2px}
+.sm-co-x{border:0;background:none;color:#a3261f;font-size:18px;padding:0 6px;cursor:pointer}

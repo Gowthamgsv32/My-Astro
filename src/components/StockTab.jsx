@@ -7,13 +7,13 @@ import { currentPeriod } from '../lib/dasa.js'
 import StockPakshi from './StockPakshi.jsx'
 import {
   BODY_LABEL, CLOSE_TIME, COMMODITY, HORA_RULES, MARKET_PLANETS, MUMBAI, NIFTY50, OPEN_TIME, OUTER_TA, PLANET_SECTORS, SECTORS,
-  dayFilter, influences, keyTransits, kpSegments, lossRules, openingBell, sectorSignals, thumbRules, tradeToday,
+  companyReading, dayFilter, influences, keyTransits, kpSegments, lossRules, openingBell, sectorSignals, thumbRules, tradeToday,
 } from '../lib/stockMarket.js'
 
 const N = (p) => OUTER_TA[p] || planetName('ta', p)
 const S = (s) => signName('ta', s)
 const TZ = 'Asia/Kolkata'
-const VIEWS = [['today', '📈 இன்றைய சந்தை'], ['person', '👤 வாடிக்கையாளர்'], ['ref', '🗂️ துறை & கிரகம்'], ['learn', '📘 கற்றுக்கொள்ள']]
+const VIEWS = [['today', '📈 இன்றைய சந்தை'], ['person', '👤 வாடிக்கையாளர்'], ['company', '🏢 நிறுவன ஜாதகம்'], ['ref', '🗂️ துறை & கிரகம்'], ['learn', '📘 கற்றுக்கொள்ள']]
 const VIEW_KEY = 'sm.view'
 const TONE = { buy: ['▲ வாங்கும் போக்கு', 'up'], sell: ['▼ விற்கும் போக்கு', 'down'], mixed: ['↕ கலப்பு', 'mix'], neutral: ['● நடுநிலை', 'flat'] }
 const todayIst = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ })
@@ -251,6 +251,120 @@ function PersonView({ chart }) {
   )
 }
 
+const CO_KEY = 'sm.companies'
+const loadCos = () => { try { return JSON.parse(localStorage.getItem(CO_KEY)) || [] } catch { return [] } }
+const PERIOD = { dasa: 'தசை', bhukti: 'புக்தி', antara: 'அந்தரம்' }
+
+function CompanyView() {
+  const [cos, setCos] = useState(loadCos)
+  const save = (list) => { setCos(list); try { localStorage.setItem(CO_KEY, JSON.stringify(list)) } catch { /* private */ } }
+  const [sel, setSel] = useState(() => loadCos()[0]?.id || '')
+  const blank = { name: '', date: '', time: '10:00', timeKnown: false, sector: '', nifty: '' }
+  const [f, setF] = useState(blank)
+  const [res, setRes] = useState(null)
+  const co = cos.find((c) => c.id === sel)
+  const add = (e) => {
+    e.preventDefault()
+    if (!f.name.trim() || !f.date) return
+    const n = NIFTY50.find((x) => x.co === f.nifty)
+    const c = { ...f, name: f.name.trim(), id: String(Date.now()), niftySector: n ? n.sector : '' }
+    save([c, ...cos]); setSel(c.id); setF(blank)
+  }
+  useEffect(() => {
+    if (!co) { setRes(null); return undefined }
+    let live = true
+    setRes(null)
+    ;(async () => {
+      try {
+        const chart = await calculateChart({ date: co.date, time: co.time || '10:00', ...MUMBAI, tz: TZ })
+        const tr = await transitAt(new Date())
+        const sec = SECTORS.find((x) => x.name === co.sector)
+        const n = NIFTY50.find((x) => x.co === co.nifty)
+        const karakas = [...new Set([...(n?.planets || []), ...(sec?.karakas || [])])]
+        if (live) setRes({ chart, karakas, r: companyReading(chart, tr.positions, { timeKnown: co.timeKnown, karakas }) })
+      } catch (err) { if (live) setRes({ err: String(err.message || err) }) }
+    })()
+    return () => { live = false }
+  }, [co])
+  const T = (iso) => fmtDay(iso, TZ)
+  return (
+    <>
+      <article>
+        <h3>நிறுவனம் சேர்க்க</h3>
+        <form className="sm-co-form" onSubmit={add}>
+          <input placeholder="நிறுவனப் பெயர் (எ.கா. Infosys)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} aria-label="நிறுவனப் பெயர்" />
+          <label>தேதி <input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
+          <label><input type="checkbox" checked={f.timeKnown} onChange={(e) => setF({ ...f, timeKnown: e.target.checked })} /> நேரம் தெரியும்</label>
+          {f.timeKnown && <input type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} aria-label="நேரம்" />}
+          <select value={f.sector} onChange={(e) => setF({ ...f, sector: e.target.value })} aria-label="துறை">
+            <option value="">துறை</option>
+            {SECTORS.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
+          </select>
+          <select value={f.nifty} onChange={(e) => setF({ ...f, nifty: e.target.value, name: f.name || e.target.value })} aria-label="NIFTY 50 பங்கு">
+            <option value="">NIFTY 50 பங்கு (இருந்தால்)</option>
+            {NIFTY50.map((x) => <option key={x.co} value={x.co}>{x.co} – {x.sector}</option>)}
+          </select>
+          <button type="submit">சேர்</button>
+        </form>
+        <p className="hint">எந்தத் தேதி? பங்குச் சந்தையில் பட்டியலிட்ட (listing) தேதி – பங்கு விலைக்கு; நிறுவனம் பதிவு செய்த (incorporation) தேதி – நிறுவன வளர்ச்சிக்கு. நேரம் தெரியாவிட்டால் 10:00 மும்பை எடுக்கப்படும், லக்னம் பயன்படுத்தப்படாது (சந்திர ராசி மட்டும்). இந்தப் பட்டியல் இந்தக் கருவியில் மட்டும் சேமிக்கப்படும்.</p>
+        {cos.length > 0 && (
+          <div className="jg-tabs sm-co-list">{cos.map((c) => (
+            <span key={c.id} className="sm-co-chip">
+              <button type="button" className={c.id === sel ? 'on' : ''} onClick={() => setSel(c.id)}>{c.name}</button>
+              <button type="button" className="sm-co-x" aria-label={`${c.name} நீக்கு`} onClick={() => { const l = cos.filter((x) => x.id !== c.id); save(l); if (sel === c.id) setSel(l[0]?.id || '') }}>×</button>
+            </span>
+          ))}</div>
+        )}
+      </article>
+      {co && !res && <article><p className="hint">கணக்கிடுகிறது…</p></article>}
+      {res?.err && <article><p className="hint">பிழை: {res.err}</p></article>}
+      {co && res?.r && (() => {
+        const { chart, r, karakas } = res
+        const Lt = ({ p, t }) => <>{N(p)} <small>(சந்திரனுக்கு {t.fromMoon}{t.fromLagna ? `, லக்னத்துக்கு ${t.fromLagna}` : ''})</small> <Tone t={t.tone} /></>
+        return (
+          <>
+            <article>
+              <h3>🏢 {co.name} – {T(new Date(`${co.date}T12:00:00+05:30`).toISOString())}{co.timeKnown ? ` ${co.time}` : ''}</h3>
+              <ul className="vg-list">
+                <li>சந்திரன்: {S(chart.positions.Moon.sign)} · {chart.positions.Moon.nakshatra}{co.timeKnown ? ` · லக்னம் ${S(chart.ascSign)}` : ''}</li>
+                <li>துறை: {[co.sector, co.nifty && `${co.nifty} (${co.niftySector})`].filter(Boolean).join(' · ') || '—'}{karakas.length > 0 && ` · காரகர் ${karakas.map(N).join(', ')}`}</li>
+                {r.karakaMatch.length > 0 && <li>✅ நடப்பு காலத்தின் நாதன் ({r.karakaMatch.map(N).join(', ')}) இந்தத் துறையின் காரகர் – துறை சார்ந்த செயல்பாடு வலுக்கும்.</li>}
+              </ul>
+            </article>
+            <article>
+              <h3>நடப்பு காலம்</h3>
+              {r.cp ? (
+                <ul className="vg-list">
+                  {['dasa', 'bhukti', 'antara'].filter((k) => r.tones[k]).map((k) => <li key={k}>{PERIOD[k]}: <Lt p={r.cp[k]} t={r.tones[k]} /></li>)}
+                  {r.cp.antaraEnd && <li><small>அந்தரம் முடிவு: {T(r.cp.antaraEnd)}</small></li>}
+                </ul>
+              ) : <p className="hint">தசா விவரம் இல்லை.</p>}
+              <p className="hint">விதி: குரு, சுக்கிரன், புதன், சந்திரன் = வளர்ச்சி; சனி, ராகு, கேது, செவ்வாய் = அழுத்தம். நாதன் சந்திரனுக்கு (லக்னத்துக்கு) 2 / 10 / 11-ல் = லாபம் கூடும்; 6 / 8 / 12-ல் = இழப்பு / கடன் / சரிவு கவனம்.</p>
+            </article>
+            <article>
+              <h3>அடுத்த புக்திகள்</h3>
+              <table className="sm-table">
+                <thead><tr><th>காலம்</th><th>தசை / புக்தி</th><th>போக்கு</th></tr></thead>
+                <tbody>{r.upcoming.map((u) => <tr key={u.start}><td>{T(u.start)} – {T(u.end)}</td><td>{N(u.dasa)} / {N(u.bhukti)}</td><td><Tone t={u.tone} /></td></tr>)}</tbody>
+              </table>
+            </article>
+            <article>
+              <h3>இன்றைய கோசாரம் (நிறுவன சந்திரனிலிருந்து)</h3>
+              <ul className="vg-list">
+                {r.gochara.map((g) => (
+                  <li key={g.p}>{N(g.p)} {g.h}-ம் இடம் – {g.good ? '▲ சாதகம்' : '▼ சாதகமில்லை'}{g.sade ? ' · ஏழரைச் சனி (நீண்ட கால அழுத்தம்)' : ''}{g.ashtama ? ' · அஷ்டமச் சனி (பெரிய சரிவு கவனம்)' : ''}</li>
+                ))}
+                <li>இன்று சந்திரன் நிறுவன ராசிக்கு {r.today.fromMoon}-ம் இடம், {r.today.tara} தாரை → <Tone t={r.today.tone} /></li>
+              </ul>
+            </article>
+            <Disclaimer />
+          </>
+        )
+      })()}
+    </>
+  )
+}
+
 function RefView() {
   const [q, setQ] = useState('')
   const list = NIFTY50.filter((x) => !q || x.co.toLowerCase().includes(q.toLowerCase()) || x.sector.includes(q))
@@ -352,6 +466,7 @@ export default function StockTab({ hidden, chart }) {
       </article>
       {view === 'today' && <TodayView chart={chart} />}
       {view === 'person' && (chart?.positions && Number.isInteger(chart.ascSign) ? <PersonView chart={chart} /> : <article><p className="hint">முதலில் "ஜாதகம்" டேபில் வாடிக்கையாளர் பிறப்பு விவரம் கொடுத்து ஜாதகம் கணக்கிடுங்கள்.</p></article>)}
+      {view === 'company' && <CompanyView />}
       {view === 'ref' && <RefView />}
       {view === 'learn' && <LearnView />}
     </section>

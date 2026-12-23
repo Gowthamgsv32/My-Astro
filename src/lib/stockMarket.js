@@ -1,3 +1,4 @@
+import { currentPeriod } from './dasa.js'
 import { kpLords } from './kpSub.js'
 // பங்குச் சந்தை ஜோதிடம் – user-supplied research PDFs (paraphrased; no names, no case-study birth data).
 //  • துறை → காரக கிரகங்கள்; அந்தக் கிரகங்களின் ராசிகள் / நட்சத்திரங்கள் வழியே
@@ -340,4 +341,51 @@ export function tradeToday(chart, moonLon) {
   const badT = [2, 4, 6].includes(t), goodT = [1, 3, 5, 7, 8].includes(t)
   const tone = badH || badT ? (badH && badT ? 'sell' : 'mixed') : goodH && goodT ? 'buy' : 'neutral'
   return { fromMoon, tara: TARA[t], taraBad: badT, houseBad: badH, tone }
+}
+
+/* ---------- V2.36: நிறுவன ஜாதகம் (பட்டியலிட்ட / தொடங்கிய தேதி) ---------- */
+const GROWTH = ['Jupiter', 'Venus', 'Mercury', 'Moon']
+const STRAIN = ['Saturn', 'Rahu', 'Ketu', 'Mars']
+const JUP_GOOD = [2, 5, 7, 9, 11], SAT_GOOD = [3, 6, 11], RAHU_GOOD = [3, 6, 10, 11]
+
+/** தசா நாதன் ஜன்ம சந்திரனுக்கு (நேரம் தெரிந்தால் லக்னத்துக்கும்) எந்த இடம், இயல்பு → வளர்ச்சி / கவனம். */
+export function lordTone(chart, p, timeKnown) {
+  const fromMoon = mod(chart.positions[p].sign - chart.positions.Moon.sign) + 1
+  const fromLagna = timeKnown ? chart.positions[p].house : null
+  const dusthana = [6, 8, 12].includes(fromMoon) || (fromLagna && [6, 8, 12].includes(fromLagna))
+  const wealth = [2, 10, 11].includes(fromMoon) || (fromLagna && [2, 10, 11].includes(fromLagna))
+  let score = GROWTH.includes(p) ? 1 : STRAIN.includes(p) ? -1 : 0
+  if (wealth) score += 1
+  if (dusthana) score -= 1
+  return { fromMoon, fromLagna, score, tone: score >= 1 ? 'buy' : score <= -1 ? 'sell' : 'neutral' }
+}
+
+/**
+ * நிறுவன ஜாதக வாசிப்பு: நடப்பு தசா / புக்தி / அந்தரம் போக்கு, அடுத்த புக்திகள், இன்றைய குரு / சனி / ராகு கோசாரம்
+ * (ஜன்ம சந்திரனிலிருந்து), துறைக் காரகர் தசா நாதனுடன் பொருந்துகிறதா.
+ */
+export function companyReading(chart, transit, { timeKnown = false, karakas = [], at = new Date() } = {}) {
+  const t = +at
+  const cp = currentPeriod(chart.dasa, at)
+  const upcoming = []
+  for (const d of chart.dasa.dasas) for (const b of d.bhuktis) {
+    if (Date.parse(b.end) <= t || upcoming.length >= 8) continue
+    const a = lordTone(chart, d.lord, timeKnown), c = lordTone(chart, b.lord, timeKnown)
+    const s = a.score + c.score
+    upcoming.push({ dasa: d.lord, bhukti: b.lord, start: b.start, end: b.end, tone: s >= 1 ? 'buy' : s <= -1 ? 'sell' : 'neutral' })
+  }
+  const moonSign = chart.positions.Moon.sign
+  const from = (p) => mod(transit[p].sign - moonSign) + 1
+  const gochara = [
+    { p: 'Jupiter', h: from('Jupiter'), good: JUP_GOOD.includes(from('Jupiter')) },
+    { p: 'Saturn', h: from('Saturn'), good: SAT_GOOD.includes(from('Saturn')), sade: [12, 1, 2].includes(from('Saturn')), ashtama: from('Saturn') === 8 },
+    { p: 'Rahu', h: from('Rahu'), good: RAHU_GOOD.includes(from('Rahu')) },
+  ]
+  const lords = cp ? [cp.dasa, cp.bhukti, cp.antara].filter(Boolean) : []
+  const karakaMatch = karakas.filter((k) => lords.includes(k))
+  return {
+    cp, upcoming, gochara, karakaMatch,
+    tones: cp ? { dasa: lordTone(chart, cp.dasa, timeKnown), bhukti: lordTone(chart, cp.bhukti, timeKnown), antara: cp.antara ? lordTone(chart, cp.antara, timeKnown) : null } : null,
+    today: tradeToday(chart, transit.Moon.longitude),
+  }
 }
