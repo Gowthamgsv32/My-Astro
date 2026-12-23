@@ -12,6 +12,7 @@ import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
+import SpotlightCard from './SpotlightCard.jsx'
 import { CONSULT_STEPS, FOLDED, RELATED, SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
@@ -93,6 +94,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
     <div id="results" className="results">
       <article className="result-card">
         <ResultHero chart={chart} name={heroName} lang={lang} onSave={call.onSaveCustomer} />
+        <SpotlightCard chart={chart} lang={lang} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
         {view === 'popup' && <SectionTiles chart={chart} lang={lang} onOpen={call.onOpen} />}
         <div
           className={`sec-stack${view === 'popup' ? ' pop-mode' : ''}${openSec ? ' open' : ''}`}

@@ -555,3 +555,15 @@ html[data-theme=dark] .sm-kp-strip i.neutral{background:#3a405a}
 /* V2.36 */
 html[data-theme=dark] .sm-co-form input,html[data-theme=dark] .sm-co-form select{background:#1a1636;color:inherit}
 html[data-theme=dark] .sm-co-x{color:#ff9c94}
+
+/* spotlight (V2.41) */
+html[data-theme=dark] .spotlight{background:radial-gradient(120% 140% at 0% 0%,#2a2140 0%,#1d1a33 55%,#161a30 100%);border-color:#3a3160}
+html[data-theme=dark] .spot-card{background:#1f1d36;border-color:#34305a}
+html[data-theme=dark] .spot-icon{background:linear-gradient(140deg,#3a2f1a,#2f2550)}
+html[data-theme=dark] .spot-eyebrow{color:#f2c56b}
+html[data-theme=dark] .spot-copy{background:#1f1d36;border-color:#45407a;color:#e6e1ff}
+html[data-theme=dark] .spot-extra{background:#2d2616;color:#f2d79a}
+html[data-theme=dark] .spot-care{background:#331f1c;color:#f4b6a6;border-color:#6a3a30}
+html[data-theme=dark] .spot-yn{background:#173226;border-color:#2b5a43;color:#8be0b0}
+html[data-theme=dark] .spot-yn.no{background:#3a1c1c;border-color:#6a3030;color:#f4a0a0}
+html[data-theme=dark] .spot-score{background:#173226;color:#8be0b0}
