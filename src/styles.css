@@ -2498,3 +2498,9 @@ body.customer-view .spot-memo{display:none}
 .sec-more>.sec-src-note{margin:12px 14px 0}
 .sec-more{min-width:0;max-width:100%}.sec-more>summary{min-width:0}.sec-more>summary small{min-width:0;max-width:100%}
 .sec-tiles-wrap{grid-template-columns:minmax(0,1fr)}.sec-group{min-width:0}
+.kc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 16px}
+.kc-col{border-radius:16px;padding:12px 14px;border:1px solid var(--line);background:#fff}
+.kc-col h3{margin:0 0 6px;font-size:15px}
+.kc-good{border-top:4px solid #2e9e62}
+.kc-bad{border-top:4px solid #e09a3a}
+@media (max-width:760px){.kc-grid{grid-template-columns:minmax(0,1fr)}}

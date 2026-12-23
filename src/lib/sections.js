@@ -33,6 +33,7 @@ export const SECTIONS = [
   ['sec-giri', ['கிரிவல வழிகாட்டி', 'Girivalam'], (c) => Number.isInteger(c.ascSign), 'M3 20l6-10 4 6 3-4 5 8zM9 10l1.5-2.5', 'யார் செல்லலாம், எந்த நட்சத்திர நாள், ரிவர்ஸ் கிரிவலம், கிழமை பலன்'],
   ['sec-nutpam', ['ஜாதக நுட்பங்கள்', 'Chart Insights'], (c) => Number.isInteger(c.ascSign), 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5M8 11h6M11 8v6', '7-ம் பாவம், உடன்பிறப்பு, தோஷம், ஹோமம், மாந்தி, கோச்சாரப் பரிகாரம்'],
   ['sec-anga', ['பஞ்சாங்க அங்கம் & உபகிரகம்', 'Panchanga Angas & Upagrahas'], (c) => Number.isInteger(c.ascSign) && !!c.panchang, 'M12 3c2 3 3 5 3 7a3 3 0 0 1-6 0c0-2 1-4 3-7zM5 21h14M8 17h8', 'அங்க வலிமை வழிபாடு, கிழமை வாரம், உபகிரகம், நவாம்சச் சூட்சுமம்'],
+  ['sec-kala', ['காலச்சக்கர ரகசிய விதிகள்', 'Kalachakra Rules'], (c) => Number.isInteger(c.ascSign), 'M12 3a9 9 0 1 0 0 18V3zM12 3a9 9 0 0 1 0 18', 'பூமி, வீடு, கல்வி, திருமணம், ஆண் வாரிசு; சூரிய / சந்திர வட்டம்'],
   ['sec-num', ['எண் கணிதம்', 'Numerology'], (c) => !!c.utc, 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18', 'பிறவி, விதி, பெயர் எண்; ஆண்டு எண், பொருத்தம், அதிர்ஷ்ட ஓரை'],
   ['sec-nakw', ['நட்சத்திர வழிபாடு', 'Star Worship'], (c) => c.panchang, 'M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z', 'தாராபல வழிபாடு, நட்சத்திரத் தொழில், பைரவர்'],
   ['sec-remedy', ['எளிய பரிகாரங்கள்', 'Simple Remedies'], () => true, 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z', '100 எளிய + பளிச் பரிகாரங்கள்'],
@@ -49,7 +50,7 @@ export const CONSULT_STEPS = [
   ['ஜாதகர் யார் – குணம்', ['sec-quick', 'sec-common', 'sec-palan', 'sec-golden', 'sec-num'],
     'லக்னம், ராசி, நட்சத்திரம், பிறந்த திதி / கிழமை சொல்லும் குணம்; பல இடங்களில் திரும்ப வரும் பொதுப் புள்ளிகள்.',
     '3–4 குணங்களைச் சொல்லுங்கள் ("நீங்கள் … மாதிரி இருப்பீர்கள்"). பொருந்தினால் நம்பிக்கை வரும்; பொருந்தாததை விட்டுவிடுங்கள்.'],
-  ['கிரக பலம், யோகம், தோஷம்', ['sec-klink', 'sec-combined', 'sec-dosha', 'sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-kp'],
+  ['கிரக பலம், யோகம், தோஷம்', ['sec-klink', 'sec-kala', 'sec-combined', 'sec-dosha', 'sec-karaka', 'sec-kpalan', 'sec-bhava', 'sec-kp'],
     'எந்த கிரகம் வலு, எது பலவீனம்; எந்த பாவம் நல்லது; யோகம் / தோஷம்.',
     'பலமான இடங்களை முதலில் சொல்லுங்கள், பிறகு கவனிக்க வேண்டியவை. "தோஷம்" என்று பயமுறுத்தாமல், "இந்த விஷயத்தில் கவனம்" என்று சொல்லுங்கள்.'],
   ['இப்போது என்ன காலம்', ['sec-dasa', 'sec-gochara', 'sec-rahu', 'sec-all', 'sec-vidhi'],
@@ -77,6 +78,7 @@ export const sectionsFor = (chart) => (chart ? SECTIONS.filter(([, , show]) => s
 
 /** Sections that are usually read together – shown as jump chips at the top of a popup. */
 export const RELATED = {
+  'sec-kala': ['sec-klink', 'sec-dosha', 'sec-karaka', 'sec-nutpam'],
   'sec-quick': ['sec-solve', 'sec-all', 'sec-dasa', 'sec-gochara', 'sec-rx'],
   'sec-solve': ['sec-kelvi', 'sec-suya', 'sec-remedy', 'sec-rx', 'sec-temple'],
   'sec-all': ['sec-common', 'sec-golden', 'sec-gochara', 'sec-tithi', 'sec-nadimar'],
@@ -119,7 +121,7 @@ export const RELATED = {
 export const TILE_TOP = [
   ['sec-charts', 'sec-basic'],
   ['sec-common', 'sec-quick'],
-  ['sec-klink', 'sec-dosha'],
+  ['sec-klink', 'sec-kala'],
   ['sec-dasa', 'sec-gochara'],
   ['sec-solve', 'sec-kelvi'],
   ['sec-karma', 'sec-rx'],
