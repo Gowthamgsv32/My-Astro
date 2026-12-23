@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { nakshatras, signs } from '../lib/astro.js'
-import { AN_SOURCE, CARE_NOTES, KARMA_STEP, LEHYAM, LIFE_SECRET, LIFE_STAGE, TA, TITHI_NIVARTHI, UPA_SON, VAYU, angaNutpam, karmaBhuktis, saturnOnJanma, tithiVenusChecks } from '../lib/angaNutpam.js'
+import { AN_SOURCE, CARE_NOTES, KARMA_STEP, LEHYAM, LIFE_SECRET, LIFE_STAGE, TA, TITHI_NIVARTHI, UPA_SON, VAYU, angaNutpam, karmaBhuktis, karmaStarPlanets, KARMA_STAR, saturnOnJanma, tithiVenusChecks } from '../lib/angaNutpam.js'
 import { fmtDay } from '../lib/when.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 import { RxAdd } from './RxSection.jsx'
@@ -14,6 +14,7 @@ export default function AngaSection({ chart }) {
   const transit = useLiveTransit(true)
   const kb = useMemo(() => karmaBhuktis(chart), [chart])
   const tv = useMemo(() => tithiVenusChecks(chart), [chart])
+  const ks = useMemo(() => karmaStarPlanets(chart), [chart])
   if (!a) return null
   const satStar = transit?.positions?.Saturn ? saturnOnJanma(chart, transit.positions.Saturn.longitude) : null
   const tn = chart.panchang ? (chart.panchang.tithi === 29 ? 30 : (chart.panchang.tithi % 15) + 1) : null
@@ -84,6 +85,14 @@ export default function AngaSection({ chart }) {
         </table>
         {kb.some((x) => x.running) && satStar && <p className="nt-bad">⚠️ கர்ம புத்தி நடக்கும்போது கோச்சாரச் சனி {satStar} நட்சத்திரத்தில் – திருமணம், வீடு போன்ற சுப காரியங்களைத் தவிர்க்கவும் (முடக்கு ராசியில் சனி இருந்தாலும் இதே விதி).</p>}
         {kb.some((x) => x.running) && !satStar && <p className="muted">கர்ம புத்தி நடக்கிறது; கோச்சாரச் சனி ஜென்ம / அனுஜென்ம / திரிஜென்ம நட்சத்திரத்திலோ முடக்கிலோ வரும்போது சுப காரியங்களைத் தவிர்க்கவும்.</p>}
+        <h4>கர்ம நட்சத்திரத்தில் நிற்கும் கிரகங்கள்{ks.length >= 4 ? ' – 4+ : பித்ரு தோஷப் பரிகாரம்' : ''}</h4>
+        <ul className="nt-list">
+          {ks.map((x) => <li key={x.p} className="nt-bad">{TA[x.p]} – {signs[x.sign]}, {nakshatras[x.nak]} (கர்ம நட்சத்திரம்): {x.note}{x.start ? ` · ${TA[x.p]} தசை ${fmtDay(x.start, tz)} – ${fmtDay(x.end, tz)}` : ''}</li>)}
+          {!ks.length && <li>எந்தக் கிரகமும் தன் ராசியின் கர்ம நட்சத்திரத்தில் இல்லை.</li>}
+        </ul>
+        <details className="sm-more"><summary>12 ராசி கர்ம நட்சத்திர அட்டவணை</summary>
+          <table className="sm-table"><tbody>{KARMA_STAR.map(([st, note], i) => <tr key={i}><td>{signs[i]}</td><td>{st.map((n) => nakshatras[n]).join(', ')}</td><td><small>{note}</small></td></tr>)}</tbody></table>
+        </details>
         <p className="muted">முன்னோக்கி (சர ராசி உச்ச ஆண் கிரகங்கள்): சூரியன் 12, செவ்வாய் 3, குரு 6, சனி 8. பின்னோக்கி (வெளிவட்டக் கிரகங்கள்): புதன் 7 (பட்டியலில் 8), சுக்கிரன் 8, சந்திரன் 22, ராகு / கேது 9 – திசாநாதன் நின்ற நட்சத்திரத்திலிருந்து. {LIFE_STAGE}</p>
       </details>
 
