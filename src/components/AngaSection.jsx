@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { nakshatras, signs } from '../lib/astro.js'
-import { AN_SOURCE, TA, UPA_SON, angaNutpam } from '../lib/angaNutpam.js'
+import { AN_SOURCE, CARE_NOTES, KARMA_STEP, LEHYAM, LIFE_SECRET, LIFE_STAGE, TA, TITHI_NIVARTHI, UPA_SON, VAYU, angaNutpam, karmaBhuktis, saturnOnJanma, tithiVenusChecks } from '../lib/angaNutpam.js'
+import { fmtDay } from '../lib/when.js'
+import { useLiveTransit } from './SouthIndianChart.jsx'
 import { RxAdd } from './RxSection.jsx'
 
 const Lock = () => <span className="nt-lock">🔒 ஜோதிடருக்கு மட்டும்</span>
@@ -9,7 +11,13 @@ const G = { strong: ['வலு', 'good'], mid: ['மிதம்', 'mid'], weak
 /** பஞ்சாங்க அங்க வலிமை, தமிழ் மாத வாரம், உபகிரக மகன்கள், கால வேளை உபகிரகங்கள், சிறப்பு நுட்பங்கள், நவாம்சச் சூட்சுமம். */
 export default function AngaSection({ chart }) {
   const a = useMemo(() => angaNutpam(chart), [chart])
+  const transit = useLiveTransit(true)
+  const kb = useMemo(() => karmaBhuktis(chart), [chart])
+  const tv = useMemo(() => tithiVenusChecks(chart), [chart])
   if (!a) return null
+  const satStar = transit?.positions?.Saturn ? saturnOnJanma(chart, transit.positions.Saturn.longitude) : null
+  const tn = chart.panchang ? (chart.panchang.tithi === 29 ? 30 : (chart.panchang.tithi % 15) + 1) : null
+  const tz = chart.timeZone || 'Asia/Kolkata'
   const rx = (id, title, text) => <RxAdd chart={chart} item={{ id: `an:${id}`, title, text, src: AN_SOURCE }} />
   return (
     <section id="sec-anga" className="result-block nutpam">
@@ -55,9 +63,28 @@ export default function AngaSection({ chart }) {
       <details className="nt-card" open={a.notes.length > 0}>
         <summary><b>சிறப்பு நுட்பங்கள்</b> – {a.notes.length}</summary>
         <ul className="nt-list">
-          {a.notes.map((x) => <li key={x.t} className={`nt-${x.tone}${x.astro ? ' astro-only' : ''}`}>{x.t}{x.astro && <> <Lock /></>}</li>)}
-          {!a.notes.length && <li>இந்த ஜாதகத்துக்குப் பொருந்தும் சிறப்பு நுட்பம் இல்லை.</li>}
+          {[...a.notes, ...tv].map((x) => <li key={x.t} className={`nt-${x.tone}${x.astro ? ' astro-only' : ''}`}>{x.t}{x.astro && <> <Lock /></>}</li>)}
+          {tn && TITHI_NIVARTHI[tn] && <li>பிறந்த திதியின் முதன்மை கிரகம் / நிவர்த்தி: {TITHI_NIVARTHI[tn]}</li>}
+          {!a.notes.length && !tv.length && <li>இந்த ஜாதகத்துக்குப் பொருந்தும் சிறப்பு நுட்பம் இல்லை.</li>}
         </ul>
+      </details>
+
+      <details className="nt-card" open={kb.some((x) => x.running)}>
+        <summary><b>திசா–புத்தி கர்ம நட்சத்திரம்</b>{kb.some((x) => x.running) ? ' – கர்ம புத்தி நடக்கிறது ⚠️' : ''}</summary>
+        <table className="sm-table">
+          <thead><tr><th>திசை</th><th>கணக்கு</th><th>கர்ம புத்தி</th><th>காலம்</th></tr></thead>
+          <tbody>{kb.map((x) => (
+            <tr key={x.dasa + x.start} className={x.running ? 'sm-pk-avoid' : ''}>
+              <td>{TA[x.dasa]}</td>
+              <td><small>{nakshatras[x.from]}-லிருந்து {KARMA_STEP[x.dasa] > 0 ? 'முன்னோக்கி' : 'பின்னோக்கி'} {Math.abs(KARMA_STEP[x.dasa])}-வது → {nakshatras[x.star]}</small></td>
+              <td>{TA[x.lord]} புத்தி{x.running ? ' (இப்போது)' : ''}</td>
+              <td><small>{x.start ? `${fmtDay(x.start, tz)} – ${fmtDay(x.end, tz)}` : '—'}</small></td>
+            </tr>
+          ))}</tbody>
+        </table>
+        {kb.some((x) => x.running) && satStar && <p className="nt-bad">⚠️ கர்ம புத்தி நடக்கும்போது கோச்சாரச் சனி {satStar} நட்சத்திரத்தில் – திருமணம், வீடு போன்ற சுப காரியங்களைத் தவிர்க்கவும் (முடக்கு ராசியில் சனி இருந்தாலும் இதே விதி).</p>}
+        {kb.some((x) => x.running) && !satStar && <p className="muted">கர்ம புத்தி நடக்கிறது; கோச்சாரச் சனி ஜென்ம / அனுஜென்ம / திரிஜென்ம நட்சத்திரத்திலோ முடக்கிலோ வரும்போது சுப காரியங்களைத் தவிர்க்கவும்.</p>}
+        <p className="muted">முன்னோக்கி (சர ராசி உச்ச ஆண் கிரகங்கள்): சூரியன் 12, செவ்வாய் 3, குரு 6, சனி 8. பின்னோக்கி (வெளிவட்டக் கிரகங்கள்): புதன் 7 (பட்டியலில் 8), சுக்கிரன் 8, சந்திரன் 22, ராகு / கேது 9 – திசாநாதன் நின்ற நட்சத்திரத்திலிருந்து. {LIFE_STAGE}</p>
       </details>
 
       <details className="nt-card">
@@ -69,6 +96,33 @@ export default function AngaSection({ chart }) {
         <ul className="nt-list">{a.navCheck.map((n) => <li key={n.h} className={n.hits.length ? 'nt-bad' : 'nt-good'}>{n.h}-ம் பாவம் ({TA[n.lord]}): {n.hits.length ? n.hits.join('; ') + ' – அந்த விஷயத்தைத் தொடங்கும் முன் உரிய பரிகாரம்.' : 'தடை இல்லை'}</li>)}</ul>
         <p className="muted">ராசி ஒரு பாவம் இருப்பதைக் காட்டும்; அது என்ன வேலை செய்யும், எப்படிச் செய்யும் என்பதை நவாம்சமே தீர்மானிக்கும்.</p>
       </details>
+      <details className="astro-only">
+        <summary>🔒 ஜோதிடருக்கு மட்டும் – 10 தசவாயுக்கள் (மருத்துவ ஜோதிடம்)</summary>
+        <table className="sm-table">
+          <thead><tr><th>வாயு</th><th>உடலில் செயல்படும் இடம்</th><th>குறைபாடு / பாதிப்பு</th></tr></thead>
+          <tbody>{VAYU.map(([n, w, e]) => <tr key={n}><td><b>{n}</b></td><td><small>{w}</small></td><td><small>{e}</small></td></tr>)}</tbody>
+        </table>
+        <ul className="nt-list">{CARE_NOTES.map(([t, d]) => <li key={t}><b>{t}:</b> {d}</li>)}</ul>
+        <p className="muted">நூல் சொல்லும் பாரம்பரியக் கருத்து – நோய் கண்டறிதல் அல்ல; உடல்நலப் பிரச்சனைக்கு மருத்துவரை அணுகச் சொல்லவும்.</p>
+      </details>
+
+      <details className="astro-only">
+        <summary>🔒 ஜோதிடருக்கு மட்டும் – பாரம்பரிய லேகியம் (கருப்பை / மாதவிடாய்)</summary>
+        <p><b>{LEHYAM.title}</b></p>
+        <ul className="nt-list">
+          <li><b>யாருக்கு:</b> {LEHYAM.who}</li>
+          <li><b>தேவையானவை:</b> {LEHYAM.items}</li>
+          <li><b>செய்முறை & அளவு:</b> {LEHYAM.how}</li>
+          <li className="nt-bad"><b>எச்சரிக்கை:</b> {LEHYAM.caution}</li>
+        </ul>
+      </details>
+
+      <details className="astro-only">
+        <summary>🔒 ஜோதிடருக்கு மட்டும் – பிறப்பு / இறப்பு ரகசியம் (சனி – புதன் – மாந்தி)</summary>
+        <ul className="nt-list">{LIFE_SECRET.map(([t, d]) => <li key={t}><b>{t}:</b> {d}</li>)}</ul>
+        <p className="muted">தத்துவக் குறிப்பு மட்டுமே – வாடிக்கையாளரிடம் ஆயுள் / மரணம் பற்றி கணிப்பு சொல்ல வேண்டாம்.</p>
+      </details>
+
       <p className="muted">ஆதாரம்: {AN_SOURCE}. பஞ்சபூதத் தத்துவமான நாள், நட்சத்திரம், திதி, யோகம், கரணம் இன்றி கிரகங்கள் தனித்து இயங்காது; பலன் சொல்லும்போது ஜனன திதியின் கட்டுப்பாட்டையும் நினைவில் கொள்ளவும்.</p>
     </section>
   )
