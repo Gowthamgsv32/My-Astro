@@ -114,3 +114,13 @@ export const RELATED = {
   'sec-nakw': ['sec-temple', 'sec-palan', 'sec-remedy'],
   'sec-remedy': ['sec-rx', 'sec-temple', 'sec-suya', 'sec-nakw'],
 }
+
+/** On the tile page each consultation step shows only these two; the rest sit in a "மேலும்" fold. */
+export const TILE_TOP = [
+  ['sec-charts', 'sec-basic'],
+  ['sec-common', 'sec-quick'],
+  ['sec-klink', 'sec-dosha'],
+  ['sec-dasa', 'sec-gochara'],
+  ['sec-solve', 'sec-kelvi'],
+  ['sec-karma', 'sec-rx'],
+]

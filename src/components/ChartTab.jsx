@@ -13,7 +13,7 @@ import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
 import SpotlightCard from './SpotlightCard.jsx'
-import { CONSULT_STEPS, FOLDED, RELATED, SECTION_GROUPS, sectionsFor } from '../lib/sections.js'
+import { CONSULT_STEPS, FOLDED, RELATED, SECTION_GROUPS, TILE_TOP, sectionsFor } from '../lib/sections.js'
 import CombinedPalanSection from './CombinedPalanSection.jsx'
 import BhavaSection from './BhavaSection.jsx'
 import KarakaSection from './KarakaSection.jsx'
@@ -53,7 +53,7 @@ import { rahuTransit, signs } from '../lib/astro.js'
 
 const TodayPanchangM = memo(TodayPanchang)
 
-export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onBack, onPanchang, customer, onAddNote }) {
+export default function ChartTab({ hidden, form, setForm, chart, setChart, prediction, busy, onGenerate, onSaveCustomer, onPredict, onSaveReport, notify, view, openSec, onOpen, onClose, onBack, onPanchang, customer, onAddNote, onSpot }) {
   const [transitSign, setTransitSign] = useState('')
   const [category, setCategory] = useState('')
 
@@ -69,10 +69,10 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
   // App re-creates its handlers on every render; the results below call the latest ones through
   // this ref so the (large) results tree can be memoized and is not rebuilt on each keystroke.
   const fns = useRef({})
-  fns.current = { onSaveCustomer, onPredict, onSaveReport, onOpen, onClose, onBack, onPanchang, onAddNote }
+  fns.current = { onSaveCustomer, onPredict, onSaveReport, onOpen, onClose, onBack, onPanchang, onAddNote, onSpot }
   const call = useMemo(() => {
     const f = (k) => (...a) => fns.current[k](...a)
-    return { onSaveCustomer: f('onSaveCustomer'), onPredict: f('onPredict'), onSaveReport: f('onSaveReport'), onOpen: f('onOpen'), onClose: f('onClose'), onBack: f('onBack'), onPanchang: f('onPanchang'), onAddNote: f('onAddNote') }
+    return { onSaveCustomer: f('onSaveCustomer'), onPredict: f('onPredict'), onSaveReport: f('onSaveReport'), onOpen: f('onOpen'), onClose: f('onClose'), onBack: f('onBack'), onPanchang: f('onPanchang'), onAddNote: f('onAddNote'), onSpot: f('onSpot') }
   }, [])
   const heroName = chart?.name || form.name
   const canBack = !!onBack
@@ -94,7 +94,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
     <div id="results" className="results">
       <article className="result-card">
         <ResultHero chart={chart} name={heroName} lang={lang} onSave={call.onSaveCustomer} />
-        <SpotlightCard chart={chart} lang={lang} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
+        <SpotlightCard chart={chart} lang={lang} customer={customer} onSpot={call.onSpot} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
         {view === 'popup' && <SectionTiles chart={chart} lang={lang} onOpen={call.onOpen} />}
         <div
           className={`sec-stack${view === 'popup' ? ' pop-mode' : ''}${openSec ? ' open' : ''}`}
@@ -370,15 +370,20 @@ function SectionTiles({ chart, lang, onOpen }) {
               </div>
             )}
             {(() => {
-              const fold = term ? [] : shown.filter(([id]) => FOLDED.has(id))
-              const main = shown.filter((x) => !fold.includes(x))
+              const top = TILE_TOP[gi]
+              const main = term || !top ? shown : shown.filter(([id]) => top.includes(id))
+              const rest = shown.filter((x) => !main.includes(x))
+              const plain = rest.filter(([id]) => !FOLDED.has(id))
+              const src = rest.filter(([id]) => FOLDED.has(id))
               return (
                 <>
                   {main.length > 0 && <div className="sec-tiles">{main.map(tile)}</div>}
-                  {fold.length > 0 && (
-                    <details className="sec-fold">
-                      <summary>📂 {en ? `Detailed sources (${fold.length})` : `உள் மடிப்பு – விரிவான மூல பலன்கள் (${fold.length})`}<small>{en ? 'already merged in Common Points' : 'இவற்றின் வரிகள் "பொதுப் புள்ளிகள்"-இல் ஒன்றாகச் சுருக்கப்பட்டுள்ளன; முழு விவரம் தேவைப்பட்டால் மட்டும் திறங்கள்'}</small></summary>
-                      <div className="sec-tiles">{fold.map(tile)}</div>
+                  {rest.length > 0 && (
+                    <details className="sec-fold sec-more">
+                      <summary>➕ {en ? `${rest.length} more` : `மேலும் ${rest.length} பகுதிகள்`}<small>{rest.map(([, label]) => label[en ? 1 : 0]).join(' • ')}</small></summary>
+                      {plain.length > 0 && <div className="sec-tiles">{plain.map(tile)}</div>}
+                      {src.length > 0 && <p className="sec-src-note">📂 {en ? 'Detailed sources (already merged in Common Points)' : 'விரிவான மூல பலன்கள் – இவற்றின் வரிகள் "பொதுப் புள்ளிகள்"-இல் ஏற்கனவே சுருக்கப்பட்டுள்ளன'}</p>}
+                      {src.length > 0 && <div className="sec-tiles">{src.map(tile)}</div>}
                     </details>
                   )}
                 </>

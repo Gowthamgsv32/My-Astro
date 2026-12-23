@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { nakName } from '../lib/i18n.js'
 import { quickReading } from '../lib/quickReading.js'
 import { spotlightAngas } from '../lib/spotlight.js'
@@ -8,8 +8,16 @@ import { spotlightAngas } from '../lib/spotlight.js'
  * பிறந்த திதி, யோகம், கரணம் (big cards), then the star's nature and the running period.
  * Each point can be ticked ✓ / ✗ as the customer confirms it; tap "விரிவாக" to open its section.
  */
-export default function SpotlightCard({ chart, lang, onOpen }) {
-  const [mark, setMark] = useState({})
+export default function SpotlightCard({ chart, lang, onOpen, customer, onSpot }) {
+  const cid = customer?.id
+  const saved = customer?.spot
+  const [mark, setMark] = useState(() => saved?.marks || {})
+  // a new chart: start from that customer's saved marks (or none)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setMark(saved?.marks || {}), [chart])
+  // the customer was just saved / loaded: their saved marks win, else keep what was ticked
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (saved?.marks) setMark(saved.marks) }, [cid])
   const [copied, setCopied] = useState(false)
   const angas = useMemo(() => spotlightAngas(chart), [chart])
   const q = useMemo(() => quickReading(chart), [chart])
@@ -24,7 +32,13 @@ export default function SpotlightCard({ chart, lang, onOpen }) {
   ].filter(Boolean)
   const all = [...angas, ...more]
   const yes = all.filter((x) => mark[x.id] === 'y').length
-  const toggle = (id, v) => setMark((m) => ({ ...m, [id]: m[id] === v ? undefined : v }))
+  const toggle = (id, v) => {
+    const next = { ...mark, [id]: mark[id] === v ? undefined : v }
+    setMark(next)
+    onSpot?.(next, Object.fromEntries(all.map((x) => [x.id, `${x.label}: ${x.name}`])))
+  }
+  const today = new Date().toISOString().slice(0, 10)
+  const prev = saved && saved.date !== today && Object.keys(saved.marks || {}).length ? saved : null
   const copy = () => {
     const text = ['✨ உங்கள் ஜாதகம் – முக்கியப் புள்ளிகள்', ...all.map((x) => `${x.icon} ${x.label} (${x.name}): ${x.say}`)].join('\n')
     navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) }).catch(() => {})
@@ -59,6 +73,9 @@ export default function SpotlightCard({ chart, lang, onOpen }) {
           <button type="button" className="spot-copy" onClick={copy}>{copied ? '✓ நகலெடுத்தது' : '📋 WhatsApp-க்கு நகல்'}</button>
         </div>
       </div>
+      {prev && <p className="spot-memo">🗂 கடந்த முறை ({prev.date.split('-').reverse().join('-')}) குறித்தவை கீழே நிரப்பப்பட்டுள்ளன – பொருந்தியவற்றை மீண்டும் நினைவூட்டிப் பேசுங்கள்.</p>}
+      {!cid && <p className="spot-memo muted">💾 "Save Customer" செய்தால் ✓ / ✗ குறிகள் வாடிக்கையாளர் பதிவேட்டில் தானாகச் சேமிக்கப்பட்டு, அடுத்த முறை நினைவில் இருக்கும்.</p>}
+      {cid && !prev && <p className="spot-memo muted">✓ / ✗ குறிகள் {customer.name} பதிவேட்டில் தானாகச் சேமிக்கப்படும்.</p>}
       <div className="spot-angas">{angas.map((x) => card(x, true))}</div>
       {more.length > 0 && <div className="spot-more-row">{more.map((x) => card(x, false))}</div>}
       <p className="spot-tip">திதி → யோகம் → கரணம் வரிசையில் சொல்லுங்கள்; ஒவ்வொன்றும் பொருந்தியதா என்று ✓ / ✗ குறியுங்கள். பொருந்தியதை மட்டும் விரிவாகப் பேசுங்கள்.</p>

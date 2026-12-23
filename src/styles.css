@@ -2486,3 +2486,15 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 @media (max-width:600px){.spotlight{padding:14px;border-radius:18px;margin:14px 0}.spot-top h2{font-size:19px}.spot-card.big .spot-icon{width:48px;height:48px;font-size:28px}}
 @media print{.spotlight{display:none}}
 body.customer-view .spot-care{display:none}
+.spot-memo{margin:0 0 12px;font-size:13.5px;color:#5a3d0c;background:#fff4dc;border-radius:12px;padding:8px 12px}
+.spot-memo.muted{background:transparent;padding:0 2px;color:var(--muted)}
+body.customer-view .spot-memo{display:none}
+.sec-more{margin-top:10px}
+.sec-more>summary small{display:block;margin-top:3px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-more[open]>summary small{white-space:normal}
+.sec-more .sec-tiles{margin-top:10px}
+.sec-src-note{margin:14px 2px 0;font-size:12.5px;color:var(--muted)}
+.sec-more>summary small{flex-basis:100%;order:3}
+.sec-more>.sec-src-note{margin:12px 14px 0}
+.sec-more{min-width:0;max-width:100%}.sec-more>summary{min-width:0}.sec-more>summary small{min-width:0;max-width:100%}
+.sec-tiles-wrap{grid-template-columns:minmax(0,1fr)}.sec-group{min-width:0}

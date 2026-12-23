@@ -567,3 +567,5 @@ html[data-theme=dark] .spot-care{background:#331f1c;color:#f4b6a6;border-color:#
 html[data-theme=dark] .spot-yn{background:#173226;border-color:#2b5a43;color:#8be0b0}
 html[data-theme=dark] .spot-yn.no{background:#3a1c1c;border-color:#6a3030;color:#f4a0a0}
 html[data-theme=dark] .spot-score{background:#173226;color:#8be0b0}
+html[data-theme=dark] .spot-memo{background:#2d2616;color:#f2d79a}
+html[data-theme=dark] .spot-memo.muted{background:transparent;color:#a9a3c9}

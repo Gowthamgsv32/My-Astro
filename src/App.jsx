@@ -26,7 +26,7 @@ import { CloudButton } from './components/CloudGate.jsx'
 import { onCloud, schedule as cloudSchedule, getConfig as cloudConfig, session as cloudSession } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V2.41'
+const VERSION = 'V2.42'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
@@ -247,6 +247,24 @@ export default function App() {
     return ok
   }
 
+  /** முதல் பார்வை ✓ / ✗ marks: kept on the customer (pre-filled next visit) and as one note per day. */
+  const saveSpot = (marks, labels) => {
+    if (!currentId || !db.customers.some((c) => c.id === currentId)) return false
+    const date = new Date().toISOString().slice(0, 10)
+    const ids = Object.keys(marks).filter((k) => marks[k])
+    const pick = (v) => ids.filter((k) => marks[k] === v).map((k) => labels[k] || k)
+    const [yes, no] = [pick('y'), pick('n')]
+    const note = { id: `spot-${date}`, date, done: false, label: `✨ முதல் பார்வை – ${yes.length} / ${ids.length} பொருந்தியது`, text: [yes.length && `✓ ${yes.join(' • ')}`, no.length && `✗ ${no.join(' • ')}`].filter(Boolean).join('  |  ') }
+    return updateDb((d) => ({
+      ...d,
+      customers: d.customers.map((c) => (c.id !== currentId ? c : {
+        ...c,
+        spot: { date, marks: Object.fromEntries(ids.map((k) => [k, marks[k]])) },
+        notes: [...(ids.length ? [note] : []), ...(c.notes || []).filter((n) => n.id !== note.id)],
+      })),
+    }))
+  }
+
   const updateCustomer = (id, fn) => updateDb((d) => ({ ...d, customers: d.customers.map((c) => (c.id === id ? fn(c) : c)) }))
 
   const loadCustomer = (c) => {
@@ -393,7 +411,7 @@ export default function App() {
         <ChartTab
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
           onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
-          customer={currentId ? db.customers.find((c) => c.id === currentId) : null} onAddNote={addNote}
+          customer={currentId ? db.customers.find((c) => c.id === currentId) : null} onAddNote={addNote} onSpot={saveSpot}
           view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onBack={secBack.length ? secGoBack : null} onPanchang={() => goTab('panchang')}
         />
         <ConsultTab
