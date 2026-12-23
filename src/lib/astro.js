@@ -109,14 +109,14 @@ const BODIES = {
  * night (birth by night). By day the eighths are ruled from the weekday lord on; by night from the
  * 5th lord from it. Returns position() of that longitude, or null without sunrise / sunset.
  */
-function mandhiAt(swe, panchang, lat, lon, aya) {
+function mandhiAt(swe, panchang, lat, lon, aya, lordDay = 6) {
   const { rise, set, next, birth } = panchang.dayJd || {}
   if (rise == null || set == null || next == null) return null
   const w = panchang.weekday
   const day = birth < set
   const start = day ? rise : set
   const part = ((day ? set - rise : next - set) / 8)
-  const idx = day ? mod(6 - w, 7) : mod(6 - (w + 4), 7)
+  const idx = day ? mod(lordDay - w, 7) : mod(lordDay - (w + 4), 7)
   const jd = start + idx * part
   const l = mod(swe.calculateHouses(jd, lat, lon, HouseSystem.Placidus).ascendant - aya)
   return { ...position(l), jd, byDay: day }
@@ -152,9 +152,15 @@ export async function calculateChart(input) {
   const dasa = computeDasa(positions.Moon.longitude, utc)
   const mandhi = mandhiAt(swe, panchang, lat, lon, aya)
   if (mandhi) mandhi.house = mod(mandhi.sign - ascSign, 12) + 1
+  // கால வேளை உபகிரகங்கள் (மாந்தி போலவே, அந்தக் கிரகத்தின் 1/8 பகுதி தொடக்க லக்னம்)
+  const kalaVela = {}
+  for (const [name, lordDay] of [['Kala', 0], ['Mrityu', 2], ['ArthaPrahara', 3], ['Yamaghantaka', 4]]) {
+    const x = mandhiAt(swe, panchang, lat, lon, aya, lordDay)
+    if (x) kalaVela[name] = { ...x, house: mod(x.sign - ascSign, 12) + 1 }
+  }
 
   return {
-    asc, mandhi, ascSign, ascDetails: position(asc), ayanamsa: aya, ayanamsaKey: ayaKey, utc: utc.toISOString(), positions, panchang, dasa,
+    asc, mandhi, kalaVela, ascSign, ascDetails: position(asc), ayanamsa: aya, ayanamsaKey: ayaKey, utc: utc.toISOString(), positions, panchang, dasa,
     timeZone: typeof zone === 'string' ? zone : null, utcOffset: offset,
     method: 'automatic', engine: `Swiss Ephemeris · ${AYANAMSAS[ayaKey].en}`,
     ephemerisSource: 'Swiss Ephemeris WebAssembly (Moshier) – calculated in your browser',
