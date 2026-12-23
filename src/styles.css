@@ -2436,3 +2436,7 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .sm-tab{min-width:0;overflow-wrap:anywhere}
 .sm-tab article{min-width:0;max-width:100%}
 @media (max-width:640px){.sm-table{display:block;overflow-x:auto;max-width:100%}.sm-table td small{display:block;min-width:140px}.sm-date input{display:block;margin:6px 0 0}}
+/* V2.34 பங்குச் சந்தை + பஞ்சபட்சி */
+.sm-pk-who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
+.sm-pk-who select{padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.sm-pk-best td{background:#eaf7ef}.sm-pk-avoid td{background:#fdf0ef}

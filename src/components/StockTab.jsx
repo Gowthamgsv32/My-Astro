@@ -4,6 +4,7 @@ import { planetName, signName } from '../lib/i18n.js'
 import { fmtDay, fmtTime } from '../lib/when.js'
 import { horas } from '../lib/hora.js'
 import { currentPeriod } from '../lib/dasa.js'
+import StockPakshi from './StockPakshi.jsx'
 import {
   BODY_LABEL, CLOSE_TIME, COMMODITY, HORA_RULES, MARKET_PLANETS, MUMBAI, NIFTY50, OPEN_TIME, OUTER_TA, PLANET_SECTORS, SECTORS,
   influences, keyTransits, lossRules, openingBell, sectorSignals, thumbRules,
@@ -24,7 +25,7 @@ function Disclaimer() {
   )
 }
 
-function TodayView() {
+function TodayView({ chart }) {
   const [date, setDate] = useState(todayIst)
   const [data, setData] = useState(null)
   const [err, setErr] = useState('')
@@ -53,7 +54,7 @@ function TodayView() {
       return { ...h, rule, b, s, tone }
     })
     return {
-      pos, hs, bell: openingBell(oc), thumb: thumbRules(pos, pn.weekday), key: keyTransits(pos), weekday: pn.weekday,
+      pos, hs, open, close, bell: openingBell(oc), thumb: thumbRules(pos, pn.weekday), key: keyTransits(pos), weekday: pn.weekday,
       sig: { Moon: sectorSignals(pos, 'Moon'), Sun: sectorSignals(pos, 'Sun'), Jupiter: sectorSignals(pos, 'Jupiter') },
     }
   }, [data])
@@ -126,6 +127,8 @@ function TodayView() {
             </table>
             <p className="hint">விதி: ஹோரை நாதனை நட்பு கிரகம் பார்த்தால் / சேர்ந்தால், அந்த ஹோரை தொடங்கும் முன் அதன் துறைப் பங்குகள் வாங்குவது சாதகம்; பகைக் கிரகம் என்றால் அந்த ஹோரையில் விற்பது சாதகம். (ஹோரை = சூரிய உதயத்திலிருந்து 60 நிமிடப் பகுதிகள்.)</p>
           </article>
+
+          <StockPakshi date={date} hs={calc.hs} open={calc.open} close={calc.close} chart={chart} />
 
           <article>
             <h3>தொடக்க மணி (9:15) ஜாதகம் – 12 பாவங்கள் & துறைகள்</h3>
@@ -298,7 +301,7 @@ export default function StockTab({ hidden, chart }) {
           {VIEWS.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => pick(k)}>{t}</button>)}
         </div>
       </article>
-      {view === 'today' && <TodayView />}
+      {view === 'today' && <TodayView chart={chart} />}
       {view === 'person' && (chart?.positions && Number.isInteger(chart.ascSign) ? <PersonView chart={chart} /> : <article><p className="hint">முதலில் "ஜாதகம்" டேபில் வாடிக்கையாளர் பிறப்பு விவரம் கொடுத்து ஜாதகம் கணக்கிடுங்கள்.</p></article>)}
       {view === 'ref' && <RefView />}
       {view === 'learn' && <LearnView />}
