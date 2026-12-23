@@ -2410,3 +2410,29 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .cd-learn h4{margin:14px 0 6px;color:#203b70}
 .cd-learn li{margin:4px 0;line-height:1.7}
 .cd-eg{padding:10px 12px;border-left:4px solid #c99a2e;background:#fffaf0;border-radius:8px;line-height:1.7;font-style:italic}
+/* V2.33 பங்குச் சந்தை டேப் */
+.sm-tab article{margin-bottom:14px}
+.sm-date input{margin-left:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.sm-tone{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:700;margin:0 4px;white-space:nowrap}
+.sm-tone.up{background:#e3f6ea;color:#0b6b3a}.sm-tone.down{background:#fde8e8;color:#a3261f}.sm-tone.mix{background:#fff3d6;color:#8a5a00}.sm-tone.flat{background:#eef1f6;color:#4b5875}
+.sm-sig{list-style:none;padding:0;margin:6px 0;display:grid;gap:6px}
+.sm-sig li{padding:8px 10px;border:1px solid var(--line);border-radius:10px;line-height:1.6}
+.sm-sig small,.sm-table small{color:#5b6478}
+.sm-table{width:100%;border-collapse:collapse;font-size:14px}
+.sm-table th,.sm-table td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.sm-table th{background:#f3f5fa}
+.sm-warn{padding:10px 12px;border-radius:10px;background:#fff4e5;border-left:4px solid #e08a00;line-height:1.6;font-size:14px}
+.sm-big{font-size:17px}
+.sm-rules{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
+.sm-rules li{padding:6px 10px;border-radius:8px;background:#f2f6f2}
+.sm-rules li.hit{background:#fdecec;color:#8a1f1a}
+.sm-search{width:100%;max-width:320px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.sm-grid span{padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.sm-chips p{display:flex;flex-wrap:wrap;gap:6px}
+.sm-chips span{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13.5px}
+@media (max-width:640px){.sm-table{font-size:13px}.sm-table th,.sm-table td{padding:5px 4px}}
+.sm-more summary{cursor:pointer;color:#203b70;font-weight:600;margin:4px 0}
+.sm-tab{min-width:0;overflow-wrap:anywhere}
+.sm-tab article{min-width:0;max-width:100%}
+@media (max-width:640px){.sm-table{display:block;overflow-x:auto;max-width:100%}.sm-table td small{display:block;min-width:140px}.sm-date input{display:block;margin:6px 0 0}}

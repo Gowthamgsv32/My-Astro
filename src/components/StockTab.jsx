@@ -1,0 +1,307 @@
+import { useEffect, useMemo, useState } from 'react'
+import { calculateChart, moonInSign, nakshatras, panchangNow } from '../lib/astro.js'
+import { planetName, signName } from '../lib/i18n.js'
+import { fmtDay, fmtTime } from '../lib/when.js'
+import { horas } from '../lib/hora.js'
+import { currentPeriod } from '../lib/dasa.js'
+import {
+  BODY_LABEL, CLOSE_TIME, COMMODITY, HORA_RULES, MARKET_PLANETS, MUMBAI, NIFTY50, OPEN_TIME, OUTER_TA, PLANET_SECTORS, SECTORS,
+  influences, keyTransits, lossRules, openingBell, sectorSignals, thumbRules,
+} from '../lib/stockMarket.js'
+
+const N = (p) => OUTER_TA[p] || planetName('ta', p)
+const S = (s) => signName('ta', s)
+const TZ = 'Asia/Kolkata'
+const VIEWS = [['today', '📈 இன்றைய சந்தை'], ['person', '👤 வாடிக்கையாளர்'], ['ref', '🗂️ துறை & கிரகம்'], ['learn', '📘 கற்றுக்கொள்ள']]
+const VIEW_KEY = 'sm.view'
+const TONE = { buy: ['▲ வாங்கும் போக்கு', 'up'], sell: ['▼ விற்கும் போக்கு', 'down'], mixed: ['↕ கலப்பு', 'mix'], neutral: ['● நடுநிலை', 'flat'] }
+const todayIst = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ })
+const Tone = ({ t }) => <span className={`sm-tone ${TONE[t][1]}`}>{TONE[t][0]}</span>
+
+function Disclaimer() {
+  return (
+    <p className="sm-warn">⚠️ இது ஜோதிட ரீதியான போக்கு மட்டுமே – முதலீட்டு ஆலோசனை அல்ல. குறிப்பிட்ட பங்கை "வாங்கு / விற்று" என்று கட்டணம் வாங்கிப் பரிந்துரைக்க SEBI பதிவு (Research Analyst) தேவை. வாடிக்கையாளரிடம் "இந்தத் துறைக்கு கிரக ரீதியாகச் சாதகம் / கவனம்" என்று மட்டும் சொல்லுங்கள்; இழப்பு வரம்பு (stop-loss) மற்றும் தங்கள் சொந்த ஆய்வு அவசியம்.</p>
+  )
+}
+
+function TodayView() {
+  const [date, setDate] = useState(todayIst)
+  const [data, setData] = useState(null)
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    let live = true
+    setData(null); setErr('')
+    ;(async () => {
+      try {
+        const oc = await calculateChart({ date, time: OPEN_TIME, ...MUMBAI, tz: TZ })
+        const pn = await panchangNow(MUMBAI, new Date(oc.utc))
+        if (live) setData({ oc, pn })
+      } catch (e) { if (live) setErr(String(e.message || e)) }
+    })()
+    return () => { live = false }
+  }, [date])
+  const calc = useMemo(() => {
+    if (!data) return null
+    const { oc, pn } = data
+    const pos = oc.positions
+    const open = Date.parse(oc.utc), close = open + (6 * 60 + 15) * 60000
+    const hs = horas(pn).filter((h) => Date.parse(h.end) > open && Date.parse(h.start) < close).map((h) => {
+      const rule = HORA_RULES[h.lord]
+      const inf = influences(pos, h.lord).map((x) => x.planet)
+      const b = rule.buy.filter((p) => inf.includes(p)), s = rule.sell.filter((p) => inf.includes(p))
+      const tone = b.length && !s.length ? 'buy' : s.length && !b.length ? 'sell' : b.length && s.length ? 'mixed' : 'neutral'
+      return { ...h, rule, b, s, tone }
+    })
+    return {
+      pos, hs, bell: openingBell(oc), thumb: thumbRules(pos, pn.weekday), key: keyTransits(pos), weekday: pn.weekday,
+      sig: { Moon: sectorSignals(pos, 'Moon'), Sun: sectorSignals(pos, 'Sun'), Jupiter: sectorSignals(pos, 'Jupiter') },
+    }
+  }, [data])
+  return (
+    <>
+      <article>
+        <label className="sm-date">சந்தை நாள்: <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /></label>
+        <p className="hint">கணக்கு: மும்பை, சந்தை தொடக்கம் {OPEN_TIME} – முடிவு {CLOSE_TIME} (IST) நேரத்துக்கான கிரக நிலை.</p>
+        {err && <p className="hint">பிழை: {err}</p>}
+        {!calc && !err && <p className="hint">கணக்கிடுகிறது…</p>}
+        {calc && [0, 6].includes(calc.weekday) && <p className="sm-warn">இது சனி / ஞாயிறு – பங்குச் சந்தை வழக்கமாக விடுமுறை. கமாடிட்டி / ஃபாரெக்ஸ் நேரம் வேறு.</p>}
+      </article>
+      {calc && (
+        <>
+          <article className="sm-summary">
+            <h3>இன்றைய சுருக்கம்</h3>
+            <ul className="vg-list">
+              <li>சந்திரன்: {S(calc.pos.Moon.sign)} ராசி, {calc.pos.Moon.nakshatra} நட்சத்திரம் (அதிபதி {N(calc.thumb.starLord)}) · கிழமை அதிபதி {N(calc.thumb.dayLord)}</li>
+              <li>தொடக்க மணி ஜாதகம்: ஏற்றக் குறிப்பு {calc.bell.up} · இறக்கக் குறிப்பு {calc.bell.down} → <Tone t={calc.bell.up > calc.bell.down ? 'buy' : calc.bell.down > calc.bell.up ? 'sell' : 'neutral'} /></li>
+              {calc.thumb.rules.map((r) => <li key={r.text}><Tone t={r.tone} /> {r.text}</li>)}
+              {calc.key.map((k) => <li key={k.p + k.text}>⚠️ {N(k.p)} {k.text}</li>)}
+              <li>பாதக ஸ்தானம் (தொடக்க ஜாதகம்): {calc.bell.badhakaHouse}-ம் இடம், அதிபதி {N(calc.bell.badhakaLord)} – இவர் குறிக்கும் துறைகளில் திடீர் சரிவு கவனம்: {PLANET_SECTORS[calc.bell.badhakaLord]}</li>
+            </ul>
+          </article>
+
+          {['Moon', 'Sun', 'Jupiter'].map((body) => (
+            <article key={body}>
+              <h3>{BODY_LABEL[body]}: {S(calc.pos[body].sign)} · {calc.pos[body].nakshatra}</h3>
+              {calc.sig[body].length === 0
+                ? <p className="hint">இந்த நிலையில் எந்தத் துறையும் நேரடியாகத் தூண்டப்படவில்லை.</p>
+                : (() => {
+                  const all = calc.sig[body]
+                  const top = all.filter((x) => x.strong || x.karakaTouch.length)
+                  const head = top.length ? top : all.slice(0, 5)
+                  const rest = all.filter((x) => !head.includes(x))
+                  const Row = ({ x }) => (
+                    <li>
+                      <b>{x.sector}</b> <Tone t={x.tone} />
+                      <small> {x.strong ? 'ராசி + நட்சத்திரம் இரண்டும்' : x.bySign ? 'ராசி வழியே' : 'நட்சத்திரம் வழியே'} · காரகர் {x.karakas.map(N).join(', ')}
+                        {x.ben.length > 0 && ` · சுபர்: ${x.ben.map((y) => `${N(y.planet)} (${y.how})`).join(', ')}`}
+                        {x.mal.length > 0 && ` · பாபர்: ${x.mal.map((y) => `${N(y.planet)} (${y.how})`).join(', ')}`}
+                      </small>
+                    </li>
+                  )
+                  return (
+                    <>
+                      <ul className="sm-sig">{head.map((x) => <Row key={x.sector} x={x} />)}</ul>
+                      {rest.length > 0 && <details className="sm-more"><summary>மேலும் {rest.length} துறைகள் (பலம் குறைவு)</summary><ul className="sm-sig">{rest.map((x) => <Row key={x.sector} x={x} />)}</ul></details>}
+                    </>
+                  )
+                })()}
+              {body === 'Moon' && <p className="hint">சந்திரன் ஒரு நட்சத்திரத்தில் சுமார் 24 மணி நேரம் இருக்கும்; அதனால் இது அன்றைய இன்ட்ராடே போக்கு. சந்திரன் நட்சத்திரம் சந்தை நேரத்துக்குள் மாறினால் பலனும் மாறலாம்.</p>}
+            </article>
+          ))}
+
+          <article>
+            <h3>சந்தை நேர ஹோரைகள் (இன்ட்ராடே நேரம்)</h3>
+            <table className="sm-table">
+              <thead><tr><th>நேரம்</th><th>ஹோரை</th><th>போக்கு</th><th>துறைகள்</th></tr></thead>
+              <tbody>
+                {calc.hs.map((h) => (
+                  <tr key={h.start}>
+                    <td>{fmtTime(h.start, TZ)} – {fmtTime(h.end, TZ)}</td>
+                    <td>{N(h.lord)}</td>
+                    <td><Tone t={h.tone} />{h.b.length > 0 && <small> ({h.b.map(N).join(', ')} பார்வை)</small>}{h.s.length > 0 && <small> ({h.s.map(N).join(', ')} பார்வை)</small>}</td>
+                    <td><small>{h.rule.sectors}</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="hint">விதி: ஹோரை நாதனை நட்பு கிரகம் பார்த்தால் / சேர்ந்தால், அந்த ஹோரை தொடங்கும் முன் அதன் துறைப் பங்குகள் வாங்குவது சாதகம்; பகைக் கிரகம் என்றால் அந்த ஹோரையில் விற்பது சாதகம். (ஹோரை = சூரிய உதயத்திலிருந்து 60 நிமிடப் பகுதிகள்.)</p>
+          </article>
+
+          <article>
+            <h3>தொடக்க மணி (9:15) ஜாதகம் – 12 பாவங்கள் & துறைகள்</h3>
+            <p className="hint">லக்னம் {S(Math.floor(data.oc.asc / 30))}. கிரகப் போக்கு: ராகு, குரு = ஏற்றம்; சனி, செவ்வாய் = இறக்கம்; மற்றவை சமம். பாவப் போக்கு: 1, 3, 6, 10, 11 = ஏற்றம்; 5, 8, 12 = இறக்கம்; 2, 9 = பக்கவாட்டு.</p>
+            <table className="sm-table">
+              <thead><tr><th>பாவம்</th><th>கிரகங்கள்</th><th>போக்கு</th><th>துறைகள்</th></tr></thead>
+              <tbody>
+                {calc.bell.rows.filter((r) => r.planets.length).map((r) => (
+                  <tr key={r.house}>
+                    <td>{r.house}</td>
+                    <td>{r.planets.map(N).join(', ')}</td>
+                    <td>{r.houseTrend === 1 ? '▲ ஏற்றப் பாவம்' : r.houseTrend === -1 ? '▼ இறக்கப் பாவம்' : r.houseTrend === 0 ? '↔ பக்கவாட்டு' : '—'}</td>
+                    <td><small>{r.sectors}</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </article>
+          <article className="sm-chips">
+            <h3>இன்றைய கிரக நிலை (9:15)</h3>
+            <p>{['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'].map((p) => <span key={p}>{N(p)}: {S(calc.pos[p].sign)} · {calc.pos[p].nakshatra}{calc.pos[p].speed < 0 && !['Rahu', 'Ketu'].includes(p) ? ' (வ)' : ''}</span>)}</p>
+          </article>
+          <Disclaimer />
+        </>
+      )}
+    </>
+  )
+}
+
+function PersonView({ chart }) {
+  const cp = useMemo(() => currentPeriod(chart.dasa), [chart])
+  const lr = useMemo(() => lossRules(chart, cp), [chart, cp])
+  const [bad, setBad] = useState(null)
+  useEffect(() => {
+    let live = true
+    ;(async () => {
+      const fromMoon = await moonInSign((chart.positions.Moon.sign + 7) % 12, new Date(), 45)
+      const fromLagna = await moonInSign((chart.ascSign + 7) % 12, new Date(), 45)
+      if (live) setBad({ fromMoon, fromLagna })
+    })()
+    return () => { live = false }
+  }, [chart])
+  const level = lr.count >= 5 ? ['உயர் எச்சரிக்கை', 'down'] : lr.count >= 4 ? ['எச்சரிக்கை', 'mix'] : ['குறைவு', 'up']
+  return (
+    <>
+      <article>
+        <h3>{chart.name ? `${chart.name} – ` : ''}வர்த்தகத்துக்கு ஜாதக அமைப்பு</h3>
+        <p className="sm-big">நஷ்ட அமைப்புகள்: <b>{lr.count} / 7</b> <span className={`sm-tone ${level[1]}`}>{level[0]}</span></p>
+        <ul className="sm-rules">
+          {lr.rules.map((r) => <li key={r.n} className={r.hit ? 'hit' : ''}>{r.hit ? '✔' : '✘'} விதி {r.n}: {r.text}</li>)}
+        </ul>
+        {lr.extra.length > 0 && (<><h4>கூடுதல் கவனக் குறிப்புகள்</h4><ul className="vg-list">{lr.extra.map((t) => <li key={t}>{t}</li>)}</ul></>)}
+        <p className="hint">ஆய்வில் நஷ்டம் அடைந்த 480 வர்த்தகர் ஜாதகங்களில் 431 ஜாதகங்களில் குறைந்தது 4 விதிகள் இருந்தன; விதி 5, 6, 7 சேர்க்கை அதிகம். ஆனால் லாபம் பெற்றவர்களுடன் ஒப்பீடு ஆய்வில் இல்லை – அதனால் இதை "எச்சரிக்கை" ஆக மட்டும் எடுக்கவும். 4 அல்லது அதற்கு மேல் இருந்தால்: ஊக வணிகம் (intraday / F&O) தவிர்த்து, சிறிய தொகை, நீண்ட கால, பாதுகாப்பான முதலீடு பரிந்துரைக்கலாம்.</p>
+      </article>
+      <article>
+        <h3>நடப்பு தசா / புக்தி</h3>
+        {cp ? (
+          <ul className="vg-list">
+            <li>{N(cp.dasa)} தசை → தொடர்பான துறைகள்: {PLANET_SECTORS[cp.dasa]}</li>
+            <li>{N(cp.bhukti)} புக்தி → தொடர்பான துறைகள்: {PLANET_SECTORS[cp.bhukti]}</li>
+          </ul>
+        ) : <p className="hint">தசா விவரம் இல்லை.</p>}
+        <p className="hint">ஆய்வில் நஷ்டம் அடைந்தவர்களில் சனி தசை, சுக்கிர / ராகு / புதன் புக்தி அதிகம் காணப்பட்டது. தசா நாதன் 5 / 8 / 12-க்கு அதிபதி என்றால் இந்தக் காலத்தில் பெரிய ரிஸ்க் வேண்டாம்.</p>
+      </article>
+      <article>
+        <h3>வர்த்தகம் தவிர்க்க வேண்டிய நாட்கள் (அடுத்த 45 நாள்)</h3>
+        {!bad ? <p className="hint">கணக்கிடுகிறது…</p> : (
+          <>
+            <h4>சந்திராஷ்டமம் (ஜன்ம ராசி {S(chart.positions.Moon.sign)}-க்கு 8-ல் சந்திரன்)</h4>
+            <ul className="vg-list">{bad.fromMoon.map((x) => <li key={x.start}>{fmtDay(x.start, TZ)} {fmtTime(x.start, TZ)} – {fmtDay(x.end, TZ)} {fmtTime(x.end, TZ)}</li>)}</ul>
+            <h4>லக்னத்துக்கு 8-ல் சந்திரன் (லக்னம் {S(chart.ascSign)})</h4>
+            <ul className="vg-list">{bad.fromLagna.map((x) => <li key={x.start}>{fmtDay(x.start, TZ)} {fmtTime(x.start, TZ)} – {fmtDay(x.end, TZ)} {fmtTime(x.end, TZ)}</li>)}</ul>
+          </>
+        )}
+      </article>
+      <Disclaimer />
+    </>
+  )
+}
+
+function RefView() {
+  const [q, setQ] = useState('')
+  const list = NIFTY50.filter((x) => !q || x.co.toLowerCase().includes(q.toLowerCase()) || x.sector.includes(q))
+  return (
+    <>
+      <article>
+        <h3>சந்தை வகை – கிரகம்</h3>
+        <ul className="vg-list">{MARKET_PLANETS.map(([a, b]) => <li key={a}>{a}: <b>{b}</b></li>)}</ul>
+      </article>
+      <article>
+        <h3>30 துறைகள் – காரகர், ராசிகள், நட்சத்திரங்கள்</h3>
+        <table className="sm-table">
+          <thead><tr><th>துறை</th><th>காரகர்</th><th>தூண்டும் ராசிகள் / நட்சத்திரங்கள்</th></tr></thead>
+          <tbody>{SECTORS.map((s) => (
+            <tr key={s.name}><td>{s.name}</td><td>{s.karakas.map(N).join(', ')}</td><td><small>{s.signs.map(S).join(', ')} · {s.naks.map((n) => nakshatras[n]).join(', ')}</small></td></tr>
+          ))}</tbody>
+        </table>
+      </article>
+      <article>
+        <h3>NIFTY 50 நிறுவனங்கள் – கிரகங்கள்</h3>
+        <input className="sm-search" placeholder="நிறுவனம் / துறை தேடு…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <table className="sm-table">
+          <thead><tr><th>நிறுவனம்</th><th>துறை</th><th>கிரகங்கள்</th></tr></thead>
+          <tbody>{list.map((x) => <tr key={x.co}><td>{x.co}</td><td>{x.sector}</td><td>{x.planets.map(N).join(' + ')}</td></tr>)}</tbody>
+        </table>
+        <p className="hint">ஆய்வு காலத்து NIFTY 50 பட்டியல்; இப்போது சில நிறுவனங்கள் மாறியிருக்கலாம். புதிய நிறுவனத்துக்கு அதன் துறையின் காரகர்களைப் பயன்படுத்துங்கள்.</p>
+      </article>
+      <article>
+        <h3>கமாடிட்டி / உலோகம் / விவசாயப் பொருட்கள் – கிரகம்</h3>
+        <div className="sm-grid">{COMMODITY.map(([a, b]) => <span key={a}><b>{a}</b> – {b}</span>)}</div>
+      </article>
+      <article>
+        <h3>கிரகம் → துறைகள்</h3>
+        <ul className="vg-list">{Object.entries(PLANET_SECTORS).map(([p, t]) => <li key={p}><b>{N(p)}</b>: {t}</li>)}</ul>
+      </article>
+    </>
+  )
+}
+
+function LearnView() {
+  return (
+    <article className="cd-learn">
+      <h3>பங்குச் சந்தை ஜோதிடம் – எளிய வழிகாட்டி</h3>
+      <h4>1. அடிப்படை</h4>
+      <p>பங்குச் சந்தை = புதன் + குரு; கமாடிட்டி = புதன் + சந்திரன்; ஃபாரெக்ஸ் = புதன் + சுக்கிரன். ஒவ்வொரு துறைக்கும் காரக கிரகங்கள் உண்டு (வங்கி = குரு + புதன் + சுக்கிரன், மருந்து = ராகு / செவ்வாய் / கேது …).</p>
+      <h4>2. மூன்று கால அளவு</h4>
+      <ul>
+        <li><b>சந்திரன் = இன்ட்ராடே (1 நாள்)</b> – சந்திரன் ஒரு துறையின் காரகர் ராசி / நட்சத்திரத்தில் சென்று சுபரால் (குரு, சுக்கிரன், புதன்) பார்க்கப்பட்டால் அன்று அந்தத் துறை ஏற்றம்; பாபரால் (சனி, செவ்வாய், ராகு, கேது, சூரியன்) என்றால் இறக்கம்.</li>
+        <li><b>சூரியன் = குறுகிய காலம் (~13 நாள், ஒரு நட்சத்திரம்)</b> – அதே விதி சூரியனுக்கு.</li>
+        <li><b>குரு = நீண்ட காலம் (~3 மாதம் ஒரு நட்சத்திரப் பாதை)</b> – குரு பெயர்ச்சி அந்தத் துறையின் ராசி / நட்சத்திரம் வழியே.</li>
+      </ul>
+      <h4>3. ஹோரை (இன்ட்ராடே நேரம்)</h4>
+      <p>ஒவ்வொரு ஹோரைக்கும் அதன் கிரகத் துறைகள் உண்டு. ஹோரை நாதனை நண்பர் பார்த்தால் அந்த ஹோரைக்கு முன் வாங்கலாம்; பகைவர் பார்த்தால் அந்த ஹோரையில் விற்கலாம். "இன்றைய சந்தை" பக்கத்தில் இது தானாகக் கணக்கிடப்படும்.</p>
+      <h4>4. தொடக்க மணி ஜாதகம்</h4>
+      <p>சந்தை திறக்கும் 9:15 மணிக்கு மும்பைக்கு ஜாதகம் போட்டு, 12 பாவங்களும் வெவ்வேறு துறைகளைக் குறிக்கும். ஏற்றப் பாவத்தில் (1, 3, 6, 10, 11) குரு / ராகு = அந்தத் துறைகள் உயரும்; இறக்கப் பாவத்தில் (5, 8, 12) சனி / செவ்வாய் = இறக்கம்.</p>
+      <h4>5. கட்டைவிரல் விதிகள்</h4>
+      <ul>
+        <li>கிழமை அதிபதி = சந்திர நட்சத்திர அதிபதி → ஏற்ற நாள் (எ.கா. புதன்கிழமை + ரேவதி, வியாழன் + விசாகம்).</li>
+        <li>சந்திரன் ரோகிணி / அஸ்தம் / திருவோணத்தில் → புல்லிஷ்.</li>
+        <li>குரு / புதன் வக்கிரம் அல்லது அஸ்தங்கம் → சந்தையில் திடீர் வீழ்ச்சி வாய்ப்பு. பாதக அதிபதியின் துறைகளிலும் கவனம்.</li>
+      </ul>
+      <h4>6. வாடிக்கையாளர் ஜாதகம்</h4>
+      <ul>
+        <li>சுக்கிரன், குரு, சந்திரன் – இவர்கள் நின்ற நட்சத்திர / ராசி அதிபதிகள் 6 / 8 / 12-க்கு அதிபதி அல்லது பாபர் என்றால் வர்த்தகத்தில் நஷ்ட வாய்ப்பு. 7-ல் 4 அல்லது அதற்கு மேல் = ஊக வணிகம் வேண்டாம்.</li>
+        <li>சந்திராஷ்டமம் (ராசிக்கும் லக்னத்துக்கும்) நாட்களில் வர்த்தகம் தவிர்க்கவும்.</li>
+      </ul>
+      <h4>7. வாடிக்கையாளரிடம் இப்படிச் சொல்லலாம்</h4>
+      <p className="cd-eg">"உங்கள் ஜாதகத்தில் 7-ல் 5 நஷ்ட அமைப்புகள் உள்ளன; தினசரி வர்த்தகம் உங்களுக்கு ஏற்றதல்ல. நீண்ட கால முதலீடு, சிறிய தொகையாக செய்யலாம். இந்த மாதம் குரு வங்கித் துறை நட்சத்திரத்தில் சுபர் பார்வையுடன் இருப்பதால் அந்தத் துறை கிரக ரீதியாகச் சாதகம் – ஆனால் முடிவை உங்கள் நிதி ஆலோசகருடன் எடுங்கள். உங்கள் சந்திராஷ்டம நாட்கள்: …"</p>
+      <h4>8. கவனிக்க</h4>
+      <ul>
+        <li>ஆய்வு சொல்லும் 80–99% துல்லியம் இரண்டு மாதத் தரவில் மட்டுமே; இதை உறுதியான லாப உத்தரவாதமாகச் சொல்ல வேண்டாம்.</li>
+        <li>விலை அடிப்படையிலான கருவிகள் (கேன் தேதிகள், Square of Nine, MCL நிலைகள்) நேரடி விலைத் தரவு தேவை – இங்கு சேர்க்கவில்லை.</li>
+        <li>குறிப்பிட்ட பங்கு "வாங்கு / விற்று" பரிந்துரைக்கு SEBI பதிவு அவசியம். ஜோதிட ஆலோசனையாக "போக்கு / நேரம்" மட்டும் சொல்லுங்கள்.</li>
+      </ul>
+    </article>
+  )
+}
+
+/** பங்குச் சந்தை ஜோதிடம் – இன்றைய போக்கு, ஜாதகர் அமைப்பு, துறை அட்டவணைகள், அறிமுகம். */
+export default function StockTab({ hidden, chart }) {
+  const [view, setView] = useState(() => { try { return localStorage.getItem(VIEW_KEY) || 'today' } catch { return 'today' } })
+  const pick = (v) => { setView(v); try { localStorage.setItem(VIEW_KEY, v) } catch { /* private */ } }
+  if (hidden) return <section id="stock" className="tab hidden" />
+  return (
+    <section id="stock" className="tab sm-tab">
+      <article className="jm-head">
+        <h2>📈 பங்குச் சந்தை ஜோதிடம்</h2>
+        <p className="hint">கிரக நிலை வழியே துறை வாரியான போக்கு, இன்ட்ராடே ஹோரை நேரம், வாடிக்கையாளர் ஜாதகத்தில் வர்த்தக அமைப்பு. புதிதாக இருந்தால் "📘 கற்றுக்கொள்ள" முதலில் பாருங்கள்.</p>
+        <div className="jg-tabs" role="tablist">
+          {VIEWS.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => pick(k)}>{t}</button>)}
+        </div>
+      </article>
+      {view === 'today' && <TodayView />}
+      {view === 'person' && (chart?.positions && Number.isInteger(chart.ascSign) ? <PersonView chart={chart} /> : <article><p className="hint">முதலில் "ஜாதகம்" டேபில் வாடிக்கையாளர் பிறப்பு விவரம் கொடுத்து ஜாதகம் கணக்கிடுங்கள்.</p></article>)}
+      {view === 'ref' && <RefView />}
+      {view === 'learn' && <LearnView />}
+    </section>
+  )
+}

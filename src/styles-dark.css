@@ -535,3 +535,15 @@ html[data-theme=dark] .cd-agree{background:#14302a;color:#7fdcaa}
 html[data-theme=dark] .cd-learn h4{color:#b9c8ff}
 html[data-theme=dark] .cd-eg{background:#2a2414}
 html[data-theme=dark] .cd-now{border-left-color:#8ea4e6}
+/* V2.33 பங்குச் சந்தை டேப் */
+html[data-theme=dark] .sm-tone.up{background:#14302a;color:#7fdcaa}
+html[data-theme=dark] .sm-tone.down{background:#3a1717;color:#ff9c94}
+html[data-theme=dark] .sm-tone.mix{background:#3a2e12;color:#ffd27a}
+html[data-theme=dark] .sm-tone.flat{background:#252a3a;color:#b8c2dc}
+html[data-theme=dark] .sm-table th{background:#1d1a3a}
+html[data-theme=dark] .sm-sig small,html[data-theme=dark] .sm-table small{color:#a9b0c6}
+html[data-theme=dark] .sm-warn{background:#2e2410;border-left-color:#e0a030}
+html[data-theme=dark] .sm-rules li{background:#17261c}
+html[data-theme=dark] .sm-rules li.hit{background:#3a1717;color:#ffb3ad}
+html[data-theme=dark] .sm-date input,html[data-theme=dark] .sm-search{background:#1a1636;color:inherit}
+html[data-theme=dark] .sm-more summary{color:#b9c8ff}
