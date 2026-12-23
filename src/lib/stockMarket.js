@@ -1,3 +1,4 @@
+import { kpLords } from './kpSub.js'
 // பங்குச் சந்தை ஜோதிடம் – user-supplied research PDFs (paraphrased; no names, no case-study birth data).
 //  • துறை → காரக கிரகங்கள்; அந்தக் கிரகங்களின் ராசிகள் / நட்சத்திரங்கள் வழியே
 //    சந்திரன் (இன்ட்ராடே), சூரியன் (குறுகிய காலம் ~13 நாள்), குரு (நீண்ட காலம் ~3 மாதம்) செல்லும்போது
@@ -255,4 +256,88 @@ export function lossRules(chart, cp) {
   if (chart.mandhi && disp('Moon') === SIGN_LORD[chart.mandhi.sign]) extra.push('சந்திரனின் ராசி அதிபதியே மாந்தியின் ராசி அதிபதி')
   const count = rules.filter((r) => r.hit).length
   return { rules, count, extra }
+}
+
+/* ---------- V2.35: GitHub திட்டங்களிலிருந்து யோசனைகள் ---------- */
+
+const KP_GOOD = [2, 6, 10, 11]
+const KP_BAD = [5, 8, 9, 12]
+const houseOfLon = (cusps, l) => {
+  for (let i = 0; i < 12; i++) {
+    const a = cusps[i], b = cusps[(i + 1) % 12]
+    const span = mod(b - a, 360), off = mod(l - a, 360)
+    if (off < span) return i + 1
+  }
+  return 1
+}
+const mod360 = (x) => ((x % 360) + 360) % 360
+
+/**
+ * KP காரகத்துவம் (சந்தை நேர நுட்பம்): ஒரு கிரகம் குறிக்கும் பாவங்கள் = அதன் நட்சத்திர அதிபதி நின்ற / ஆளும் பாவங்கள்
+ * + தான் நின்ற / ஆளும் பாவங்கள் (ராகு / கேது: ராசி அதிபதியின் பாவங்களும்). Placidus முனைகள்.
+ */
+export function kpSignifies(planet, m) {
+  const occ = (p) => houseOfLon(m.cusps, m.lons[p])
+  const owns = (p) => m.cusps.map((c, i) => (SIGN_LORD[Math.floor(mod360(c) / 30)] === p ? i + 1 : 0)).filter(Boolean)
+  const star = kpLords(m.lons[planet]).star
+  const set = new Set([occ(star), ...owns(star), occ(planet), ...owns(planet)])
+  if (planet === 'Rahu' || planet === 'Ketu') { const d = SIGN_LORD[Math.floor(m.lons[planet] / 30)]; set.add(occ(d)); owns(d).forEach((h) => set.add(h)) }
+  return [...set].sort((a, b) => a - b)
+}
+
+/** லக்ன உப அதிபதி (100%), நட்சத்திர அதிபதி (60%), ராசி அதிபதி (30%) – 2, 6, 10, 11 நல்லது; 5, 8, 9, 12 தடை. */
+export function kpMoment(m) {
+  const L = kpLords(m.asc)
+  const signLord = SIGN_LORD[Math.floor(m.asc / 30)]
+  const part = (p, w) => {
+    const h = kpSignifies(p, m)
+    const good = h.filter((x) => KP_GOOD.includes(x)), bad = h.filter((x) => KP_BAD.includes(x))
+    return { p, h, good, bad, score: w * (good.length - bad.length) }
+  }
+  const sub = part(L.sub, 1), star = part(L.star, 0.6), sign = part(signLord, 0.3)
+  const score = sub.score + star.score + sign.score
+  const reject = sub.bad.length > 0 && sub.good.length === 0
+  const tone = reject || score < 0 ? 'sell' : score >= 1.5 ? 'buy' : 'neutral'
+  return { sub, star, sign, score, reject, tone }
+}
+
+/** Moments → தொடர் பகுதிகள் (லக்ன உப அதிபதி மாறும் இடத்தில் பிரிவு). */
+export function kpSegments(series) {
+  const out = []
+  for (const m of series) {
+    const L = kpLords(m.asc)
+    const key = L.star + L.sub + Math.floor(m.asc / 30)
+    const last = out[out.length - 1]
+    if (last && last.key === key) { last.end = m.t; continue }
+    if (last) last.end = m.t
+    out.push({ key, start: m.t, end: m.t, ascSign: Math.floor(m.asc / 30), ...kpMoment(m) })
+  }
+  return out
+}
+
+const BAD_YOGA = [0, 5, 8, 9, 12, 14, 16, 18, 26]
+/** நாள் வடிகட்டி: விஷ்டி (பத்திரை) கரணம், தீய நித்திய யோகங்கள் → புதிய வர்த்தகம் தவிர்க்க. */
+export function dayFilter(pn) {
+  const out = []
+  const k = pn.karana
+  if (k > 0 && k < 57 && (k - 1) % 7 === 6) out.push('பத்திரை (விஷ்டி) கரணம் – புதிய வர்த்தகம் / பெரிய நுழைவு தவிர்க்க.')
+  if (BAD_YOGA.includes(pn.yoga)) out.push('தீய நித்திய யோகம் – இழப்பு / தடை வாய்ப்பு; சிறிய அளவில் மட்டும்.')
+  return out
+}
+
+const TARA = ['ஜன்ம', 'சம்பத்து', 'விபத்து', 'க்ஷேமம்', 'பிரத்யக்', 'சாதகம்', 'வதம் (நைதனம்)', 'மித்ரம்', 'பரம மித்ரம்']
+/**
+ * "இன்று வர்த்தகம் செய்யலாமா?" – ஜன்ம சந்திரனிலிருந்து கோசார சந்திரன் இருக்கும் இடம் (5 / 8 / 12 = வேண்டாம்;
+ * 3, 6, 10, 11 = சாதகம்) + தாரா பலம் (விபத்து, பிரத்யக், வதம் = வேண்டாம்).
+ */
+export function tradeToday(chart, moonLon) {
+  const natal = chart.positions.Moon
+  const fromMoon = mod(Math.floor(moonLon / 30) - natal.sign) + 1
+  const nakNow = Math.floor(moonLon / (360 / 27)) % 27
+  const natalNak = Math.floor(natal.longitude / (360 / 27)) % 27
+  const t = mod(nakNow - natalNak, 27) % 9
+  const badH = [5, 8, 12].includes(fromMoon), goodH = [3, 6, 10, 11].includes(fromMoon)
+  const badT = [2, 4, 6].includes(t), goodT = [1, 3, 5, 7, 8].includes(t)
+  const tone = badH || badT ? (badH && badT ? 'sell' : 'mixed') : goodH && goodT ? 'buy' : 'neutral'
+  return { fromMoon, tara: TARA[t], taraBad: badT, houseBad: badH, tone }
 }

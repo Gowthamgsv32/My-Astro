@@ -304,6 +304,27 @@ export async function panchangNow({ lat = 13.0827, lon = 80.2707, timeZone } = {
   }
 }
 
+/**
+ * Moments from startMs to endMs every stepMin minutes at a place: sidereal ascendant, the 12 Placidus
+ * cusps and every graha's longitude (for KP lagna sub-lord timing, e.g. market hours).
+ */
+export async function momentSeries({ lat, lon }, startMs, endMs, stepMin = 2) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const out = []
+  for (let t = startMs; t <= endMs; t += stepMin * 60000) {
+    const jd = swe.dateToJulianDay(new Date(t))
+    const aya = ayanamsaAt(swe, jd)
+    const h = swe.calculateHouses(jd, lat, lon, HouseSystem.Placidus)
+    const cusps = Array.from({ length: 12 }, (_, i) => mod(h.cusps[i + 1] - aya))
+    const lons = {}
+    for (const [name, body] of Object.entries(BODIES)) lons[name] = sidereal(jd, body).longitude
+    lons.Ketu = mod(lons.Rahu + 180)
+    out.push({ t, asc: mod(h.ascendant - aya), cusps, lons })
+  }
+  return out
+}
+
 /** When each graha next changes sign after `when` (Moon within days, Saturn within years). */
 export async function nextSignChanges(when = new Date()) {
   const swe = await getSwe()

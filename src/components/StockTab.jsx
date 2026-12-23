@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { calculateChart, moonInSign, nakshatras, panchangNow } from '../lib/astro.js'
+import { calculateChart, momentSeries, moonInSign, nakshatras, panchangNow, transitAt } from '../lib/astro.js'
 import { planetName, signName } from '../lib/i18n.js'
 import { fmtDay, fmtTime } from '../lib/when.js'
 import { horas } from '../lib/hora.js'
@@ -7,7 +7,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import StockPakshi from './StockPakshi.jsx'
 import {
   BODY_LABEL, CLOSE_TIME, COMMODITY, HORA_RULES, MARKET_PLANETS, MUMBAI, NIFTY50, OPEN_TIME, OUTER_TA, PLANET_SECTORS, SECTORS,
-  influences, keyTransits, lossRules, openingBell, sectorSignals, thumbRules,
+  dayFilter, influences, keyTransits, kpSegments, lossRules, openingBell, sectorSignals, thumbRules, tradeToday,
 } from '../lib/stockMarket.js'
 
 const N = (p) => OUTER_TA[p] || planetName('ta', p)
@@ -36,7 +36,9 @@ function TodayView({ chart }) {
       try {
         const oc = await calculateChart({ date, time: OPEN_TIME, ...MUMBAI, tz: TZ })
         const pn = await panchangNow(MUMBAI, new Date(oc.utc))
-        if (live) setData({ oc, pn })
+        const t0 = Date.parse(oc.utc)
+        const kp = kpSegments(await momentSeries(MUMBAI, t0, t0 + (6 * 60 + 15) * 60000, 2))
+        if (live) setData({ oc, pn, kp })
       } catch (e) { if (live) setErr(String(e.message || e)) }
     })()
     return () => { live = false }
@@ -54,7 +56,7 @@ function TodayView({ chart }) {
       return { ...h, rule, b, s, tone }
     })
     return {
-      pos, hs, open, close, bell: openingBell(oc), thumb: thumbRules(pos, pn.weekday), key: keyTransits(pos), weekday: pn.weekday,
+      pos, hs, open, close, bell: openingBell(oc), thumb: thumbRules(pos, pn.weekday), key: keyTransits(pos), weekday: pn.weekday, kp: data.kp, pn, dayBad: dayFilter(pn),
       sig: { Moon: sectorSignals(pos, 'Moon'), Sun: sectorSignals(pos, 'Sun'), Jupiter: sectorSignals(pos, 'Jupiter') },
     }
   }, [data])
@@ -76,6 +78,8 @@ function TodayView({ chart }) {
               <li>தொடக்க மணி ஜாதகம்: ஏற்றக் குறிப்பு {calc.bell.up} · இறக்கக் குறிப்பு {calc.bell.down} → <Tone t={calc.bell.up > calc.bell.down ? 'buy' : calc.bell.down > calc.bell.up ? 'sell' : 'neutral'} /></li>
               {calc.thumb.rules.map((r) => <li key={r.text}><Tone t={r.tone} /> {r.text}</li>)}
               {calc.key.map((k) => <li key={k.p + k.text}>⚠️ {N(k.p)} {k.text}</li>)}
+              {calc.dayBad.map((t) => <li key={t}>⚠️ {t}</li>)}
+              <li>ராகு காலம் {fmtTime(calc.pn.rahu[0], TZ)}–{fmtTime(calc.pn.rahu[1], TZ)} · எமகண்டம் {fmtTime(calc.pn.yama[0], TZ)}–{fmtTime(calc.pn.yama[1], TZ)} (மும்பை) – இந்த நேரத்தில் புதிய நுழைவு வேண்டாம்.</li>
               <li>பாதக ஸ்தானம் (தொடக்க ஜாதகம்): {calc.bell.badhakaHouse}-ம் இடம், அதிபதி {N(calc.bell.badhakaLord)} – இவர் குறிக்கும் துறைகளில் திடீர் சரிவு கவனம்: {PLANET_SECTORS[calc.bell.badhakaLord]}</li>
             </ul>
           </article>
@@ -128,7 +132,8 @@ function TodayView({ chart }) {
             <p className="hint">விதி: ஹோரை நாதனை நட்பு கிரகம் பார்த்தால் / சேர்ந்தால், அந்த ஹோரை தொடங்கும் முன் அதன் துறைப் பங்குகள் வாங்குவது சாதகம்; பகைக் கிரகம் என்றால் அந்த ஹோரையில் விற்பது சாதகம். (ஹோரை = சூரிய உதயத்திலிருந்து 60 நிமிடப் பகுதிகள்.)</p>
           </article>
 
-          <StockPakshi date={date} hs={calc.hs} open={calc.open} close={calc.close} chart={chart} />
+          <StockPakshi date={date} hs={calc.hs} kp={calc.kp} kalams={[calc.pn.rahu, calc.pn.yama]} open={calc.open} close={calc.close} chart={chart} />
+          <KpTimeline kp={calc.kp} />
 
           <article>
             <h3>தொடக்க மணி (9:15) ஜாதகம் – 12 பாவங்கள் & துறைகள்</h3>
@@ -158,13 +163,41 @@ function TodayView({ chart }) {
   )
 }
 
+function KpTimeline({ kp }) {
+  const T = (t) => fmtTime(new Date(t).toISOString(), TZ)
+  return (
+    <article>
+      <h3>KP லக்ன உப அதிபதி நேரம் (மும்பை)</h3>
+      <div className="sm-kp-strip" aria-hidden="true">{kp.map((s) => <i key={s.start} className={s.tone} style={{ flexGrow: Math.max(1, s.end - s.start) }} title={`${T(s.start)} ${N(s.sub.p)}`} />)}</div>
+      <details className="sm-more">
+        <summary>{kp.length} பகுதிகள் – விவரம்</summary>
+        <table className="sm-table">
+          <thead><tr><th>நேரம்</th><th>லக்னம்</th><th>உப அதிபதி → பாவங்கள்</th><th>போக்கு</th></tr></thead>
+          <tbody>{kp.map((s) => (
+            <tr key={s.start}>
+              <td>{T(s.start)}–{T(s.end)}</td>
+              <td>{S(s.ascSign)} <small>நட். {N(s.star.p)}</small></td>
+              <td>{N(s.sub.p)} → {s.sub.h.join(', ')}{s.reject && <small> (5/8/9/12 மட்டும் – தடை)</small>}</td>
+              <td><Tone t={s.tone} /></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </details>
+      <p className="hint">KP முறை: அந்த நிமிட லக்னத்தின் உப அதிபதி (100%), நட்சத்திர அதிபதி (60%), ராசி அதிபதி (30%) குறிக்கும் பாவங்கள் – 2, 6, 10, 11 = லாபம்; 5, 8, 9, 12 = இழப்பு / தடை. உப அதிபதி 5/8/9/12-ஐ மட்டும் குறித்தால் நேரடி நிராகரிப்பு. (Placidus பாவ முனைகள், 2 நிமிட இடைவெளி.)</p>
+    </article>
+  )
+}
+
 function PersonView({ chart }) {
   const cp = useMemo(() => currentPeriod(chart.dasa), [chart])
   const lr = useMemo(() => lossRules(chart, cp), [chart, cp])
   const [bad, setBad] = useState(null)
+  const [today, setToday] = useState(null)
   useEffect(() => {
     let live = true
     ;(async () => {
+      const tr = await transitAt(new Date())
+      if (live) setToday(tradeToday(chart, tr.positions.Moon.longitude))
       const fromMoon = await moonInSign((chart.positions.Moon.sign + 7) % 12, new Date(), 45)
       const fromLagna = await moonInSign((chart.ascSign + 7) % 12, new Date(), 45)
       if (live) setBad({ fromMoon, fromLagna })
@@ -183,6 +216,15 @@ function PersonView({ chart }) {
         {lr.extra.length > 0 && (<><h4>கூடுதல் கவனக் குறிப்புகள்</h4><ul className="vg-list">{lr.extra.map((t) => <li key={t}>{t}</li>)}</ul></>)}
         <p className="hint">ஆய்வில் நஷ்டம் அடைந்த 480 வர்த்தகர் ஜாதகங்களில் 431 ஜாதகங்களில் குறைந்தது 4 விதிகள் இருந்தன; விதி 5, 6, 7 சேர்க்கை அதிகம். ஆனால் லாபம் பெற்றவர்களுடன் ஒப்பீடு ஆய்வில் இல்லை – அதனால் இதை "எச்சரிக்கை" ஆக மட்டும் எடுக்கவும். 4 அல்லது அதற்கு மேல் இருந்தால்: ஊக வணிகம் (intraday / F&O) தவிர்த்து, சிறிய தொகை, நீண்ட கால, பாதுகாப்பான முதலீடு பரிந்துரைக்கலாம்.</p>
       </article>
+      {today && (
+        <article>
+          <h3>இன்று வர்த்தகம் செய்யலாமா? <Tone t={today.tone} /></h3>
+          <ul className="vg-list">
+            <li>கோசார சந்திரன் ஜன்ம ராசிக்கு {today.fromMoon}-ம் இடம் {today.houseBad ? '– 5 / 8 / 12: இழப்பு வாய்ப்பு, வர்த்தகம் வேண்டாம்' : [3, 6, 10, 11].includes(today.fromMoon) ? '– சாதகம்' : '– சாதாரணம்'}</li>
+            <li>தாரா பலம்: {today.tara} தாரை {today.taraBad ? '– தீய தாரை, புதிய நுழைவு வேண்டாம்' : '– பரவாயில்லை'}</li>
+          </ul>
+        </article>
+      )}
       <article>
         <h3>நடப்பு தசா / புக்தி</h3>
         {cp ? (
@@ -270,6 +312,12 @@ function LearnView() {
         <li>சந்திரன் ரோகிணி / அஸ்தம் / திருவோணத்தில் → புல்லிஷ்.</li>
         <li>குரு / புதன் வக்கிரம் அல்லது அஸ்தங்கம் → சந்தையில் திடீர் வீழ்ச்சி வாய்ப்பு. பாதக அதிபதியின் துறைகளிலும் கவனம்.</li>
       </ul>
+      <h4>5a. கூடுதல் நேர வடிகட்டிகள்</h4>
+      <ul>
+        <li>KP: சந்தை நேரத்தில் ஒவ்வொரு சில நிமிடத்துக்கும் லக்னத்தின் உப அதிபதி மாறும்; அவர் 2, 6, 10, 11 பாவங்களைக் குறித்தால் லாப நேரம், 5, 8, 9, 12 என்றால் தவிர்க்க.</li>
+        <li>ராகு காலம், எமகண்டம் – புதிய நுழைவு வேண்டாம். பத்திரை (விஷ்டி) கரணம், வியதீபாதம் / வைதிருதி போன்ற தீய யோக நாட்களில் சிறிய அளவில் மட்டும்.</li>
+        <li>வாடிக்கையாளருக்கு: கோசார சந்திரன் ஜன்ம ராசிக்கு 5 / 8 / 12-ல் அல்லது விபத்து / பிரத்யக் / வதம் தாரையில் இருந்தால் அன்று வர்த்தகம் வேண்டாம்.</li>
+      </ul>
       <h4>6. வாடிக்கையாளர் ஜாதகம்</h4>
       <ul>
         <li>சுக்கிரன், குரு, சந்திரன் – இவர்கள் நின்ற நட்சத்திர / ராசி அதிபதிகள் 6 / 8 / 12-க்கு அதிபதி அல்லது பாபர் என்றால் வர்த்தகத்தில் நஷ்ட வாய்ப்பு. 7-ல் 4 அல்லது அதற்கு மேல் = ஊக வணிகம் வேண்டாம்.</li>
@@ -279,6 +327,7 @@ function LearnView() {
       <p className="cd-eg">"உங்கள் ஜாதகத்தில் 7-ல் 5 நஷ்ட அமைப்புகள் உள்ளன; தினசரி வர்த்தகம் உங்களுக்கு ஏற்றதல்ல. நீண்ட கால முதலீடு, சிறிய தொகையாக செய்யலாம். இந்த மாதம் குரு வங்கித் துறை நட்சத்திரத்தில் சுபர் பார்வையுடன் இருப்பதால் அந்தத் துறை கிரக ரீதியாகச் சாதகம் – ஆனால் முடிவை உங்கள் நிதி ஆலோசகருடன் எடுங்கள். உங்கள் சந்திராஷ்டம நாட்கள்: …"</p>
       <h4>8. கவனிக்க</h4>
       <ul>
+        <li>திறந்த மூல (GitHub) ஆய்வுத் திட்டங்கள் சில, ஜோதிட / கேன் விதிகளை NIFTY-யின் பல ஆண்டுத் தரவில் புள்ளியியல் ரீதியாகச் சோதித்தன; எந்த விதியும் உறுதியான நிலையான லாப முன்னிலையைக் காட்டவில்லை. அதனால் இந்தக் குறிப்புகளை "நேரத் தேர்வு / எச்சரிக்கை" ஆக மட்டும் பயன்படுத்துங்கள்.</li>
         <li>ஆய்வு சொல்லும் 80–99% துல்லியம் இரண்டு மாதத் தரவில் மட்டுமே; இதை உறுதியான லாப உத்தரவாதமாகச் சொல்ல வேண்டாம்.</li>
         <li>விலை அடிப்படையிலான கருவிகள் (கேன் தேதிகள், Square of Nine, MCL நிலைகள்) நேரடி விலைத் தரவு தேவை – இங்கு சேர்க்கவில்லை.</li>
         <li>குறிப்பிட்ட பங்கு "வாங்கு / விற்று" பரிந்துரைக்கு SEBI பதிவு அவசியம். ஜோதிட ஆலோசனையாக "போக்கு / நேரம்" மட்டும் சொல்லுங்கள்.</li>

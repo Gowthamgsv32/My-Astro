@@ -2440,3 +2440,6 @@ html.scroll-down .rx-fab,html.scroll-down .to-top.show{transform:translateY(90px
 .sm-pk-who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
 .sm-pk-who select{padding:6px 8px;border:1px solid var(--line);border-radius:8px}
 .sm-pk-best td{background:#eaf7ef}.sm-pk-avoid td{background:#fdf0ef}
+/* V2.35 KP strip */
+.sm-kp-strip{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0;border:1px solid var(--line)}
+.sm-kp-strip i{display:block;min-width:2px}.sm-kp-strip i.buy{background:#3fae6b}.sm-kp-strip i.sell{background:#d9534f}.sm-kp-strip i.neutral{background:#cfd5e2}
