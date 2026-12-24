@@ -3,7 +3,7 @@
 // as short, respectful "நீங்கள் …" lines; harsh words are left to the full palan), then the star's
 // nature and the running period. A caution line, where the palan has one, is for the astrologer only.
 
-import { TITHIS, YOGAS } from './tables.js'
+import { TITHIS, YOGAS, YOGA_DEITY } from './tables.js'
 import { karanaPalanIndex, KARANA_PALAN, YOGA_PALAN } from './panchangaPalan.js'
 import { TITHI_NIVARTHI } from './angaNutpam.js'
 
@@ -99,7 +99,7 @@ export function spotlightAngas(chart) {
     const [good, text] = YOGA_PALAN[P.yoga]
     out.push({
       id: 'yoga', icon: good ? '🪷' : '🔥', label: 'நாம யோகம்', name: `${YOGAS[P.yoga][0]} ${good ? '· சுப யோகம்' : '· கவனிக்க வேண்டிய யோகம்'}`,
-      say: YOGA_SAY[P.yoga], tone: good ? 'good' : 'mid', care: good ? '' : caution(text), sec: 'sec-karma',
+      say: YOGA_SAY[P.yoga], tone: good ? 'good' : 'mid', extra: `யோக அதிதேவதை: ${YOGA_DEITY[P.yoga]}`, care: good ? '' : caution(text), sec: 'sec-karma',
     })
   }
   if (Number.isInteger(P.karana)) {
@@ -110,4 +110,13 @@ export function spotlightAngas(chart) {
     })
   }
   return out
+}
+
+const TARA = ['ஜென்ம', 'சம்பத்து', 'விபத்து', 'ஷேம', 'பிரத்யக்', 'சாதக', 'வதை', 'மித்ர', 'பரம மித்ர']
+const TARA_GOOD = [false, true, false, true, false, true, false, true, true]
+/** Today's தாராபலம் from the birth star to the transit Moon's star. */
+export function taraToday(birthNak, moonLon) {
+  const n = Math.floor(moonLon / (360 / 27)) % 27
+  const i = (((n - birthNak) % 27) + 27) % 9
+  return { name: `${TARA[i]} தாரை`, good: TARA_GOOD[i], n }
 }

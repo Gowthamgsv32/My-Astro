@@ -15,7 +15,7 @@ const YONI = ['horse', 'elephant', 'goat', 'serpent', 'serpent', 'dog', 'cat', '
 const YONI_ENEMY = [['horse', 'buffalo'], ['elephant', 'lion'], ['goat', 'monkey'], ['serpent', 'mongoose'], ['dog', 'deer'], ['cat', 'rat'], ['cow', 'tiger']]
 
 // Gana per nakshatra: d = deva, m = manushya, r = rakshasa.
-const GANA = 'dmrmdmddrrmmdrdrdrrmmdrrmmd'.split('')
+export const GANA = 'dmrmdmddrrmmdrdrdrrmmdrrmmd'.split('')
 
 // Rajju per nakshatra: pada, kati (ooru), nabhi (udara), kantha, siro.
 const RAJJU_ORDER = ['pada', 'kati', 'nabhi', 'kantha', 'siro', 'kantha', 'nabhi', 'kati', 'pada']

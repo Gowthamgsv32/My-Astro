@@ -195,3 +195,28 @@ em.pp-sub{display:inline}
 .pp-amudha li .pp-sub{flex-basis:100%;font-size:12px}
 .pp-chin td,.pp-amudha-tbl td{font-size:12.5px;min-width:90px}
 .pp>*{min-width:0}
+
+/* ஒரு பார்வையில் (V2.44) */
+.pp-glance h3{margin:0 0 10px}
+.pp-glance-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.pp-glance-cols>div{border-radius:14px;padding:10px 12px}
+.pp-glance-cols .ok{background:#eef9f1}
+.pp-glance-cols .bad{background:#fdf0ef}
+.pp-glance-cols p{margin:0 0 6px;font-weight:700}
+.pp-glance-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pp-glance-cols li{display:flex;flex-direction:column}
+.pp-glance-cols li span{font-size:13px;color:#555}
+.pp-strip{display:grid;grid-template-columns:28px repeat(5,minmax(0,1fr));gap:6px;margin-top:6px;align-items:stretch}
+.pp-strip-l{display:grid;place-items:center;font-size:18px}
+.pp-tile{border-radius:10px;padding:6px 4px;text-align:center;color:#fff;display:flex;flex-direction:column;gap:1px}
+.pp-tile b{font-size:14px}.pp-tile span{font-size:12.5px}.pp-tile small{font-size:11px;opacity:.9}
+.pp-tile.cur{outline:3px solid #f2b544;outline-offset:1px}
+.p100{background:#2e7d32;color:#fff}.p75{background:#5f9e63;color:#fff}.p50{background:#8fbc8f;color:#123}.p25{background:#cfe3cf;color:#234}.p0{background:#d9534f;color:#fff}
+.pp-allbirds table{border-collapse:separate;border-spacing:3px;min-width:640px}
+.pp-allbirds th small,.pp-allbirds td small{display:block;font-size:10.5px;font-weight:400;opacity:.9}
+.pp-allbirds td{text-align:center;border-radius:8px;padding:6px 4px;font-weight:700;font-size:13px}
+.pp-allbirds tr.me th{color:#1d4ed8}
+.pp-allbirds th.cur{background:#fff3d6!important}
+@media (max-width:600px){.pp-glance-cols{grid-template-columns:1fr}.pp-tile b{font-size:12.5px}.pp-tile small{display:none}}
+html[data-theme=dark] .pp-glance-cols .ok{background:#173226}html[data-theme=dark] .pp-glance-cols .bad{background:#3a1c1c}html[data-theme=dark] .pp-glance-cols li span{color:#bba98f}
+.pp-allbirds tbody th,.pp-allbirds thead th:first-child{position:sticky;left:0;z-index:1;background:var(--pp-card,#fff)}

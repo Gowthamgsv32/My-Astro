@@ -191,6 +191,9 @@ export default function PanchaPakshiTab({ hidden, chart, onHide }) {
             <p className="pp-src">{pg('43–44')} {pg('61–64')} {pg(68)} {pg(71)} {pg('130–142')} – நட்சத்திரப் பட்சி பிறந்த பட்சப்படி வாழ்நாள் முழுவதும் ஒன்றே.</p>
           </div>
 
+          <GlanceCard plan={plan} at={at} b={b} T={T} />
+          <AllBirdsCard day={day} b={b} at={at} T={T} />
+
           <KarakaCard b={b} pk={me.paksha || pk} nowPk={pk} chart={me.inp.src === 'chart' ? chart : null} month={day.tamilMonth} />
 
           <DayHead day={day} plan={plan} b={b} T={T} />
@@ -354,5 +357,60 @@ function Compare({ me, other, at, oat, plan, oplan, pk, T, isToday }) {
         <ul className="pp-best">{best.map((s) => <li key={s.start}><b>{T(s.start)} – {T(s.end)}</b> <Act a={s.main} />ல் <Act a={s.act} /></li>)}</ul>
       )}
     </div>
+  )
+}
+
+/** பொதுவான வெற்றி அளவு of the five activities. */
+const PCT = { A: 100, U: 75, N: 50, T: 25, S: 0 }
+
+/** எனது பட்சி – ஒரு பார்வையில்: the best and worst jaamams of the day and a 10-tile strip. */
+function GlanceCard({ plan, at, b, T }) {
+  const all = plan.flatMap((h) => h.jaamams.map((jm) => ({ ...jm, half: h.half })))
+  const pick = (acts) => all.filter((jm) => acts.includes(jm.main))
+  const best = pick(['A']).concat(pick(['U'])).slice(0, 3)
+  const bad = pick(['S'])
+  const row = (jm) => <li key={jm.half + jm.j}><b>{jm.half === 'day' ? '☀️' : '🌙'} {jm.j}ம் ஜாமம் · <Act a={jm.main} /></b><span>{T(jm.start)} – {T(jm.end)}</span></li>
+  return (
+    <div className="pp-card pp-glance">
+      <h3>{BIRD_ICON[b]} {BIRDS[b]} – ஒரு பார்வையில்</h3>
+      <div className="pp-glance-cols">
+        <div className="ok"><p>🟢 சிறந்த நேரம்</p><ul>{best.map(row)}</ul></div>
+        <div className="bad"><p>🔴 சாதகமற்ற நேரம் (சாவு)</p><ul>{bad.map(row)}</ul></div>
+      </div>
+      {plan.map((h) => (
+        <div key={h.half} className="pp-strip" aria-label={h.half === 'day' ? 'பகல் ஜாமங்கள்' : 'இரவு ஜாமங்கள்'}>
+          <span className="pp-strip-l">{h.half === 'day' ? '☀️' : '🌙'}</span>
+          {h.jaamams.map((jm) => (
+            <div key={jm.j} className={`pp-tile p${PCT[jm.main]}${at?.jaamam === jm ? ' cur' : ''}`}>
+              <b>{ACT_NAME[jm.main]}</b><span>{PCT[jm.main]}%</span><small>{T(jm.start)}</small>
+            </div>
+          ))}
+        </div>
+      ))}
+      <p className="pp-note">அரசு 100% · ஊண் 75% · நடை 50% · துயில் 25% · சாவு 0% – அந்த நேரத்தில் தொடங்கும் காரியத்தின் பொதுவான வெற்றி அளவு. சாவு நேரத்தில் வழக்கமான வேலைகள் சரி; புதிதாக எதையும் (கடன், கையெழுத்து, பயணம், முகூர்த்தம்) தொடங்க வேண்டாம்.</p>
+    </div>
+  )
+}
+
+/** அனைத்துப் பட்சிகளும் – ஒரு பார்வையில்: 5 birds × 10 jaamams, colour-coded. */
+function AllBirdsCard({ day, b, at, T }) {
+  const plans = useMemo(() => [0, 1, 2, 3, 4].map((x) => dayPlan(day, x)), [day])
+  const cols = plans[0].flatMap((h) => h.jaamams.map((jm) => ({ half: h.half, j: jm.j, start: jm.start })))
+  const curKey = at ? `${at.half.half}${at.jaamam.j}` : ''
+  return (
+    <details className="pp-card pp-allbirds">
+      <summary>🐾 அனைத்துப் பட்சிகளும் – ஒரு பார்வையில்</summary>
+      <div className="pp-scroll">
+        <table>
+          <thead><tr><th>பட்சி</th>{cols.map((c) => <th key={c.half + c.j} className={curKey === c.half + c.j ? 'cur' : ''}>{c.half === 'day' ? '☀️' : '🌙'}{c.j}<small>{T(c.start)}</small></th>)}</tr></thead>
+          <tbody>{plans.map((pl, bi) => (
+            <tr key={bi} className={bi === b ? 'me' : ''}>
+              <th>{BIRD_ICON[bi]} {BIRDS[bi]}{bi === b ? ' (நீங்கள்)' : ''}</th>
+              {pl.flatMap((h) => h.jaamams).map((jm, k) => <td key={k} className={`p${PCT[jm.main]}`}>{ACT_NAME[jm.main]}<small>{PCT[jm.main]}%</small></td>)}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </details>
   )
 }

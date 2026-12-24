@@ -2504,3 +2504,9 @@ body.customer-view .spot-memo{display:none}
 .kc-good{border-top:4px solid #2e9e62}
 .kc-bad{border-top:4px solid #e09a3a}
 @media (max-width:760px){.kc-grid{grid-template-columns:minmax(0,1fr)}}
+.spot-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.spot-chip{display:flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:12px;background:#fff;border:1px solid #ebe4f7;min-width:0}
+.spot-chip small{font-size:11.5px;color:var(--muted);font-weight:600}
+.spot-chip b{font-size:13.5px;color:var(--brand-ink)}
+.spot-chip.ok{border-color:#bfe5cd;background:#f3fbf6}
+.spot-chip.warn{border-color:#f3cfa6;background:#fff7ee}

@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { nakName } from '../lib/i18n.js'
 import { quickReading } from '../lib/quickReading.js'
-import { spotlightAngas } from '../lib/spotlight.js'
+import { spotlightAngas, taraToday } from '../lib/spotlight.js'
+import { computeDoshas } from '../lib/dosha.js'
+import { GANA, RAJJU } from '../lib/porutham.js'
+import { nakshatras } from '../lib/astro.js'
+import { useLiveTransit } from './SouthIndianChart.jsx'
+
+const GANA_TA = { d: 'தேவ கணம்', m: 'மனுஷ்ய கணம்', r: 'ராட்சஸ கணம்' }
+const RAJJU_TA = { pada: 'பாத ரஜ்ஜு', kati: 'கடி (ஊரு) ரஜ்ஜு', nabhi: 'நாபி ரஜ்ஜு', kantha: 'கண்ட ரஜ்ஜு', siro: 'சிரோ ரஜ்ஜு' }
 
 /**
  * முதல் பார்வை – the 4–5 points to say the moment a customer sits down:
@@ -21,6 +28,8 @@ export default function SpotlightCard({ chart, lang, onOpen, customer, onSpot })
   const [copied, setCopied] = useState(false)
   const angas = useMemo(() => spotlightAngas(chart), [chart])
   const q = useMemo(() => quickReading(chart), [chart])
+  const tr = useLiveTransit(true)
+  const mars = useMemo(() => computeDoshas(chart).find((d) => d.id === 'chevvai'), [chart])
   if (!angas.length) return null
 
   const P = chart.panchang
@@ -76,6 +85,12 @@ export default function SpotlightCard({ chart, lang, onOpen, customer, onSpot })
       {prev && <p className="spot-memo">🗂 கடந்த முறை ({prev.date.split('-').reverse().join('-')}) குறித்தவை கீழே நிரப்பப்பட்டுள்ளன – பொருந்தியவற்றை மீண்டும் நினைவூட்டிப் பேசுங்கள்.</p>}
       {!cid && <p className="spot-memo muted">💾 "Save Customer" செய்தால் ✓ / ✗ குறிகள் வாடிக்கையாளர் பதிவேட்டில் தானாகச் சேமிக்கப்பட்டு, அடுத்த முறை நினைவில் இருக்கும்.</p>}
       {cid && !prev && <p className="spot-memo muted">✓ / ✗ குறிகள் {customer.name} பதிவேட்டில் தானாகச் சேமிக்கப்படும்.</p>}
+      <div className="spot-chips">
+        {q?.luck && <span className="spot-chip"><small>🍀 அதிர்ஷ்டம்</small><b>எண் {q.luck.num} · {q.luck.colour} · {q.luck.day}</b></span>}
+        <span className="spot-chip"><small>👥 கணம் & ரஜ்ஜு</small><b>{GANA_TA[GANA[P.nakshatra]]} · {RAJJU_TA[RAJJU[P.nakshatra]]}</b></span>
+        {mars && <span className={`spot-chip ${mars.present ? 'warn' : 'ok'}`}><small>🔴 செவ்வாய் தோஷம்</small><b>{mars.present ? (mars.exceptions?.length ? 'உள்ளது (விதிவிலக்கு உண்டு)' : 'உள்ளது') : 'இல்லை'}</b></span>}
+        {tr?.positions?.Moon && (() => { const t = taraToday(P.nakshatra, tr.positions.Moon.longitude); return <span className={`spot-chip ${t.good ? 'ok' : 'warn'}`}><small>📅 இன்றைய தாராபலம்</small><b>{t.name} ({nakshatras[t.n]}) – {t.good ? 'சாதகம்' : 'கவனம்'}</b></span> })()}
+      </div>
       <div className="spot-angas">{angas.map((x) => card(x, true))}</div>
       {more.length > 0 && <div className="spot-more-row">{more.map((x) => card(x, false))}</div>}
       <p className="spot-tip">திதி → யோகம் → கரணம் வரிசையில் சொல்லுங்கள்; ஒவ்வொன்றும் பொருந்தியதா என்று ✓ / ✗ குறியுங்கள். பொருந்தியதை மட்டும் விரிவாகப் பேசுங்கள்.</p>

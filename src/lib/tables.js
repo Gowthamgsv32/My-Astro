@@ -68,3 +68,6 @@ export const PADA_WORDS = [['முதலாவது', 'first'], ['இரண்
 // Dignity (for dasa lord strength notes). Rahu/Ketu are left out (traditions differ).
 export const EXALTATION = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6 }
 export const OWN_SIGNS = { Sun: [4], Moon: [3], Mars: [0, 7], Mercury: [2, 5], Jupiter: [8, 11], Venus: [1, 6], Saturn: [9, 10] }
+
+/** அதிதேவதை of each நாம யோகம் (0 விஷ்கம்பம் … 26 வைதிருதி), from the யோகி – அவயோகி chart the user shared. */
+export const YOGA_DEITY = ['யமன்', 'விஷ்ணு', 'அரக்கன் (படத்தில் உள்ளபடி)', 'தாதா (பிரம்மா)', 'பிருகஸ்பதி', 'சந்திரன்', 'இந்திரன்', 'ஜலதேவதை', 'சர்ப்பம் (நாகம்)', 'அக்னி', 'சூரியன்', 'பூமி', 'வாயு', 'பகன்', 'வருணன்', 'கணேசன்', 'ருத்ரன்', 'குபேரன்', 'விஸ்வகர்மா', 'மித்ரன்', 'கார்த்திகேயன் (முருகன்)', 'சாவித்திரி', 'லட்சுமி', 'பார்வதி', 'அஸ்வினி குமாரர்கள்', 'பித்ருக்கள்', 'அதிதி']
