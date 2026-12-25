@@ -58,7 +58,7 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
 
   const T = (iso) => fmtTime(iso, p?.zone)
   const until = (iso) => (iso ? `${fmtWhen(iso, p?.zone)} வரை` : '')
-  const kalams = p ? [['ராகு காலம்', p.rahu, 'rahu'], ['எமகண்டம்', p.yama, 'yama'], ['குளிகை', p.kuligai, 'kuli']] : []
+  const kalams = p ? [['ராகு காலம்', p.rahu, 'rahu'], ['எமகண்டம்', p.yama, 'yama'], ['குளிகை', p.kuligai, 'kuli'], ...(p.durmuhurtham || []).map((k, i) => [`துர்முகூர்த்தம்${p.durmuhurtham.length > 1 ? ' ' + (i + 1) : ''}`, k, 'durm'])] : []
   const nowBad = kalams.find(([, k]) => k[2])
 
   return (
@@ -94,6 +94,7 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
             {kalams.map(([name, k, cls]) => (
               <div key={name} className={`${cls}${k[2] ? ' on' : ''}`}><span>{name}</span><b>{T(k[0])} – {T(k[1])}</b></div>
             ))}
+            {p.abhijit && <div className={`abhi${p.abhijit[2] ? ' on' : ''}`}><span>✨ அபிஜித் முகூர்த்தம்</span><b>{T(p.abhijit[0])} – {T(p.abhijit[1])}</b></div>}
           </div>
           {onMore && <button type="button" className="today-more" onClick={onMore}>⏱ இன்றைய ஓரை · 🪔 முகூர்த்த நாள் தேடல் →</button>}
         </>

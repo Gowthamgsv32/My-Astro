@@ -263,6 +263,8 @@ const NAK_SPAN = 360 / 27
 const jdToIso = (jd) => new Date((jd - 2440587.5) * 86400000).toISOString()
 // day-part (1..8 from sunrise) of ராகு காலம், எமகண்டம், குளிகை for Sun..Sat
 const KALAM = { rahu: [8, 2, 7, 5, 6, 4, 3], yama: [5, 4, 3, 2, 1, 7, 6], kuligai: [7, 6, 5, 4, 3, 2, 1] }
+// துர்முகூர்த்தம்: பகல் 15 முகூர்த்தங்களில் கிழமைக்கு உரியவை (ஞாயிறு முதல்); 'n7' = இரவின் 7-ம் முகூர்த்தம்.
+const DURMUHURTA = [[14], [9, 12], [4, 'n7'], [8], [6, 12], [4, 9], [1, 2]]
 
 /** First Julian day after jd0 where index(jd) changes (scan by `step` days, then bisect). */
 function nextChange(index, jd0, step, maxDays) {
@@ -307,7 +309,18 @@ export async function panchangNow({ lat = 13.0827, lon = 80.2707, timeZone } = {
     tithi: idx.tithi(jd), nakshatra: idx.nakshatra(jd), yoga: idx.yoga(jd), karana: idx.karana(jd),
     sunrise: jdToIso(rise), sunset: jdToIso(set), nextSunrise: jdToIso(ev(set, RiseTransitFlag.Rise) ?? rise + 1), ends,
     rahu: kalam(KALAM.rahu[P.weekday]), yama: kalam(KALAM.yama[P.weekday]), kuligai: kalam(KALAM.kuligai[P.weekday]),
+    ...muhurtas(rise, set, ev(set, RiseTransitFlag.Rise) ?? rise + 1, P.weekday, jd),
   }
+}
+
+/** அபிஜித் (பகலின் 8-ம் முகூர்த்தம்; புதன் தவிர) and the day's துர்முகூர்த்தம்(கள்), each [startIso, endIso, isNow]. */
+function muhurtas(rise, set, nextRise, weekday, jd) {
+  const dm = (set - rise) / 15, nm = (nextRise - set) / 15
+  const at = (s, len) => [jdToIso(s), jdToIso(s + len), jd >= s && jd < s + len]
+  const spans = DURMUHURTA[weekday].map((k) => (typeof k === 'string' ? [set + (+k.slice(1) - 1) * nm, nm] : [rise + (k - 1) * dm, dm]))
+  const joined = spans.reduce((a, [st, len]) => { const l = a[a.length - 1]; if (l && Math.abs(l[0] + l[1] - st) < 1e-9) l[1] += len; else a.push([st, len]); return a }, [])
+  const dur = joined.map(([st, len]) => at(st, len))
+  return { abhijit: weekday === 3 ? null : at(rise + 7 * dm, dm), durmuhurtham: dur }
 }
 
 /**

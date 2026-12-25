@@ -2550,3 +2550,4 @@ body.customer-view .spot-memo{display:none}
 .facts.karma-row>:last-child:nth-child(3n+2){grid-column:span 2}
 .spot-more-row .spot-say{flex:1}
 @media (max-width:600px){.spot-chips{grid-template-columns:1fr 1fr}}
+.today-kalam .durm{border-color:#ffb36655}.today-kalam .abhi{border-color:#7fe0a066;background:linear-gradient(160deg,#7fe0a01f,#ffffff06)}
