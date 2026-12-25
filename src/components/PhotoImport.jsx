@@ -227,7 +227,7 @@ export default function PhotoImport({ setForm, onChart, notify }) {
 
   return (
     <details className="photo-import manual-details">
-      <summary>ஜாதகம் / பிறப்பு விவரம் Photo மூலம் (Upload)</summary>
+      <summary>📷 <span className="sum-more">ஜாதகம் / பிறப்பு விவரம் </span>Photo மூலம் <small className="sum-more">(Upload)</small></summary>
       <div className="photo-body">
         <p className="hint">ஜாதக புத்தகம், கணினி ஜாதகம் அல்லது பிறப்புச் சான்றிதழ் Photo. படம் உங்கள் கருவியிலேயே படிக்கப்படும், எங்கும் அனுப்பப்படாது.</p>
         <label className="photo-pick">

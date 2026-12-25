@@ -43,6 +43,8 @@ export default function BirthForm({ form, setForm, onGenerate, busy, notify }) {
       <label className="field-label" htmlFor="bf-place">பிறந்த இடம்</label>
       <PlaceField id="bf-place" form={form} setForm={setForm} notify={notify} />
 
+      <details className="form-settings">
+        <summary>⚙️ அமைப்புகள் <small>{LANGS.find(([v]) => v === form.lang)?.[1] || 'Tamil'} · {AYANAMSAS[aya]?.ta}</small></summary>
       <div className="form-pair">
         <div>
           <label className="field-label" htmlFor="bf-lang">மொழி</label>
@@ -57,6 +59,7 @@ export default function BirthForm({ form, setForm, onGenerate, busy, notify }) {
           </select>
         </div>
       </div>
+      </details>
 
       <div className="generate-row">
         <button type="submit" className="generate" disabled={busy}>{busy ? <><span className="spinner" aria-hidden="true" />கணக்கிடுகிறது…</> : <>ஜாதகத்தை உருவாக்குங்கள் <span aria-hidden="true">→</span></>}</button>

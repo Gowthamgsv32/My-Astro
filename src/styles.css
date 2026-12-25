@@ -2526,3 +2526,18 @@ body.customer-view .spot-memo{display:none}
 .facts-more[open]>summary::before{transform:rotate(90deg)}
 .facts-more[open]>summary{margin-bottom:10px}
 @media print{.facts-more>summary{display:none}.facts-more>.facts{display:grid}}
+/* V2.47 – shorter birth form */
+.form-settings{margin:4px 0 2px;border:1px dashed var(--line,#e3dcef);border-radius:12px;padding:0 12px}
+.form-settings>summary{cursor:pointer;list-style:none;padding:10px 0;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.form-settings>summary::-webkit-details-marker{display:none}
+.form-settings>summary small{font-weight:500;color:var(--muted)}
+.form-settings[open]>summary{border-bottom:1px solid var(--line,#eee);margin-bottom:8px}
+.form-settings .form-pair{margin-bottom:10px}
+.sum-more{font-weight:500;opacity:.75}
+@media (max-width:600px){
+  .birth-card .birth-sub{display:none}
+  .birth-card .field-label{margin-top:8px;margin-bottom:4px}
+  .birth-card .birth-title{margin-bottom:4px}
+  .sum-more{display:none}
+  .manual-details>summary{padding-top:12px!important;padding-bottom:12px!important;min-height:0!important}
+}

@@ -178,7 +178,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
         <BirthForm form={form} setForm={setForm} onGenerate={onGenerate} busy={busy} notify={notify} />
         <PhotoImport setForm={setForm} onChart={setChart} notify={notify} />
         <details className="manual-details">
-          <summary>Manual Planet Entry (கிரக நிலைகளை நேரடியாக உள்ளிட)</summary>
+          <summary>✍️ Manual Planet Entry <small className="sum-more">(கிரக நிலைகளை நேரடியாக உள்ளிட)</small></summary>
           <ManualEntry onChart={setChart} notify={notify} />
         </details>
         <TodayPanchangM lang={lang} onMore={call.onPanchang} />
