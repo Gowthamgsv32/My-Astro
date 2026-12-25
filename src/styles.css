@@ -2582,3 +2582,6 @@ html[data-theme=dark] .karma-tl li.t-g{color:#86efac}
 html[data-theme=dark] .karma-tl li.t-b{color:#fdba74}
 html[data-theme=dark] .rahu-xtra li.ok{color:#86efac}
 html[data-theme=dark] .rahu-xtra li.warn,html[data-theme=dark] .eclipse-mine{color:#fdba74}
+.karma-qa select{width:100%;max-width:420px;margin:6px 0;padding:8px;font-size:15px}
+.karma-tl p.t-g,.karma-tl li.t-g{color:#166534}
+.karma-tl li.t-b{color:#9a3412}
