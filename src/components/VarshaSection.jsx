@@ -43,12 +43,13 @@ export default function VarshaSection({ chart, place }) {
           <div>
             <h4>பஞ்சாதிகாரிகள் <span className="nt-lock">🔒 ஜோதிடருக்கு மட்டும்</span></h4>
             <table className="mini-table astro-only"><thead><tr><td>அதிகாரி</td><td>கிரகம்</td><td>இடம்</td><td title="வருஷ லக்னப் பார்வை">பார்வை</td></tr></thead><tbody>
-              {r.off.map((o) => <tr key={o.role} className={o.p === r.lord ? 'hl' : ''}><td>{o.role}</td><td>{TA[o.p]}</td><td>{o.house}-ல்</td><td>{o.aspects ? '✓' : '—'}</td></tr>)}
+              {r.off.map((o) => <tr key={o.role} className={o.p === r.lord ? 'hl' : ''}><td>{o.role}</td><td>{TA[o.p]}</td><td>{o.house}-ல்</td><td>{o.aspect === 'f' ? 'நட்பு ✓' : o.aspect === 'e' ? 'பகை' : '—'}</td></tr>)}
             </tbody></table>
-            <p className="hint astro-only">ஆண்டு அதிபதி: வருஷ லக்னத்தைப் பார்க்கும் அதிகாரிகளில் அதிக பலம் (உச்சம் / ஆட்சி / நட்பு + கேந்திர-திரிகோணம்) பெற்றவர்; சந்திரன் தவிர. எளிய கணிப்பு.</p>
-            <h4>முத்த தசை (360 நாள் விம்சோத்தரி)</h4>
+            <p className="hint astro-only">ஆண்டு அதிபதி: வருஷ லக்னத்தை நட்புப் பார்வை (3, 5, 9, 11) பார்க்கும் அதிகாரி முதலில், இல்லையெனில் பகைப் பார்வை (1, 4, 7, 10); பலர் இருந்தால் அதிக பலம் (உச்சம் / ஆட்சி / நட்பு + கேந்திரம்) பெற்றவர்; சந்திரன் தவிர. பஞ்சவர்கீய பலம் சேர்க்காத எளிய கணிப்பு.</p>
+            {!r.day && r.chart.ascSign >= 9 && <p className="hint astro-only">கவனம்: இரவு வருஷப் பிறப்பில் மகரம் / கும்பம் / மீனம் லக்னத்துக்கு த்ரிராசிபதி நூல்களில் வேறுபடுகிறது (இங்கே சந்திரன் / புதன் / செவ்வாய்; சில மென்பொருள்கள் பகல் அதிபதியையே – செவ்வாய் / குரு / சந்திரன் – எடுக்கின்றன).</p>}
+            <h4>முத்த தசை (360 நாள் விம்சோத்தரி – பிறப்பு இருப்பு விகிதத்துடன்)</h4>
             <table className="mini-table"><tbody>
-              {r.mudda.map((m) => <tr key={m.p} className={m === curM ? 'hl' : ''}><td>{TA[m.p]}</td><td>{d(m.start)} – {d(m.end)}</td></tr>)}
+              {r.mudda.map((m) => <tr key={m.p + m.start} className={m === curM ? 'hl' : ''}><td>{TA[m.p]}{m.part === 'balance' ? ' (இருப்பு)' : m.part === 'rest' ? ' (மீதி)' : ''}</td><td>{d(m.start)} – {d(m.end)}</td></tr>)}
             </tbody></table>
             {curM && <p className="hint">இப்போது {TA[curM.p]} முத்த தசை – அந்தக் கிரகம் வருஷ ஜாதகத்தில் {(r.chart.positions[curM.p].sign - r.chart.ascSign + 12) % 12 + 1}-ம் இடம்: {LORD_HOUSE[(r.chart.positions[curM.p].sign - r.chart.ascSign + 12) % 12 + 1]}.</p>}
           </div>

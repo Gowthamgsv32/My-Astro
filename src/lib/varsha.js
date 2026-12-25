@@ -42,7 +42,8 @@ function strength(p, ch) {
   v += [1, 4, 7, 10].includes(h) ? 2 : [5, 9].includes(h) ? 1 : [6, 8, 12].includes(h) ? -2 : 0
   return v
 }
-const aspectsLagna = (h) => ![2, 6, 8, 12].includes(h) // தாஜிகப் பார்வை: 2, 6, 8, 12 தவிர
+// தாஜிகப் பார்வை: நட்பு (3, 5, 9, 11) / பகை (1, 4, 7, 10); 2, 6, 8, 12 பார்வை இல்லை
+const aspectKind = (h) => ([3, 5, 9, 11].includes(h) ? 'f' : [1, 4, 7, 10].includes(h) ? 'e' : null)
 
 function localParts(date, tz) {
   const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -69,18 +70,24 @@ export async function varshaphal(chart, place, age = null) {
     ['வருஷ லக்னாதிபதி', SIGN_LORDS[asc]],
     ['த்ரிராசிபதி', (day ? TRI_DAY : TRI_NIGHT)[asc]],
     [day ? 'தினபதி (சூரிய ராசி அதிபதி)' : 'ராத்திரிபதி (சந்திர ராசி அதிபதி)', SIGN_LORDS[v.positions[day ? 'Sun' : 'Moon'].sign]],
-  ].map(([role, p]) => ({ role, p, house: H(p), score: strength(p, v), aspects: aspectsLagna(H(p)) }))
+  ].map(([role, p]) => ({ role, p, house: H(p), score: strength(p, v), aspect: aspectKind(H(p)), aspects: !!aspectKind(H(p)) }))
   const pool = off.filter((o) => o.p !== 'Moon')
-  const pick = [...(pool.some((o) => o.aspects) ? pool.filter((o) => o.aspects) : pool)].sort((x, y) => y.score - x.score)[0]
+  // நட்புப் பார்வை உள்ளவர் முதலில், இல்லையெனில் பகைப் பார்வை, இல்லையெனில் அனைவரும்; அதில் அதிக பலம்
+  const tier = ['f', 'e'].map((k) => pool.filter((o) => o.aspect === k)).find((x) => x.length) || pool
+  const pick = [...tier].sort((x, y) => y.score - x.score)[0]
   // முத்த தசை
   const nak = Math.floor(chart.positions.Moon.longitude / (360 / 27)) + 1
   const first = MUDDA_FROM[mod(nak + a - 2, 9)]
   const i0 = MUDDA.findIndex(([p]) => p === first)
+  // முதல் தசைக்கு பிறப்பு நட்சத்திர இருப்பு விகிதம்; மீதி ஆண்டு இறுதியில் அதே கிரகத்துக்கு
+  const span = 360 / 27, left = 1 - (chart.positions.Moon.longitude % span) / span
+  const DAY = 86400000 * (365.2564 / 360)
   let t = at.getTime()
-  const mudda = Array.from({ length: 9 }, (_, k) => {
+  const mudda = Array.from({ length: 10 }, (_, k) => {
     const [p, d] = MUDDA[(i0 + k) % 9]
-    const s = t; t += d * 86400000 * (365.2564 / 360)
-    return { p, start: new Date(s).toISOString(), end: new Date(t).toISOString() }
-  })
+    const len = k === 0 ? d * left : k === 9 ? d * (1 - left) : d
+    const s = t; t += len * DAY
+    return { p, start: new Date(s).toISOString(), end: new Date(t).toISOString(), part: k === 0 ? 'balance' : k === 9 ? 'rest' : null }
+  }).filter((m) => m.end > m.start)
   return { age: a, at: at.toISOString(), local: lp, chart: v, day, muntha, munthaHouse: mod(muntha - asc) + 1, off, lord: pick?.p, lordHouse: pick?.house, mudda }
 }
