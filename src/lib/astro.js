@@ -555,3 +555,17 @@ export async function strengthInputs(chart) {
   const sunSign = Math.floor(sunAt(jd) / 30)
   return { decl, T, varshaWd: wd(ingress(0)), maasaWd: wd(ingress(sunSign * 30)) }
 }
+
+/** வருஷப் பிறப்பு: சூரியன் ஜனன சூரிய பாகைக்கு (சாயன அல்ல, நிரயன) மீண்டும் வரும் நேரம், `near` அருகில். */
+export async function sunReturn(natalSunLon, near) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  let jd = swe.dateToJulianDay(near)
+  for (let i = 0; i < 12; i++) {
+    const s = sidereal(jd, Planet.Sun)
+    const diff = ((natalSunLon - s.longitude + 540) % 360) - 180
+    if (Math.abs(diff) < 1e-6) break
+    jd += diff / (s.speed || 0.9856)
+  }
+  return new Date((jd - 2440587.5) * 86400000)
+}

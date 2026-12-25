@@ -21,6 +21,7 @@ import KarakaPalanSection from './KarakaPalanSection.jsx'
 import KarakaLinkSection from './KarakaLinkSection.jsx'
 import GirivalamSection from './GirivalamSection.jsx'
 import NutpamSection from './NutpamSection.jsx'
+import VarshaSection from './VarshaSection.jsx'
 import AngaSection from './AngaSection.jsx'
 import KalachakraSection from './KalachakraSection.jsx'
 import NumerologySection from './NumerologySection.jsx'
@@ -148,6 +149,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <KpSection chart={chart} lang={lang} />
           <AstroTipsSection chart={chart} />
           <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
+          {chart.utc && Number.isInteger(chart.ascSign) && <VarshaSection key={'vr-' + chart.utc} chart={chart} place={form?.place} />}
           <KarakaSection chart={chart} lang={lang} />
           <KarakaPalanSection chart={chart} lang={lang} />
           {Number.isInteger(chart.ascSign) && <KarakaLinkSection key={'kl-' + (chart.utc || 'manual')} chart={chart} />}
