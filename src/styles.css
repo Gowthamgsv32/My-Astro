@@ -2541,3 +2541,12 @@ body.customer-view .spot-memo{display:none}
   .sum-more{display:none}
   .manual-details>summary{padding-top:12px!important;padding-bottom:12px!important;min-height:0!important}
 }
+/* V2.48 – fill the space, chips open their section */
+.spot-chips{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.spot-chip{font:inherit;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.spot-chip:hover,.spot-chip:focus-visible{transform:translateY(-1px);box-shadow:0 6px 16px -10px #3b2a8a88;border-color:#c9b8ef}
+.spot-chip small i{font-style:normal;opacity:.6}
+.facts.karma-row>:last-child:nth-child(3n+1){grid-column:1/-1}
+.facts.karma-row>:last-child:nth-child(3n+2){grid-column:span 2}
+.spot-more-row .spot-say{flex:1}
+@media (max-width:600px){.spot-chips{grid-template-columns:1fr 1fr}}

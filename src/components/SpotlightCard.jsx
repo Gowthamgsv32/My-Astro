@@ -31,6 +31,13 @@ export default function SpotlightCard({ chart, lang, onOpen, customer, onSpot })
   const tr = useLiveTransit(true)
   const mars = useMemo(() => computeDoshas(chart).find((d) => d.id === 'chevvai'), [chart])
   if (!angas.length) return null
+  const tara = tr?.positions?.Moon ? taraToday(chart.panchang.nakshatra, tr.positions.Moon.longitude) : null
+  const chips = [
+    q?.luck && { id: 'luck', sec: 'sec-num', label: '🍀 அதிர்ஷ்டம்', value: `எண் ${q.luck.num} · ${q.luck.colour} · ${q.luck.day}` },
+    { id: 'gana', sec: 'sec-basic', label: '👥 கணம் & ரஜ்ஜு', value: `${GANA_TA[GANA[chart.panchang.nakshatra]]} · ${RAJJU_TA[RAJJU[chart.panchang.nakshatra]]}` },
+    mars && { id: 'mars', sec: 'sec-dosha', tone: mars.present ? 'warn' : 'ok', label: '🔴 செவ்வாய் தோஷம்', value: mars.present ? (mars.exceptions?.length ? 'உள்ளது (விதிவிலக்கு உண்டு)' : 'உள்ளது') : 'இல்லை' },
+    tara && { id: 'tara', sec: 'sec-gochara', tone: tara.good ? 'ok' : 'warn', label: '📅 இன்றைய தாராபலம்', value: `${tara.name} (${nakshatras[tara.n]}) – ${tara.good ? 'சாதகம்' : 'கவனம்'}` },
+  ].filter(Boolean)
 
   const P = chart.panchang
   const star = q?.nature.find((t) => !t.startsWith('லக்னாதிபதி'))
@@ -86,10 +93,11 @@ export default function SpotlightCard({ chart, lang, onOpen, customer, onSpot })
       {!cid && <p className="spot-memo muted">💾 Save Customer செய்தால் ✓ / ✗ குறிகள் சேமிக்கப்படும்.</p>}
       {cid && !prev && <p className="spot-memo muted">✓ / ✗ குறிகள் {customer.name} பதிவேட்டில் தானாகச் சேமிக்கப்படும்.</p>}
       <div className="spot-chips">
-        {q?.luck && <span className="spot-chip"><small>🍀 அதிர்ஷ்டம்</small><b>எண் {q.luck.num} · {q.luck.colour} · {q.luck.day}</b></span>}
-        <span className="spot-chip"><small>👥 கணம் & ரஜ்ஜு</small><b>{GANA_TA[GANA[P.nakshatra]]} · {RAJJU_TA[RAJJU[P.nakshatra]]}</b></span>
-        {mars && <span className={`spot-chip ${mars.present ? 'warn' : 'ok'}`}><small>🔴 செவ்வாய் தோஷம்</small><b>{mars.present ? (mars.exceptions?.length ? 'உள்ளது (விதிவிலக்கு உண்டு)' : 'உள்ளது') : 'இல்லை'}</b></span>}
-        {tr?.positions?.Moon && (() => { const t = taraToday(P.nakshatra, tr.positions.Moon.longitude); return <span className={`spot-chip ${t.good ? 'ok' : 'warn'}`}><small>📅 இன்றைய தாராபலம்</small><b>{t.name} ({nakshatras[t.n]}) – {t.good ? 'சாதகம்' : 'கவனம்'}</b></span> })()}
+        {chips.map((c) => (
+          <button key={c.id} type="button" className={`spot-chip${c.tone ? ' ' + c.tone : ''}`} onClick={() => onOpen(c.sec)} title="விவரம் பார்க்க">
+            <small>{c.label} <i aria-hidden="true">›</i></small><b>{c.value}</b>
+          </button>
+        ))}
       </div>
       <div className="spot-angas">{angas.map((x) => card(x, true))}</div>
       {more.length > 0 && <div className="spot-more-row">{more.map((x) => card(x, false))}</div>}
