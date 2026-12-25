@@ -2551,3 +2551,6 @@ body.customer-view .spot-memo{display:none}
 .spot-more-row .spot-say{flex:1}
 @media (max-width:600px){.spot-chips{grid-template-columns:1fr 1fr}}
 .today-kalam .durm{border-color:#ffb36655}.today-kalam .abhi{border-color:#7fe0a066;background:linear-gradient(160deg,#7fe0a01f,#ffffff06)}
+.suya-2nd{display:block;margin-top:4px;padding:6px 10px;border-left:3px solid #c9b8ef;background:#f7f3ff;border-radius:0 8px 8px 0;font-size:.94em}
+.suya-2nd i{font-style:normal;font-weight:700;color:var(--brand-ink);margin-right:4px}
+.suya-2nd.t-g{border-left-color:#3fae6a}.suya-2nd.t-b{border-left-color:#e0874a}

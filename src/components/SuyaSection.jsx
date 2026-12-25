@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import { SUYA_NOTE, SUYA_REMEDY, SUYA_SOURCE, suyaPalan } from '../lib/suyaPalan.js'
+import { HOUSE_PALAN2, HP2_NOTE, HP2_SOURCE } from '../lib/housePalan2.js'
 import { PARIKARA_NOTE, PARIKARA_SOURCE, parikaraGuide } from '../lib/parikaraGuide.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 import { SPEECH_NOTE, SPEECH_SOURCE, speechStyle } from '../lib/speechStyle.js'
@@ -79,8 +80,9 @@ export default function SuyaSection({ chart }) {
       <div id="suya-natal" className="gp-box">
         <h3>ஜனன கிரகங்கள் – லக்னத்திலிருந்து பாவ பலன்</h3>
         <ul className="suya-natal">
-          {sp.natal.map((x) => <li key={x.p}><b>{N(x.p)} – {HOUSE[x.h - 1]}{x.h > 1 ? '-ம் வீடு' : ''}:</b> {x.text}</li>)}
+          {sp.natal.map((x) => { const t = HOUSE_PALAN2[x.p]?.[x.h]; return <li key={x.p}><b>{N(x.p)} – {HOUSE[x.h - 1]}{x.h > 1 ? '-ம் வீடு' : ''}:</b> {x.text}{t && <span className={`suya-2nd t-${t[0]}`}><i>இரண்டாம் கருத்து:</i> {t[1]}</span>}</li> })}
         </ul>
+        <p className="hint">“இரண்டாம் கருத்து”: {HP2_SOURCE} – {HP2_NOTE}</p>
       </div>
 
       <div id="suya-lagna" className="gp-box">
