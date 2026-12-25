@@ -14,6 +14,8 @@ const WD = ['ஞாயிறு', 'திங்கள்', 'செவ்வா�
 const Lock = () => <span className="nt-lock">🔒 ஜோதிடருக்கு மட்டும்</span>
 
 /** ஜாதக நுட்பங்கள் & பரிகாரங்கள்: 7-ம் பாவம், உடன்பிறப்பு, தோஷம், பாதகாதிபதி, ஹோமம், மாந்தி, கோச்சாரப் பரிகாரம். */
+import SutchumamCard from './SutchumamCard.jsx'
+
 export default function NutpamSection({ chart }) {
   const transit = useLiveTransit(true)
   const per = chart.dasa ? currentPeriod(chart.dasa) : null
@@ -31,6 +33,7 @@ export default function NutpamSection({ chart }) {
 
       <LagnaYogaCard chart={chart} />
       <BirthdayCard chart={chart} transit={transit} />
+      <SutchumamCard chart={chart} transit={transit} />
 
       <details id="nt-seventh" className="nt-card" open>
         <summary><b>💍 7-ம் பாவ நுட்பம்</b> – 7-ம் அதிபதி {TA[n.L7]}</summary>

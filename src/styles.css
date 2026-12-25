@@ -2585,3 +2585,10 @@ html[data-theme=dark] .rahu-xtra li.warn,html[data-theme=dark] .eclipse-mine{col
 .karma-qa select{width:100%;max-width:420px;margin:6px 0;padding:8px;font-size:15px}
 .karma-tl p.t-g,.karma-tl li.t-g{color:#166534}
 .karma-tl li.t-b{color:#9a3412}
+.su-list{padding-left:18px}
+.su-list li{margin:6px 0;line-height:1.55}
+.su-list li.t-g,.su-clock .t-g{color:#166534}
+.su-list li.t-b,.su-clock .t-b{color:#9a3412}
+.su-clock{margin:8px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
+html[data-theme=dark] .su-list li.t-g,html[data-theme=dark] .su-clock .t-g{color:#86efac}
+html[data-theme=dark] .su-list li.t-b,html[data-theme=dark] .su-clock .t-b{color:#fdba74}
