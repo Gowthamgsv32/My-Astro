@@ -2566,3 +2566,19 @@ body.customer-view .spot-memo{display:none}
 .varsha-grid .mini-table{table-layout:fixed;max-width:100%}.varsha-grid .mini-table td{overflow-wrap:break-word;white-space:normal}.varsha-grid .mini-table td:first-child{width:36%}
 .mini-table{min-width:0}
 .ashtakoota>summary{cursor:pointer;list-style:none}.ashtakoota>summary::-webkit-details-marker{display:none}.ashtakoota{margin-top:14px}
+.rahu-xtra li.warn{color:#9a3412}
+.rahu-xtra li.ok{color:#166534}
+.eclipse-list{padding-left:18px}
+.eclipse-list li{margin:8px 0}
+.eclipse-mine{color:#b91c1c;font-weight:600}
+.karma-tl .nt-card{margin:10px 0}
+.karma-tl-list{padding-left:18px}
+.karma-tl-list li,.karma-tl li{margin:6px 0;line-height:1.5}
+.karma-tl li.t-g{color:#166534}
+.karma-tl li.t-b{color:#9a3412}
+.karma-tl li.now{background:#fff7d6;border-radius:6px;padding:2px 6px;font-weight:600}
+html[data-theme=dark] .karma-tl li.now{background:#3a2f0a}
+html[data-theme=dark] .karma-tl li.t-g{color:#86efac}
+html[data-theme=dark] .karma-tl li.t-b{color:#fdba74}
+html[data-theme=dark] .rahu-xtra li.ok{color:#86efac}
+html[data-theme=dark] .rahu-xtra li.warn,html[data-theme=dark] .eclipse-mine{color:#fdba74}

@@ -3,6 +3,7 @@ import { tithiLabel } from './BasicDetails.jsx'
 import NithyaDeviCard from './NithyaDeviCard.jsx'
 import KarmaAxisCard from './KarmaAxisCard.jsx'
 import TarpanamDays from './TarpanamDays.jsx'
+import KarmaTimeline from './KarmaTimeline.jsx'
 import { panchangOnDate } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { fmtDate, nakName, pick, planetName, signName } from '../lib/i18n.js'
@@ -68,6 +69,8 @@ export default function KarmaSection({ chart, lang }) {
           </details>
         )
       })()}
+
+      {!en && chart.dasa && <KarmaTimeline chart={chart} k={k} />}
 
       <div id="k-mudakku" className="palan-card bad">
         <h3>{en ? 'Mudakku (past-birth block)' : 'முடக்கு'} {pg(PG.mudakku)}</h3>

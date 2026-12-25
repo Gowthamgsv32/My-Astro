@@ -569,3 +569,114 @@ export async function sunReturn(natalSunLon, near) {
   }
   return new Date((jd - 2440587.5) * 86400000)
 }
+
+/**
+ * Upcoming eclipses (சூரிய / சந்திர கிரகணம்) from `from`, `count` of them, time order.
+ * Each: { kind 'solar'|'lunar', type 'total'|'annular'|'hybrid'|'partial'|'penumbral', max, begin, end (ISO, global),
+ *   sign, nakshatra (the Sun's star for solar, the Moon's for lunar), node 'Rahu'|'Ketu' (the node nearest the
+ *   eclipsed body), local: { visible, begin, max, end } at `loc` }.
+ */
+export async function upcomingEclipses({ lat = 13.0827, lon = 80.2707 } = {}, from = new Date(), count = 6) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const place = { longitude: lon, latitude: lat, altitude: 0 }
+  const iso = (j) => (j > 1e6 ? jdToIso(j) : null)
+  const out = []
+  let js = swe.dateToJulianDay(from), jl = js
+  while (out.length < count) {
+    const s = swe.findNextSolarEclipse(js), l = swe.findNextLunarEclipse(jl)
+    const solar = s.maximum < l.maximum
+    const e = solar ? s : l
+    if (solar) js = s.maximum + 1; else jl = l.maximum + 1
+    const body = sidereal(e.maximum, solar ? Planet.Sun : Planet.Moon).longitude
+    const rahu = sidereal(e.maximum, LunarPoint.MeanNode).longitude
+    const nearRahu = Math.abs(((body - rahu + 540) % 360) - 180) < 90
+    const type = solar ? (e.isHybrid() ? 'hybrid' : e.isTotal() ? 'total' : e.isAnnular() ? 'annular' : 'partial')
+      : (e.isTotal() ? 'total' : e.isPartial() ? 'partial' : 'penumbral')
+    let local = { visible: false }
+    try {
+      const L = solar ? swe.findNextSolarEclipseAt(e.maximum - 1, place) : swe.findNextLunarEclipseAt(e.maximum - 1, place)
+      if (Math.abs(L.maximum - e.maximum) < 0.5 && L.isVisible()) {
+        local = solar
+          ? { visible: true, begin: iso(L.firstContact), max: iso(L.maximum), end: iso(L.fourthContact), rise: iso(L.sunrise), set: iso(L.sunset) }
+          : { visible: true, begin: iso(L.partialBegin || L.penumbralBegin), max: iso(L.maximum), end: iso(L.partialEnd || L.penumbralEnd || e.partialEnd || e.penumbralEnd), rise: iso(L.moonrise), set: iso(L.moonset) }
+      }
+    } catch { /* not visible from here */ }
+    out.push({
+      kind: solar ? 'solar' : 'lunar', type, max: iso(e.maximum),
+      begin: iso(solar ? e.partialBegin : (e.partialBegin || e.penumbralBegin)), end: iso(solar ? e.partialEnd : (e.partialEnd || e.penumbralEnd)),
+      lon: body, sign: Math.floor(body / 30), nakshatra: Math.floor(body / NAK_SPAN) % 27, node: nearRahu ? 'Rahu' : 'Ketu', local,
+    })
+  }
+  return out
+}
+
+/**
+ * Rahu (mean node) through the stars: the star it stands in on `dateStr` and the next `count` stars,
+ * each { nakshatra, start, end } (ISO dates), plus the days when Rahu or Ketu stands exactly on each of
+ * `targets` ({ key, lon }) within `years` – [{ key, node, date }].
+ */
+export async function rahuStarsAndHits(dateStr, count = 4, targets = [], years = 3) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd0 = swe.dateToJulianDay(new Date(dateStr + 'T12:00:00Z'))
+  const lon = (jd) => sidereal(jd, LunarPoint.MeanNode).longitude
+  const nak = (jd) => Math.floor(lon(jd) / NAK_SPAN) % 27
+  const day = (jd) => jdToIso(jd).slice(0, 10)
+  const back = (j) => -nak(-j)
+  const s0 = nextChange(back, -jd0, 20, 400)
+  const stars = []
+  let start = s0 == null ? jd0 : -s0, at = jd0
+  for (let i = 0; i <= count; i++) {
+    const n = nak(at), end = nextChange(nak, at, 20, 400)
+    stars.push({ nakshatra: n, start: day(start), end: end ? day(end) : null })
+    if (!end) break
+    start = end; at = end + 0.5
+  }
+  // exact crossings: the node moves ~ -0.053°/day, so step 10 days and bisect sign changes of the gap
+  const hits = []
+  const gap = (jd, t) => ((lon(jd) - t + 540) % 360) - 180
+  for (const { key, lon: L } of targets) {
+    for (const [node, t] of [['Rahu', L], ['Ketu', (L + 180) % 360]]) {
+      let a = jd0
+      for (let b = jd0 + 10; b <= jd0 + years * 365.25; a = b, b += 10) {
+        const ga = gap(a, t), gb = gap(b, t)
+        if (Math.sign(ga) !== Math.sign(gb) && Math.abs(ga - gb) < 5) {
+          let x = a, y = b
+          for (let i = 0; i < 30; i++) { const m = (x + y) / 2; if (Math.sign(gap(m, t)) === Math.sign(ga)) x = m; else y = m }
+          hits.push({ key, node, date: day(y) })
+        }
+      }
+    }
+  }
+  hits.sort((p, q) => p.date.localeCompare(q.date))
+  return { stars, hits }
+}
+
+/**
+ * Days when transit `planets` stand exactly on each of `targets` ({ key, lon }) within `years` from `dateStr`
+ * (retrograde loops give up to three crossings) – [{ planet, key, date }], in date order.
+ */
+export async function transitHits(dateStr, planets, targets, years = 3) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd0 = swe.dateToJulianDay(new Date(dateStr + 'T12:00:00Z'))
+  const out = []
+  for (const pl of planets) {
+    const lon = (jd) => sidereal(jd, BODIES[pl]).longitude
+    for (const { key, lon: t } of targets) {
+      const gap = (jd) => ((lon(jd) - t + 540) % 360) - 180
+      let a = jd0, ga = gap(a)
+      for (let b = jd0 + 4; b <= jd0 + years * 365.25; b += 4) {
+        const gb = gap(b)
+        if (Math.sign(ga) !== Math.sign(gb) && Math.abs(ga - gb) < 20) {
+          let x = a, y = b
+          for (let i = 0; i < 30; i++) { const m = (x + y) / 2; if (Math.sign(gap(m)) === Math.sign(ga)) x = m; else y = m }
+          out.push({ planet: pl, key, date: jdToIso(y).slice(0, 10) })
+        }
+        a = b; ga = gb
+      }
+    }
+  }
+  return out.sort((p, q) => p.date.localeCompare(q.date))
+}

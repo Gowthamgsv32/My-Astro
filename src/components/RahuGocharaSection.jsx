@@ -8,6 +8,7 @@ import {
 import { conditionalRules, extraRules } from '../lib/rahuExtra.js'
 import { currentPeriod } from '../lib/dasa.js'
 import RahuKetuDialogue from './RahuKetuDialogue.jsx'
+import RahuMoreCards from './RahuMoreCards.jsx'
 import { ageStage, byAge, headlineFor, suitsAge } from '../lib/ageFilter.js'
 
 const today = () => {
@@ -161,6 +162,8 @@ export default function RahuGocharaSection({ chart, lang, children }) {
               {mars8 && <RahuCard title={`ஜனன செவ்வாயின் 8-ம் பார்வை – ${mars8}-ம் பாவம்`} sub={`அந்த பாவத்தின் மறைந்த விஷயம் / கடந்தகால அனுபவம் • பக்கம் ${MARS8_PAGE}`} items={MARS_8TH[mars8]} age={A} lang={lang} />}
             </div>
           )}
+
+          {chart.utc && <RahuMoreCards chart={chart} date={date} />}
 
           <div className="rahu-prasna">
             <h3>{en ? 'No horoscope? Ask a number 1–12' : 'ஜாதகம் இல்லையா? 1 முதல் 12-க்குள் ஒரு எண் கேளுங்கள்'}</h3>
