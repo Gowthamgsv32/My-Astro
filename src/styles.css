@@ -2519,3 +2519,10 @@ body.customer-view .spot-memo{display:none}
 @media (max-width:600px){.spot-banner{grid-template-columns:1fr 1fr}.spot-banner .spot-who{grid-column:1/-1}}
 @media print{.spot-banner{box-shadow:none}}
 @media (max-width:600px){.spot-chips{display:grid;grid-template-columns:1fr 1fr}.spot-chip b{font-size:12.5px}}
+.facts-more{margin-top:10px}
+.facts-more>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-weight:700;font-size:13.5px}
+.facts-more>summary::-webkit-details-marker{display:none}
+.facts-more>summary::before{content:'▸';transition:transform .2s}
+.facts-more[open]>summary::before{transform:rotate(90deg)}
+.facts-more[open]>summary{margin-bottom:10px}
+@media print{.facts-more>summary{display:none}.facts-more>.facts{display:grid}}

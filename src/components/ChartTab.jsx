@@ -111,7 +111,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           )}
           {openSec && view === 'popup' && <PopNav chart={chart} lang={lang} cur={openSec} />}
           <QuickReadingSection chart={chart} name={heroName} lang={lang} />
-          <ProblemSolverSection chart={chart} name={heroName} customer={customer} onAddNote={call.onAddNote} />
+          <ProblemSolverSection chart={chart} customer={customer} onAddNote={call.onAddNote} />
           <AllPalanSection chart={chart} />
           <CommonPointsSection key={'cm-' + (chart.utc || 'manual')} chart={chart} />
           <GoldenSection chart={chart} />
@@ -244,9 +244,12 @@ function ResultHero({ chart, name, lang, onSave }) {
         {facts.map(([k, v, tone, sec, anc]) => <FactLink key={k} k={k} v={v} tone={tone} sec={sec} anchor={anc} />)}
       </div>
       {karmaFacts.length > 0 && (
-        <div className="facts karma-row" aria-label={en ? 'Karma summary' : 'கர்மா சுருக்கம்'}>
-          {karmaFacts.map(([key, v, tone, sec, anc]) => <FactLink key={key} k={key} v={v} tone={tone} sec={sec} anchor={anc} />)}
-        </div>
+        <details className="facts-more" open={typeof window !== 'undefined' && window.innerWidth > 700}>
+          <summary>{en ? `Karma summary (${karmaFacts.length})` : `கர்மா சுருக்கம் (${karmaFacts.length}) – முடக்கு, யோகி, வைநாசிகம்…`}</summary>
+          <div className="facts karma-row" aria-label={en ? 'Karma summary' : 'கர்மா சுருக்கம்'}>
+            {karmaFacts.map(([key, v, tone, sec, anc]) => <FactLink key={key} k={key} v={v} tone={tone} sec={sec} anchor={anc} />)}
+          </div>
+        </details>
       )}
     </div>
   )
