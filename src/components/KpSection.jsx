@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import KpEventsCard from './KpEventsCard.jsx'
+import KpRulingCard from './KpRulingCard.jsx'
 import { KP_NAME, KP_RULES, KP_TABLE_NAME, dms, kpReading, kpTable } from '../lib/kpSub.js'
 
 const STATUS = { exalt: 'உச்சம்', debil: 'நீசம்', own: 'ஆட்சி' }
@@ -22,6 +23,7 @@ export default function KpSection({ chart, lang }) {
     <section id="sec-kp" className="result-block kp">
       <h2 className="result-title">{en ? 'KP Sub lords' : 'உப நட்சத்திராதிபதி (கே.பி.)'}</h2>
       <p className="hint">நட்சத்திராதிபதி – வேலைக்குப் பொறுப்பாளி; <b>உப நட்சத்திராதிபதி – அந்த வேலையைச் செய்பவர்</b>; உப உப – உறுதுணை. ({KP_NAME} பக். 2)</p>
+      <KpRulingCard lang={lang} />
       <div className="table-scroll">
         <table className="karma-table kp-table">
           <thead><tr><th>கிரகம்</th><th>ராசி · பாகை</th><th>நட்சத்திரம்</th><th>நட்சத்திராதிபதி</th><th>உப நட்சத்திராதிபதி</th><th>உப உப</th></tr></thead>

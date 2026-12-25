@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { calculateChart, nakshatras, names, signs } from '../lib/astro.js'
 import { computeDoshas } from '../lib/dosha.js'
 import { AVERAGE, BAD, GOOD, computePorutham, rasiOf } from '../lib/porutham.js'
+import { KOOTA, VASHYA_TA, YONI_TA as AK_YONI, ashtakoota } from '../lib/ashtakoota.js'
 import { starsForName } from '../lib/nameStar.js'
 import { NADI_MARRIAGE_NOTE, nadiPairRules, nadiStarRules } from '../lib/nadiMarriage.js'
 import { ClearableInput, DateSelects, PlaceField, TimeSelects, birthDateTime, formFieldsFrom, placeFromItem } from './fields.jsx'
@@ -180,6 +181,31 @@ const RANK = { bad: 0, note: 1, good: 2 }
 const TONE = { bad: 'none', note: 'madhyamam', good: 'uttamam' }
 
 /** பஞ்ச அம்ச நாடி விதிகள்: star rules always, chart rules when both birth details are given. */
+/** வட இந்திய 36 குண (அஷ்டகூட) பொருத்தம் – ஒப்பீட்டுக்கு. */
+function AshtakootaBlock({ result }) {
+  const m = (p) => ({ nakshatra: p.nakshatra, pada: p.pada, rasi: p.rasi, moon: p.chart?.positions?.Moon?.longitude })
+  const a = ashtakoota(m(result.boy), m(result.girl))
+  return (
+    <details className="ashtakoota" open>
+      <summary><h2 className="result-title">36 குண பொருத்தம் (அஷ்டகூட – வட இந்திய முறை)</h2></summary>
+      <div className={`porutham-score ${a.verdict[0]}`}><strong>{a.total} / 36</strong><span>{a.verdict[1]}</span></div>
+      <table className="porutham-table">
+        <thead><tr><th>கூடம்</th><th>மதிப்பெண்</th><th>எதைக் காட்டும்</th></tr></thead>
+        <tbody>
+          {KOOTA.map(([id, name, max, use]) => (
+            <tr key={id} className={a.s[id] === max ? GOOD : a.s[id] === 0 ? BAD : AVERAGE}>
+              <td><b>{name}</b></td><td>{a.s[id]} / {max}</td>
+              <td>{use}{id === 'yoni' && ` – ${AK_YONI[a.yoni[0]]} · ${AK_YONI[a.yoni[1]]}`}{id === 'vashya' && ` – ${VASHYA_TA[a.vashya[0]]} · ${VASHYA_TA[a.vashya[1]]}`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {a.notes.length > 0 && <ul className="nt-list">{a.notes.map((x) => <li key={x} className="nt-warn">{x}</li>)}</ul>}
+      <p className="hint">AstroTalk போன்ற தளங்களில் வட இந்திய வாடிக்கையாளர்கள் கேட்கும் முறை. 18-க்கு மேல் ஏற்கத்தக்கது, 28-க்கு மேல் சிறப்பு. தமிழ் 10 பொருத்தத்துடன் சேர்த்துப் பாருங்கள் (ஆண் · பெண் வரிசை).</p>
+    </details>
+  )
+}
+
 function NadiBlock({ result }) {
   const star = result.nadiStar || [], pair = result.nadiPair
   const list = (l) => [...l].sort((a, b) => RANK[a.tone] - RANK[b.tone])
@@ -286,6 +312,7 @@ export default function PoruthamTab({ hidden, customers, notify }) {
             <p className="porutham-vainasika">⚠️ வைநாசிக எச்சரிக்கை: {vainasikaOf(result.girl.nakshatra) === result.boy.nakshatra ? `மணமகன் நட்சத்திரம் ${nakshatras[result.boy.nakshatra]} – மணமகள் நட்சத்திரத்துக்கு 22-வது` : `மணமகள் நட்சத்திரம் ${nakshatras[result.girl.nakshatra]} – மணமகன் நட்சத்திரத்துக்கு 22-வது`}. {VAINASIKA_MATCH_NOTE}</p>
           )}
           <NadiBlock result={result} />
+          <AshtakootaBlock result={result} />
 
           {result.doshas ? (
             <>

@@ -2565,3 +2565,4 @@ body.customer-view .spot-memo{display:none}
 .mini-table thead td{font-weight:700;color:var(--brand-ink);font-size:.9em}
 .varsha-grid .mini-table{table-layout:fixed;max-width:100%}.varsha-grid .mini-table td{overflow-wrap:break-word;white-space:normal}.varsha-grid .mini-table td:first-child{width:36%}
 .mini-table{min-width:0}
+.ashtakoota>summary{cursor:pointer;list-style:none}.ashtakoota>summary::-webkit-details-marker{display:none}.ashtakoota{margin-top:14px}
