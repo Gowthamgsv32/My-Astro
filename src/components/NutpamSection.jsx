@@ -4,6 +4,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { karmaAnalysis } from '../lib/karma.js'
 import { GENERAL_REMEDY, NT_SOURCE, PLANET_REMEDY, DHOOPAM_DAYS, SIMPLE_TIPS, STAR_DAY_TIPS, STAR_SIDDHAR, TA, nutpam } from '../lib/nutpam.js'
 import { RxAdd } from './RxSection.jsx'
+import { LY_SOURCE, lagnaYoga } from '../lib/lagnaYoga.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 
 const WD = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
@@ -25,6 +26,8 @@ export default function NutpamSection({ chart }) {
     <section id="sec-nutpam" className="result-block nutpam">
       <h2 className="result-title">🔍 ஜாதக நுட்பங்கள் & பரிகாரங்கள்</h2>
       <p className="hint">7-ம் பாவ அனுபவக் குறிப்புகள், உடன்பிறப்பு எண்ணிக்கை, தோஷங்கள், பாதகாதிபதி, ஹோமத் தேர்வு, மாந்தி, கோச்சாரப் பரிகாரம் – இந்த ஜாதகத்துக்குப் பொருந்துவது மட்டும். 🔒 குறியிட்டவை வாடிக்கையாளரிடம் நேரடியாகச் சொல்ல வேண்டாம்.</p>
+
+      <LagnaYogaCard chart={chart} />
 
       <details id="nt-seventh" className="nt-card" open>
         <summary><b>💍 7-ம் பாவ நுட்பம்</b> – 7-ம் அதிபதி {TA[n.L7]}</summary>
@@ -130,5 +133,26 @@ export default function NutpamSection({ chart }) {
 
       <small className="muted">ஆதாரம்: {src}. பரிகாரங்கள் நம்பிக்கை சார்ந்த துணை வழிகள் மட்டுமே; உடல்நலம், சட்டம், பணம் தொடர்பான விஷயங்களுக்கு உரிய நிபுணரை அணுகவும்.</small>
     </section>
+  )
+}
+
+const WHERE = { kt: 'இருவரும் சேர்ந்து கேந்திர / திரிகோணத்தில் (1, 4, 5, 7, 9, 10)', conj: 'இருவரும் சேர்ந்திருந்தால்', lagna: 'லக்னத்தில் இருந்தால்', kt1: 'கேந்திர / திரிகோணத்தில் இருந்தால்' }
+/** லக்னவாரி யோககாரகர்கள் – the chart's lagna only. */
+function LagnaYogaCard({ chart }) {
+  const y = useMemo(() => lagnaYoga(chart), [chart])
+  if (!y) return null
+  const names = (ps) => ps.map((p) => `${TA[p]} (${y.house(p)}-ல்)`).join(', ')
+  return (
+    <details id="nt-lagnayoga" className="nt-card" open>
+      <summary><b>👑 {signs[chart.ascSign]} லக்ன யோககாரகர்கள்</b> – {y.yk.map((p) => TA[p]).join(', ')}</summary>
+      <ul className="nt-list">
+        <li className="nt-good"><b>யோககாரகர்கள்:</b> {names(y.yk)} – இவர்கள் தசை / புத்தியில் நல்ல பலன்.</li>
+        {y.good && <li className="nt-good"><b>நல்ல பலன் தருபவர்:</b> {names(y.good)}</li>}
+        <li className="nt-warn"><b>யோகமில்லாதவர்கள்:</b> {names(y.ny)} – இவர்கள் காலத்தில் கவனம்.</li>
+        {y.note && <li>{y.note}</li>}
+        {y.raja && <li className={y.formed ? 'nt-good' : ''}><b>ராஜயோகச் சேர்க்கை:</b> {y.raja[0].map((p) => TA[p]).join(' + ')} {WHERE[y.raja[1]]} → {y.formed ? '✅ இந்த ஜாதகத்தில் அமைந்துள்ளது.' : 'இந்த ஜாதகத்தில் அமையவில்லை.'}</li>}
+      </ul>
+      <p className="hint">ஆதாரம்: {LY_SOURCE}</p>
+    </details>
   )
 }

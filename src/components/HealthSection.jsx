@@ -86,6 +86,13 @@ export default function HealthSection({ chart }) {
           <ul className="vg-list">{r.combos.map((x) => <li key={x.ps.join()} className="bad"><b>{x.ps.map(N).join(' + ')}</b> ({x.house}-ம் பாவம்): {x.text}</li>)}</ul>
         </div>
       )}
+      {(r.saaram?.length > 0 || r.worship?.length > 0) && (
+        <div className="gp-box">
+          <h3>சாரப்படி உடல் போக்கு (பஞ்ச அம்ச நாடி)</h3>
+          {r.saaram.length > 0 && <ul className="vg-list">{r.saaram.map((x) => <li key={x.p + x.l} className={x.tone}><b>{N(x.p)}</b> {N(x.l)} சாரத்தில் (நட்சத்திரத்தில்): {x.text}</li>)}</ul>}
+          {r.worship.length > 0 && <><h4>🙏 சேர்க்கைக்கு ஏற்ற வழிபாடு</h4><ul className="vg-list">{r.worship.map((x) => <li key={x.ps.join()} className="good"><b>{x.ps.map(N).join(' + ')}</b>: {x.text}</li>)}</ul></>}
+        </div>
+      )}
       {r.treat?.length > 0 && <p className="hl-doc">🌿 நாடி முறைப்படி துணை சிகிச்சை: {r.treat.map(([p, t]) => `${N(p)} 6-ம் இட சம்பந்தம் → ${t}`).join(' · ')} (முக்கிய மருத்துவத்துடன் சேர்த்து, மருத்துவர் ஆலோசனைப்படி).</p>}
 
       <div id="hl-time" className="gp-box">

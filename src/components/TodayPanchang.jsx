@@ -4,6 +4,7 @@ import { nakName, pick, signName } from '../lib/i18n.js'
 import { TAMIL_MONTHS, TAMIL_YEARS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 import { karanaLabel, tithiLabel } from './BasicDetails.jsx'
 import { fmtTime, fmtWhen } from '../lib/when.js'
+import { amirthaWindow } from '../lib/health.js'
 
 const LOC_KEY = 'astro.todayLoc'
 const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
@@ -94,6 +95,7 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
             {kalams.map(([name, k, cls]) => (
               <div key={name} className={`${cls}${k[2] ? ' on' : ''}`}><span>{name}</span><b>{T(k[0])} – {T(k[1])}</b></div>
             ))}
+            {(() => { const a = amirthaWindow(p.nakshatra, p.sunrise); if (!a) return null; const on = Date.now() >= +a.from && Date.now() < +a.to; return <div className={`abhi${on ? ' on' : ''}`} title={`${nakName(lang, p.nakshatra)}: உதயத்திலிருந்து ${a.n[0]}–${a.n[1]} நாழிகை`}><span>💊 அமிர்த நாழிகை (மருந்து)</span><b>{T(a.from.toISOString())} – {T(a.to.toISOString())}</b></div> })()}
             {p.abhijit && <div className={`abhi${p.abhijit[2] ? ' on' : ''}`}><span>✨ அபிஜித் முகூர்த்தம்</span><b>{T(p.abhijit[0])} – {T(p.abhijit[1])}</b></div>}
           </div>
           {onMore && <button type="button" className="today-more" onClick={onMore}>⏱ இன்றைய ஓரை · 🪔 முகூர்த்த நாள் தேடல் →</button>}
