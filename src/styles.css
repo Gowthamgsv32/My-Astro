@@ -2510,3 +2510,12 @@ body.customer-view .spot-memo{display:none}
 .spot-chip b{font-size:13.5px;color:var(--brand-ink)}
 .spot-chip.ok{border-color:#bfe5cd;background:#f3fbf6}
 .spot-chip.warn{border-color:#f3cfa6;background:#fff7ee}
+.spot-banner{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:2px;margin:-4px 0 14px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#4b2a8a,#7b3fa8);color:#fff;box-shadow:0 6px 18px rgba(75,42,138,.18)}
+.spot-banner>div{padding:10px 14px;display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.04);min-width:0}
+.spot-banner small{font-size:11.5px;opacity:.8;font-weight:600}
+.spot-banner b{font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
+.spot-banner .spot-who{background:rgba(255,255,255,.12)}
+.spot-banner .spot-dasa b{color:#ffe08a}
+@media (max-width:600px){.spot-banner{grid-template-columns:1fr 1fr}.spot-banner .spot-who{grid-column:1/-1}}
+@media print{.spot-banner{box-shadow:none}}
+@media (max-width:600px){.spot-chips{display:grid;grid-template-columns:1fr 1fr}.spot-chip b{font-size:12.5px}}

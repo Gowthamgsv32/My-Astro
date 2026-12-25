@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { nakName } from '../lib/i18n.js'
+import { nakName, planetName, signName } from '../lib/i18n.js'
 import { quickReading } from '../lib/quickReading.js'
 import { spotlightAngas, taraToday } from '../lib/spotlight.js'
 import { computeDoshas } from '../lib/dosha.js'
@@ -31,6 +31,12 @@ export default function SpotlightCard({ chart, lang, onOpen, customer, onSpot })
   const tr = useLiveTransit(true)
   const mars = useMemo(() => computeDoshas(chart).find((d) => d.id === 'chevvai'), [chart])
   if (!angas.length) return null
+  const dasaNow = (() => {
+    const t = Date.now()
+    const d = chart.dasa?.dasas?.find((x) => t >= +new Date(x.start) && t < +new Date(x.end))
+    const b = d?.bhuktis?.find((x) => t >= +new Date(x.start) && t < +new Date(x.end))
+    return d && b ? { d: d.lord, b: b.lord } : null
+  })()
 
   const P = chart.panchang
   const star = q?.nature.find((t) => !t.startsWith('லக்னாதிபதி'))
@@ -72,6 +78,13 @@ export default function SpotlightCard({ chart, lang, onOpen, customer, onSpot })
 
   return (
     <section className="spotlight" aria-label="முதல் பார்வை – முக்கியப் புள்ளிகள்">
+      <div className="spot-banner">
+        <div className="spot-who"><small>{customer?.name ? 'வாடிக்கையாளர்' : 'ஜாதகம்'}</small><b>{customer?.name || 'புதிய ஜாதகம்'}</b></div>
+        <div><small>ராசி</small><b>{signName(lang, chart.positions.Moon.sign)}</b></div>
+        <div><small>நட்சத்திரம்</small><b>{nakName(lang, P.nakshatra)} {P.pada + 1}</b></div>
+        <div><small>லக்னம்</small><b>{signName(lang, chart.ascSign)}</b></div>
+        {dasaNow && <div className="spot-dasa"><small>தசை / புத்தி</small><b>{planetName(lang, dasaNow.d)} / {planetName(lang, dasaNow.b)}</b></div>}
+      </div>
       <div className="spot-top">
         <div>
           <p className="spot-eyebrow">✨ வாடிக்கையாளர் அமர்ந்தவுடன் சொல்ல</p>
