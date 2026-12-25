@@ -1,10 +1,12 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { nakshatras, signs } from '../lib/astro.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { karmaAnalysis } from '../lib/karma.js'
 import { GENERAL_REMEDY, NT_SOURCE, PLANET_REMEDY, DHOOPAM_DAYS, SIMPLE_TIPS, STAR_DAY_TIPS, STAR_SIDDHAR, TA, nutpam } from '../lib/nutpam.js'
 import { RxAdd } from './RxSection.jsx'
 import { LY_SOURCE, lagnaYoga } from '../lib/lagnaYoga.js'
+import { bhriguBindu, nextBirthdays } from '../lib/birthdays.js'
+import { TAMIL_MONTHS } from '../lib/tables.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
 
 const WD = ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி']
@@ -28,6 +30,7 @@ export default function NutpamSection({ chart }) {
       <p className="hint">7-ம் பாவ அனுபவக் குறிப்புகள், உடன்பிறப்பு எண்ணிக்கை, தோஷங்கள், பாதகாதிபதி, ஹோமத் தேர்வு, மாந்தி, கோச்சாரப் பரிகாரம் – இந்த ஜாதகத்துக்குப் பொருந்துவது மட்டும். 🔒 குறியிட்டவை வாடிக்கையாளரிடம் நேரடியாகச் சொல்ல வேண்டாம்.</p>
 
       <LagnaYogaCard chart={chart} />
+      <BirthdayCard chart={chart} transit={transit} />
 
       <details id="nt-seventh" className="nt-card" open>
         <summary><b>💍 7-ம் பாவ நுட்பம்</b> – 7-ம் அதிபதி {TA[n.L7]}</summary>
@@ -153,6 +156,40 @@ function LagnaYogaCard({ chart }) {
         {y.raja && <li className={y.formed ? 'nt-good' : ''}><b>ராஜயோகச் சேர்க்கை:</b> {y.raja[0].map((p) => TA[p]).join(' + ')} {WHERE[y.raja[1]]} → {y.formed ? '✅ இந்த ஜாதகத்தில் அமைந்துள்ளது.' : 'இந்த ஜாதகத்தில் அமையவில்லை.'}</li>}
       </ul>
       <p className="hint">ஆதாரம்: {LY_SOURCE}</p>
+    </details>
+  )
+}
+
+const readLoc = () => { try { return JSON.parse(localStorage.getItem('astro.todayLoc')) || null } catch { return null } }
+const CHENNAI = { lat: 13.0827, lon: 80.2707, timeZone: 'Asia/Kolkata', label: 'சென்னை' }
+const fmtDay = (d) => { const [y, m, dd] = d.date.split('-'); return `${+dd}-${+m}-${y} (${WD[d.weekday]})` }
+
+/** ஜென்ம நட்சத்திரப் பிறந்தநாள், திதிப் பிறந்தநாள், பிருகு பிந்து. */
+function BirthdayCard({ chart, transit }) {
+  const [bd, setBd] = useState(null)
+  const loc = useMemo(() => readLoc() || CHENNAI, [])
+  useEffect(() => {
+    let live = true
+    nextBirthdays(chart, loc).then((r) => live && setBd(r)).catch(() => live && setBd(null))
+    return () => { live = false }
+  }, [chart, loc])
+  const bb = useMemo(() => bhriguBindu(chart), [chart])
+  const tp = transit?.positions
+  const onBB = bb && tp ? ['Jupiter', 'Saturn', 'Rahu', 'Ketu'].filter((p) => tp[p]?.sign === bb.sign) : []
+  const list = (xs) => xs.map(fmtDay).join(', ')
+  return (
+    <details id="nt-birthday" className="nt-card" open>
+      <summary><b>🎂 நட்சத்திரப் பிறந்தநாள் & பிருகு பிந்து</b>{bd?.star?.length ? ` – ${fmtDay(bd.star[bd.star.length - 1])}` : ''}</summary>
+      <ul className="nt-list">
+        {bd ? <>
+          <li className="nt-good"><b>ஜென்ம நட்சத்திரப் பிறந்தநாள்</b> ({TAMIL_MONTHS[bd.month][0]} மாதம், {chart.positions.Moon.nakshatra}): {bd.star.length ? list(bd.star) : 'இந்த மாதத்தில் சூரிய உதயத்தில் நட்சத்திரம் இல்லை'}
+            {bd.star.length > 1 && <> – ஒரே மாதத்தில் இரண்டு முறை வந்தால் வழக்கப்படி இரண்டாவது நாள்.</>}</li>
+          {bd.tithi.length > 0 && <li><b>திதிப் பிறந்தநாள்</b> (அதே மாதம், அதே திதி): {list(bd.tithi)}</li>}
+        </> : <li>கணக்கிடுகிறது…</li>}
+        {bb && <li className="astro-only"><b>பிருகு பிந்து</b> (ராகு–சந்திரன் நடுப்புள்ளி): {signs[bb.sign]} {bb.deg.toFixed(1)}°, {nakshatras[bb.nak]} – லக்னத்துக்கு {bb.house}-ம் இடம்.
+          {onBB.length ? <> இப்போது கோசாரத்தில் <b>{onBB.map((p) => TA[p]).join(', ')}</b> இந்த ராசியில் – இந்தக் காலத்தில் முக்கிய நிகழ்வுகள் தூண்டப்படலாம்.</> : <> குரு அல்லது சனி இந்த ராசியைக் கடக்கும் காலம் முக்கிய நிகழ்வுகளைத் தூண்டும்.</>} <Lock /></li>}
+      </ul>
+      <p className="hint">சூரிய உதய நேர நட்சத்திரம் / திதி – {loc.label || 'சேமித்த ஊர்'} கணக்கு (இன்றைய பஞ்சாங்க ஊர் மாற்றினால் அதுவே எடுக்கப்படும்).</p>
     </details>
   )
 }
