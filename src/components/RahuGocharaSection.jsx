@@ -9,6 +9,7 @@ import { conditionalRules, extraRules } from '../lib/rahuExtra.js'
 import { currentPeriod } from '../lib/dasa.js'
 import RahuKetuDialogue from './RahuKetuDialogue.jsx'
 import RahuMoreCards from './RahuMoreCards.jsx'
+import RahuVmkCard from './RahuVmkCard.jsx'
 import { ageStage, byAge, headlineFor, suitsAge } from '../lib/ageFilter.js'
 
 const today = () => {
@@ -163,6 +164,7 @@ export default function RahuGocharaSection({ chart, lang, children }) {
             </div>
           )}
 
+          <RahuVmkCard chart={chart} date={date} />
           {chart.utc && <RahuMoreCards chart={chart} date={date} />}
 
           <div className="rahu-prasna">

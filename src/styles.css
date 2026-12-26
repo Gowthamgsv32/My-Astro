@@ -2648,3 +2648,8 @@ html[data-theme=dark] .vz-sum .t-g{color:#86efac}html[data-theme=dark] .vz-sum .
 .vz-past button.on{background:#f5b942;border-color:#f5b942;color:#2a1a00}
 .vz-yp{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff7e0}
 html[data-theme=dark] .vz-yp{background:#3a2a08}
+.rahu-vmk tr.t-g td:last-child{color:#166534}.rahu-vmk tr.t-b td:last-child{color:#9a3412}
+html[data-theme=dark] .rahu-vmk tr.t-g td:last-child{color:#86efac}html[data-theme=dark] .rahu-vmk tr.t-b td:last-child{color:#fdba74}
+.vmk-verdict{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--soft,#f5f3ff)}
+.vmk-verdict.t-g{color:#166534}.vmk-verdict.t-b{color:#9a3412}
+html[data-theme=dark] .vmk-verdict{background:#ffffff10}html[data-theme=dark] .vmk-verdict.t-g{color:#86efac}html[data-theme=dark] .vmk-verdict.t-b{color:#fdba74}
