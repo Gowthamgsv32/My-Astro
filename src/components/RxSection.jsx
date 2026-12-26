@@ -46,7 +46,7 @@ function useCatalog(chart, texts) {
     }
     const tithi = SB_REMEDIES.map(([t, pg], i) => ({ id: 'sb:' + i, title: 'திதி சூன்ய பரிகாரம்', text: t, src: `திதி PDF பக். ${pg}`, day: i < 2 ? 'பிறந்த திதி' : undefined }))
     const books = [...SIMPLE_REMEDIES, ...PALICH_REMEDIES].map(fromBook)
-    const ph = padhigamFor(chart, chart.dasa ? currentPeriod(chart.dasa) : null)
+    const ph = padhigamFor(chart, chart.dasa ? currentPeriod(chart.dasa) : null, Number.isInteger(sat) ? { positions: { Saturn: { sign: sat } } } : null)
     const focusHymns = ph.focus.flatMap((f) => f.hymns.map((x) => padhigamRx(x, f.why)))
     const seen = new Set(focusHymns.map((x) => x.id))
     const padhigam = [...focusHymns, ...ph.all.filter((x) => !seen.has('ph:' + x.i)).map((x) => padhigamRx(x))]

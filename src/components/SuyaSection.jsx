@@ -27,7 +27,7 @@ export default function SuyaSection({ chart }) {
   const guide = useMemo(() => parikaraGuide(chart, moonTr), [chart, moonTr])
   const speech = useMemo(() => speechStyle(chart), [chart])
   const star = useMemo(() => starPalan(chart), [chart])
-  const padh = useMemo(() => padhigamFor(chart, chart.dasa ? currentPeriod(chart.dasa) : null), [chart])
+  const padh = useMemo(() => padhigamFor(chart, chart.dasa ? currentPeriod(chart.dasa) : null, transit), [chart, transit])
   if (!sp) return null
   const [nature, ages, karaka] = sp.lagna
   const ageNow = chart.utc ? Math.floor((Date.now() - new Date(chart.utc)) / 31557600000) : null
@@ -106,11 +106,11 @@ export default function SuyaSection({ chart }) {
       </div>
 
       <div id="suya-padhigam" className="gp-box">
-        <h3>பாவ வாரியான திருப்பதிகம் – இந்த ஜாதகத்துக்கு ({padh.focus.length} பாவம்)</h3>
+        <h3>பாவ வாரியான திருப்பதிகம் – இந்த ஜாதகத்துக்கு ({padh.focus.length})</h3>
         <div className="gp-cats">
           {padh.focus.map((f, i) => (
             <details key={f.house} className="gp-cat" open={i < 2}>
-              <summary><h4>{f.house}-ம் பாவம் <span className="gp-count">{f.hymns.length}</span></h4></summary>
+              <summary><h4>{f.label || `${f.house}-ம் பாவம்`} <span className="gp-count">{f.hymns.length}</span></h4></summary>
               <p className="muted suya-why">ஏன்: {f.why}</p>
               <HymnList list={f.hymns} chart={chart} why={f.why} />
             </details>
