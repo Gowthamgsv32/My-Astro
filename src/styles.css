@@ -2636,3 +2636,15 @@ body.consult .result-hero .facts{grid-template-columns:repeat(4,minmax(0,1fr));g
 body.consult .result-hero .facts>*{padding:6px 8px}
 @media(max-width:560px){body.consult .result-hero .facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body.consult .kd-karma{display:none!important}
+.vz h4{margin:12px 0 6px}
+.vz-table td,.vz-table th{font-size:13px;padding:4px 6px}
+.vz-table tr.t-g td:nth-child(4){color:#166534}.vz-table tr.t-b td:nth-child(4){color:#9a3412}
+html[data-theme=dark] .vz-table tr.t-g td:nth-child(4){color:#86efac}html[data-theme=dark] .vz-table tr.t-b td:nth-child(4){color:#fdba74}
+.vz-sum .t-g{color:#166534;font-weight:600}.vz-sum .t-b{color:#9a3412;font-weight:600}
+html[data-theme=dark] .vz-sum .t-g{color:#86efac}html[data-theme=dark] .vz-sum .t-b{color:#fdba74}
+.vz-past{display:flex;flex-wrap:wrap;gap:6px}
+.vz-past button{padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13px;cursor:pointer;color:inherit}
+.vz-past button small{opacity:.7}
+.vz-past button.on{background:#f5b942;border-color:#f5b942;color:#2a1a00}
+.vz-yp{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff7e0}
+html[data-theme=dark] .vz-yp{background:#3a2a08}

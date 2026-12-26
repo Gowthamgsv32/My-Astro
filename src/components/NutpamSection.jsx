@@ -15,6 +15,7 @@ const Lock = () => <span className="nt-lock">🔒 ஜோதிடருக்க
 
 /** ஜாதக நுட்பங்கள் & பரிகாரங்கள்: 7-ம் பாவம், உடன்பிறப்பு, தோஷம், பாதகாதிபதி, ஹோமம், மாந்தி, கோச்சாரப் பரிகாரம். */
 import SutchumamCard from './SutchumamCard.jsx'
+import VazhvuCard from './VazhvuCard.jsx'
 
 export default function NutpamSection({ chart }) {
   const transit = useLiveTransit(true)
@@ -34,6 +35,7 @@ export default function NutpamSection({ chart }) {
       <LagnaYogaCard chart={chart} />
       <BirthdayCard chart={chart} transit={transit} />
       <SutchumamCard chart={chart} transit={transit} />
+      <VazhvuCard chart={chart} />
 
       <details id="nt-seventh" className="nt-card" open>
         <summary><b>💍 7-ம் பாவ நுட்பம்</b> – 7-ம் அதிபதி {TA[n.L7]}</summary>
