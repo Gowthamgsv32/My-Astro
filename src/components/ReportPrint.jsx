@@ -6,6 +6,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { gocharaReport } from '../lib/gochara.js'
 import { loadKarakaExtra } from '../lib/karakathuvam.js'
 import { karmaAnalysis } from '../lib/karma.js'
+import { dmy as dmyK, keyDates } from '../lib/keyDates.js'
 import { getDoctor, signerName, useRx } from '../lib/rx.js'
 import { TAMIL_MONTHS, TAMIL_YEARS, WEEKDAYS, YOGAS } from '../lib/tables.js'
 import { fmtDate, pick } from '../lib/i18n.js'
@@ -23,12 +24,14 @@ const logo = `${import.meta.env.BASE_URL}agathiyar-logo.jpg`
 export default function ReportPrint({ chart, name, onDone }) {
   const [extra, setExtra] = useState(undefined)
   const [transit, setTransit] = useState(undefined)
+  const [dates, setDates] = useState(undefined)
   const rx = useRx(chart)
   useEffect(() => {
     loadKarakaExtra().then(setExtra).catch(() => setExtra(null))
     transitAt(new Date()).then(setTransit).catch(() => setTransit(null))
-  }, [])
-  const ready = extra !== undefined && transit !== undefined
+    if (chart.utc && chart.dasa) keyDates(chart).then(setDates).catch(() => setDates(null)); else setDates(null)
+  }, [chart])
+  const ready = extra !== undefined && transit !== undefined && dates !== undefined
   useEffect(() => {
     if (!ready) return undefined
     document.body.classList.add('print-report')
@@ -132,6 +135,15 @@ export default function ReportPrint({ chart, name, onDone }) {
             <thead><tr><th>கிரகம்</th><th>கோச்சார ராசி</th><th>ராசிக்கு</th><th>பலன்</th></tr></thead>
             <tbody>{go.rows.map((r) => <tr key={r.planet}><td><b>{names[r.planet]}</b></td><td>{signs[r.sign]} {dms(r.degree)}</td><td>{r.house}</td><td className={r.good ? 'good' : 'bad'}>{r.good ? 'சாதகம் – ' : 'கவனம் – '}{r.note}</td></tr>)}</tbody>
           </table>
+        </section>
+      )}
+
+      {dates && dates.length > 0 && (
+        <section className="rp-sec">
+          <h3>முக்கியத் தேதிகள் – அடுத்த 3 ஆண்டு</h3>
+          <table className="rp-table"><tbody>
+            {dates.filter((e) => e.kind !== 'karma').slice(0, 18).map((e, i) => <tr key={i}><td><b>{dmyK(e.date)}</b></td><td className={e.tone === 'g' ? 'good' : e.tone === 'b' ? 'bad' : ''}>{e.text.replace(/[⚠✓]/g, '').trim()}</td></tr>)}
+          </tbody></table>
         </section>
       )}
 

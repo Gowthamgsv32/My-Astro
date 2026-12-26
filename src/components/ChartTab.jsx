@@ -1,4 +1,5 @@
 import { goSection } from '../lib/nav.js'
+import KeyDatesCard from './KeyDatesCard.jsx'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AllPalanSection from './AllPalanSection.jsx'
 import GoldenSection from './GoldenSection.jsx'
@@ -97,6 +98,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
       <article className="result-card">
         <ResultHero chart={chart} name={heroName} lang={lang} onSave={call.onSaveCustomer} />
         <SpotlightCard chart={chart} lang={lang} customer={customer} onSpot={call.onSpot} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
+        {chart.utc && chart.dasa && <KeyDatesCard chart={chart} />}
         {view === 'popup' && <SectionTiles chart={chart} lang={lang} onOpen={call.onOpen} />}
         <div
           className={`sec-stack${view === 'popup' ? ' pop-mode' : ''}${openSec ? ' open' : ''}`}

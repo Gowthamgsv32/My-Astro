@@ -680,3 +680,22 @@ export async function transitHits(dateStr, planets, targets, years = 3) {
   }
   return out.sort((p, q) => p.date.localeCompare(q.date))
 }
+
+/** Days a planet changes sign within `years` from `dateStr` (retrograde re-entries included) – [{ planet, date, sign }]. */
+export async function signIngresses(dateStr, planets, years = 3) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd0 = swe.dateToJulianDay(new Date(dateStr + 'T12:00:00Z'))
+  const out = []
+  for (const pl of planets) {
+    const sign = (jd) => Math.floor(sidereal(jd, BODIES[pl]).longitude / 30)
+    let at = jd0
+    for (let k = 0; k < 40; k++) {
+      const ch = nextChange(sign, at, pl === 'Moon' ? 0.5 : 5, years * 365.25 - (at - jd0))
+      if (ch == null) break
+      out.push({ planet: pl, date: jdToIso(ch).slice(0, 10), sign: sign(ch + 0.01) })
+      at = ch + 0.01
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date))
+}
