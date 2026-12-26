@@ -4,6 +4,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { planetName } from '../lib/i18n.js'
 import { SIMPLE_REMEDIES, SR_CATEGORIES, SR_SOURCE, remediesForChart } from '../lib/simpleRemedies.js'
 import { PALICH_REMEDIES, PB_SOURCE, PLANET_FLOWER, palichForChart } from '../lib/palichRemedies.js'
+import { SD_SOURCE, SIDDHAR_REMEDIES } from '../lib/siddharRemedies.js'
 import { RxAdd, fromBook } from './RxSection.jsx'
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
@@ -17,8 +18,8 @@ export const useSaturnToday = () => {
   return sat
 }
 
-const ALL = [...SIMPLE_REMEDIES, ...PALICH_REMEDIES]
-const SOURCES = [['', 'எல்லா நூல்களும்'], ['simple', SR_SOURCE], ['palich', PB_SOURCE]]
+const ALL = [...SIMPLE_REMEDIES, ...PALICH_REMEDIES, ...SIDDHAR_REMEDIES]
+const SOURCES = [['', 'எல்லா நூல்களும்'], ['simple', SR_SOURCE], ['palich', PB_SOURCE], ['siddhar', SD_SOURCE]]
 
 /** Simple remedies from two books: the ones that suit this chart, then all of them by need and book, with a search. */
 export default function SimpleRemediesSection({ chart }) {
@@ -37,7 +38,7 @@ export default function SimpleRemediesSection({ chart }) {
   return (
     <section id="sec-remedy" className="result-block remedies">
       <h2 className="result-title">எளிய பரிகாரங்கள்</h2>
-      <p className="hint">{SR_SOURCE} (எண் 1–100), {PB_SOURCE} (P1–P{PALICH_REMEDIES.length}) – PDF பக்கமும் ஒவ்வொன்றுக்கும் உண்டு.</p>
+      <p className="hint">{SR_SOURCE} (எண் 1–100), {PB_SOURCE} (P1–P{PALICH_REMEDIES.length}), {SD_SOURCE} (S எண்கள்) – PDF பக்கமும் ஒவ்வொன்றுக்கும் உண்டு.</p>
 
       <div className="palan-card good">
         <h3>இந்த ஜாதகத்திற்குப் பொருத்தமானவை</h3>
@@ -72,7 +73,7 @@ function Item({ r, why, chart }) {
   return (
     <li>
       <b>{r.no}. {r.title}</b>{why && <span className="pill madhyamam">{why}</span>}<RxAdd chart={chart} item={fromBook(r)} />
-      <div>{r.text} <span className="page">({r.src === 'palich' ? `${PB_SOURCE} ` : ''}பக். {r.page})</span></div>
+      <div>{r.text} <span className="page">({r.src === 'palich' ? `${PB_SOURCE} ` : r.src === 'siddhar' ? `${SD_SOURCE} ` : ''}பக். {r.page})</span></div>
     </li>
   )
 }

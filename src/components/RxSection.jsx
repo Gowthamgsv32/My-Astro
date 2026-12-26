@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { SD_SOURCE } from '../lib/siddharRemedies.js'
 import { combinedPalan } from '../lib/combinedPalan.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { nakName, planetName, signName } from '../lib/i18n.js'
@@ -17,7 +18,7 @@ const dmy = (d) => `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYe
 const dm = (s) => (s ? s.slice(8) + '-' + s.slice(5, 7) : '')
 const REVIEW = [['', 'இல்லை'], [21, '21 நாட்களில்'], [48, '48 நாட்களில் (மண்டலம்)'], [90, '3 மாதத்தில்'], [180, '6 மாதத்தில்']]
 
-export const fromBook = (r) => ({ id: (r.src === 'palich' ? 'p:' : 's:') + r.no, title: r.title, text: r.text, src: r.src === 'palich' ? `${PB_SOURCE} பக். ${r.page}` : `${SR_SOURCE} – ${r.no}, பக். ${r.page}` })
+export const fromBook = (r) => ({ id: (r.src === 'palich' ? 'p:' : 's:') + r.no, title: r.title, text: r.text, src: r.src === 'palich' ? `${PB_SOURCE} பக். ${r.page}` : r.src === 'siddhar' ? `${SD_SOURCE} – ${r.no}, பக். ${r.page}` : `${SR_SOURCE} – ${r.no}, பக். ${r.page}` })
 export const fromTara = (nak, x) => ({ id: 'n:' + nak, nak, title: `${nakName('ta', nak)} நட்சத்திர நாளில் வழிபாடு`, text: x ? x[0] : '', src: x ? `${NW_SOURCE} பக். ${x[1]}` : NW_SOURCE, day: 'நட்சத்திர நாள்', freq: '3 முறை' })
 
 /** Every remedy the app knows for this chart, grouped like a medicine cabinet. */
