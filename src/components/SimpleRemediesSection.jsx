@@ -71,8 +71,8 @@ export default function SimpleRemediesSection({ chart }) {
 
 function Item({ r, why, chart }) {
   return (
-    <li>
-      <b>{r.no}. {r.title}</b>{why && <span className="pill madhyamam">{why}</span>}<RxAdd chart={chart} item={fromBook(r)} />
+    <li className={r.astro ? 'astro-only' : undefined}>
+      <b>{r.astro ? '🔒 ' : ''}{r.no}. {r.title}</b>{why && <span className="pill madhyamam">{why}</span>}{r.astro ? <span className="pill none">ஜோதிடருக்கு மட்டும்</span> : <RxAdd chart={chart} item={fromBook(r)} />}
       <div>{r.text} <span className="page">({r.src === 'palich' ? `${PB_SOURCE} ` : r.src === 'siddhar' ? `${SD_SOURCE} ` : ''}பக். {r.page})</span></div>
     </li>
   )
