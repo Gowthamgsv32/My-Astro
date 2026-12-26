@@ -21,9 +21,9 @@ export default function KeyDatesCard({ chart }) {
   return (
     <details id="key-dates" className="nt-card key-dates" open>
       <summary><b>📅 இந்த ஜாதகரின் முக்கியத் தேதிகள் – அடுத்த 3 ஆண்டு</b>{ev ? ` (${ev.length})` : ' – கணக்கிடுகிறது…'}</summary>
-      <div className="kd-filter">{KINDS.map(([k2, l]) => <button key={k2 || 'all'} type="button" className={kind === k2 ? 'on' : ''} onClick={() => setKind(k2)}>{l}</button>)}</div>
+      <div className="kd-filter">{KINDS.map(([k2, l]) => <button key={k2 || 'all'} type="button" className={`${kind === k2 ? 'on' : ''}${k2 === 'karma' ? ' kd-karma' : ''}`} onClick={() => setKind(k2)}>{l}</button>)}</div>
       <ul className="kd-list">
-        {shown.map((e, i) => <li key={i} className={`t-${e.tone}`}><b>{dmy(e.date)}</b><span>{e.text}</span></li>)}
+        {shown.map((e, i) => <li key={i} className={`t-${e.tone}${e.kind === 'karma' ? ' kd-karma' : ''}`}><b>{dmy(e.date)}</b><span>{e.text}</span></li>)}
       </ul>
       {list.length > shown.length && <p className="hint">மேலும் {list.length - shown.length} – மேலே வகையைத் தேர்ந்தெடுக்கவும்.</p>}
       <button type="button" className="secondary" onClick={copy}>{copied ? 'Copy ஆனது ✓' : '📋 வாடிக்கையாளருக்கு Copy'}</button>
