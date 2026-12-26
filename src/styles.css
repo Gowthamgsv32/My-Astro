@@ -2592,3 +2592,5 @@ html[data-theme=dark] .rahu-xtra li.warn,html[data-theme=dark] .eclipse-mine{col
 .su-clock{margin:8px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
 html[data-theme=dark] .su-list li.t-g,html[data-theme=dark] .su-clock .t-g{color:#86efac}
 html[data-theme=dark] .su-list li.t-b,html[data-theme=dark] .su-clock .t-b{color:#fdba74}
+.parikara-plan ol{padding-left:20px}
+.parikara-plan li{margin:8px 0;line-height:1.5}
