@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import {
   ADOPT, COMPOUND, FAMOUS_STUDY, LOTTERY_NOTES, NAME_EXAMPLES, NUM_FAMOUS, NUM_LOTTERY, NUM_RACE, RACE_NOTES, EXAM_NOTE, HORA_NAME, HORA_USE, NUM_CAREER, NUM_DAY, NUM_EXAM, NUM_FRIENDS, NUM_GENDER, NUM_HEALTH_MIND, NUM_INCOME, NUM_INFO,
   NUM_PLACE, NUM_PLANET, NUM_ROLE, NUM_SOURCE, NUM_SPEECH, NUM_VEHICLE, NUM_ZERO, PLACE_NOTES, REL_TA, REL_TONE, TAMIL_MONTHS, VEHICLE_NOTES,
-  chakraFor, destinyNumber, lotteryPlan, ticketRoot, LOTTO_KINDS, TICKET_RE, horaClock, hourLabel, lottoExamples, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
+  chakraFor, destinyNumber, pyramid, lotteryPlan, ticketRoot, LOTTO_KINDS, TICKET_RE, horaClock, hourLabel, lottoExamples, initialSuggestions, judge, nameNumber, numerology, periodMatch, reduce, relation, sunPeriod, thirdHarmony,
 } from '../lib/numerology.js'
 import { RxAdd } from './RxSection.jsx'
 import LottoPakshi from './LottoPakshi.jsx'
@@ -183,6 +183,12 @@ export default function NumerologySection({ chart }) {
           <p className="num-letters">{nn.parts.map((p, i) => <span key={i}><b>{p.ch}</b>{p.v}</span>)} = <b>{nn.total}</b> → <b>{nn.num}</b></p>
           <Tone j={nj} />
           {COMPOUND[nn.total] && <p><b>கூட்டு எண் {nn.total}:</b> {COMPOUND[nn.total]}</p>}
+          {nn.parts.length > 1 && nn.parts.length <= 30 && (() => { const pr = pyramid(nn.parts.map((x) => x.v)); const top = pr[pr.length - 1][0]; return (
+            <details className="num-pyr">
+              <summary>🔺 பிரமிட் முறை → <b>{top}</b> ({NUM_PLANET[top]}){top !== nn.num ? ` · கூட்டு முறையில் ${nn.num}` : ' – கூட்டு முறையும் இதே எண்'}</summary>
+              <div className="pyr">{pr.map((r, i) => <div key={i}>{r.map((v, j) => <span key={j}>{v}</span>)}</div>)}</div>
+              <p className="hint">எழுத்து எண்களை வரிசையாக எழுதி, அடுத்தடுத்த இரண்டைக் கூட்டி ஒற்றை இலக்கமாக்கி, ஒரு எண் வரும் வரை தொடரவும். உச்சி எண் பெயரின் உள் அதிர்வு; கூட்டு எண்ணுடன் இரண்டும் இசைந்தால் சிறப்பு.</p>
+            </details>) })()}
           {sugg.length > 0 && <p className="nt-info">இனிஷியல் / முதல் எழுத்து சேர்த்தால்: {sugg.map((s) => `${s.letters.join(' / ')} → ${s.total} → ${s.n}`).join(';  ')}</p>}
         </>}
         {nn.skipped.length > 0 && <p className="hint">கணக்கில் சேராத எழுத்து: {nn.skipped.join(' ')} {sys === 'tamil' ? '(கிரந்த எழுத்துகளுக்கு நூலில் மதிப்பு இல்லை)' : '(தமிழ்ப் பெயருக்கு "தமிழ் எழுத்து முறை" தேர்வு செய்யவும், அல்லது ஆங்கிலத்தில் எழுதவும்)'}</p>}

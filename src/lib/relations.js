@@ -70,3 +70,17 @@ export function seventhLordMarriage(chart) {
 
 /** Relatives for a list of houses (deduplicated by house): [{ house, why, relatives }]. */
 export const relativesFor = (houses, why = {}) => [...new Set(houses)].sort((a, b) => a - b).map((h) => ({ house: h, why: why[h] || '', relatives: HOUSE_RELATIVES[h] }))
+
+/** நவகிரகங்கள் குறிக்கும் உறவுகள் (பயனர் பகிர்ந்த அட்டவணை). */
+export const PLANET_REL_SOURCE = 'நவகிரகங்கள் குறிக்கும் உறவுகள் (அட்டவணை)'
+export const PLANET_RELATIVES = {
+  Sun: 'தந்தை, மூத்த மகன், மாமனார்',
+  Moon: 'தாய், மாமியார்',
+  Mars: 'ஆண் ஜாதகத்தில் சகோதரன்; பெண் ஜாதகத்தில் கணவன்; ஒரே குலதெய்வத்தை வணங்கும் பங்காளிகள்',
+  Mercury: 'நண்பன், காதலன் / காதலி, தாய்மாமன், இளைய மனைவி',
+  Jupiter: 'குழந்தை, முப்பாட்டனார்',
+  Venus: 'மனைவி, மூத்த சகோதரி, பெரியம்மா, சின்னம்மா, மாமன் மகள், அத்தை மகள், சித்தப்பா / பெரியப்பா மகள், மருமகள், அத்தை',
+  Saturn: 'மூத்த சகோதரன், சித்தப்பா, சித்தப்பா / பெரியப்பா மகன்',
+  Rahu: 'தந்தை வழி, தாய் வழித் தாத்தா',
+  Ketu: 'தந்தை வழி, தாய் வழிப் பாட்டி',
+}

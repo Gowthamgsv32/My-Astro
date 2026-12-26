@@ -2594,3 +2594,10 @@ html[data-theme=dark] .su-list li.t-g,html[data-theme=dark] .su-clock .t-g{color
 html[data-theme=dark] .su-list li.t-b,html[data-theme=dark] .su-clock .t-b{color:#fdba74}
 .parikara-plan ol{padding-left:20px}
 .parikara-plan li{margin:8px 0;line-height:1.5}
+.pr-table td:first-child{white-space:nowrap;width:30%}
+.pr-table .t-g{color:#166534}.pr-table .t-b{color:#9a3412}
+html[data-theme=dark] .pr-table .t-g{color:#86efac}html[data-theme=dark] .pr-table .t-b{color:#fdba74}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:2px;overflow-x:auto;padding:6px 0;font-variant-numeric:tabular-nums}
+.pyr div{display:flex;gap:4px}
+.pyr span{min-width:20px;text-align:center;border:1px solid var(--line);border-radius:4px;font-size:13px}
+.pyr div:last-child span{background:var(--accent);color:#fff;font-weight:700}

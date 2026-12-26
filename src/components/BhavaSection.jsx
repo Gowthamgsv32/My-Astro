@@ -3,6 +3,7 @@ import { BHAVA_KARAKA, KARAKA_PLANETS, SRC_BHAVA, bhavaSource, bhavaTop } from '
 import { SIGN_LORDS } from '../lib/tables.js'
 import { BHAVA, lordPalan } from '../lib/bhavaLords.js'
 import { LAGNA_BHAVA, LB_SOURCE } from '../lib/lagnaBhava.js'
+import PlanetRelationsCard from './PlanetRelationsCard.jsx'
 import { HOUSE_RELATIVES, HOUSE_WHY, MARRIAGE_NOTE, MARRIAGE_SOURCE, REL_SOURCE, seventhLordMarriage } from '../lib/relations.js'
 
 /** பாவ காரகத்துவம்: the 12 houses of this chart – sign, lord, planets in it, and what the house signifies. */
@@ -23,6 +24,7 @@ export default function BhavaSection({ chart, lang }) {
   return (
     <section id="sec-bhava" className="result-block bhava">
       <h2 className="result-title">பாவ காரகத்துவம் – 12 பாவங்கள் எதைக் குறிக்கும்?</h2>
+      <PlanetRelationsCard chart={chart} />
       <p className="hint">லக்னத்திலிருந்து ஒவ்வொரு பாவமும், அதன் ராசி, அதிபதி, அதில் உள்ள கிரகங்கள், அந்த பாவத்தின் காரகங்கள். கிரகம் உள்ள பாவங்களின் விஷயங்கள் இந்த ஜாதகத்தில் அதிகம் பேசப்படும்.</p>
       <div className="bhava-grid">
         {houses.map(({ h, sign, lord, lordHouse, planets }) => (

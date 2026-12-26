@@ -49,6 +49,16 @@ export function letterValues(name, sys = 'cheiro') {
   return { parts, skipped }
 }
 
+/** பிரமிட் முறை: அடுத்தடுத்த எண்களைக் கூட்டி (ஒற்றை இலக்கமாக்கி) ஒரே எண் வரும் வரை அடுக்குகள். */
+export function pyramid(values) {
+  const rows = [values.slice()]
+  while (rows[rows.length - 1].length > 1) {
+    const r = rows[rows.length - 1]
+    rows.push(r.slice(1).map((v, i) => reduce(r[i] + v)))
+  }
+  return rows
+}
+
 /** பெயர் எண்: கூட்டு எண் + மூல எண். */
 export function nameNumber(name, sys = 'cheiro') {
   const { parts, skipped } = letterValues(name, sys)
