@@ -1,6 +1,6 @@
 // இந்த ஜாதகரின் முக்கியத் தேதிகள் – புத்தி, சனி / குரு / ராகு பெயர்ச்சி, ராகு நட்சத்திரம் & ஜனன கிரகம் மேல், கிரகணம்,
 // யோகி / அவயோகி புள்ளி, பிறந்தநாள் – ஒரே காலவரிசையில்.
-import { nakshatras, rahuStarsAndHits, signIngresses, signs, transitHits, upcomingEclipses } from './astro.js'
+import { mercuryRetro, nakshatras, rahuStarsAndHits, signIngresses, signs, transitHits, upcomingEclipses } from './astro.js'
 import { nextBirthdays } from './birthdays.js'
 import { karmaAnalysis } from './karma.js'
 import { TA } from './nutpam.js'
@@ -36,7 +36,10 @@ export function keyDates(chart, loc = readLoc() || CHENNAI) {
     upcomingEclipses(loc, new Date(), 14),
     k ? transitHits(today, ['Jupiter', 'Saturn'], [{ key: 'yogi', lon: k.yogi.point }, { key: 'avayogi', lon: k.yogi.avayogiPoint }], 3) : [],
     nextBirthdays(chart, loc).catch(() => null),
-  ]).then(([ing, rh, ecl, yh, bd]) => {
+    mercuryRetro(new Date(), 3 * 365).catch(() => []),
+  ]).then(([ing, rh, ecl, yh, bd, mr]) => {
+    for (const x of mr) if (x.start) add(x.start.slice(0, 10), 'transit', `☿ புதன் வக்ரம் ${x.end ? x.end.slice(0, 10).split('-').reverse().join('-') : ''} வரை – ஒப்பந்தம் / பயணம் / தகவலில் கவனம்; பங்குச் சந்தையில் ஏற்ற இறக்கம் அதிகம்`, 'b')
+
     for (const x of ing) {
       const fm = Number.isInteger(moon) ? mod(x.sign - moon) + 1 : null, fl = mod(x.sign - asc) + 1
       if (x.planet === 'Saturn') add(x.date, 'transit', `🪐 சனி ${signs[x.sign]} பெயர்ச்சி – ராசிக்கு ${fm}, லக்னத்துக்கு ${fl}${SAT_FROM_MOON[fm] ? ` · ${SAT_FROM_MOON[fm]}` : ''}`, [12, 1, 2, 8, 4].includes(fm) ? 'b' : [3, 6, 11].includes(fm) ? 'g' : 'n')

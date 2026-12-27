@@ -766,3 +766,22 @@ export async function bayerEvents(from = new Date(), days = 180) {
   for (const e of out) { if (!kept.some((k) => k.rule === e.rule && Math.abs(k.jd - e.jd) < 2)) kept.push(e) }
   return kept.map((e) => ({ ...e, date: jdToIso(e.jd) }))
 }
+
+/** புதன் வக்ரக் காலங்கள்: [{ start ISO, end ISO }] from − 40 நாள் முதல் `days` வரை. */
+export async function mercuryRetro(from = new Date(), days = 365) {
+  const swe = await getSwe()
+  const F = CalculationFlag.MoshierEphemeris | CalculationFlag.Speed
+  const sp = (jd) => swe.calculatePosition(jd, Planet.Mercury, F).longitudeSpeed
+  let jd = swe.dateToJulianDay(from) - 40
+  const end = jd + days + 40, st = []
+  let prev = sp(jd)
+  for (let j = jd + 0.5; j <= end; j += 0.5) {
+    const v = sp(j)
+    if ((prev < 0) !== (v < 0)) { let a = j - 0.5, b = j; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if ((sp(m) < 0) === (prev < 0)) a = m; else b = m } st.push({ jd: b, retro: v < 0 }) }
+    prev = v
+  }
+  const out = []
+  if (st[0] && !st[0].retro) out.push({ start: null, end: jdToIso(st[0].jd) })
+  for (let i = 0; i < st.length; i++) if (st[i].retro) out.push({ start: jdToIso(st[i].jd), end: st[i + 1] ? jdToIso(st[i + 1].jd) : null })
+  return out
+}

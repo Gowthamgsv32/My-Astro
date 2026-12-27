@@ -2684,3 +2684,12 @@ html[data-theme=dark] .num-badge{background:#3a2a08}
 .bt-v.t-g{color:#166534}.bt-v.t-b{color:#9a3412}
 html[data-theme=dark] .bt-v.t-g{color:#86efac}html[data-theme=dark] .bt-v.t-b{color:#fdba74}
 .bt-row.t-g{border-color:#16653455;background:#16653408}.bt-row.t-b{border-color:#9a341255}
+.vol-alert{padding:10px 14px;border-radius:12px;margin:10px 0;border:1px solid var(--line)}
+.vol-alert p{margin:0 0 4px}
+.vol-alert.high{background:#fde8e8;border-color:#f3a5a5;color:#7f1d1d}
+.vol-alert.mid{background:#fff7e0;border-color:#f5d48a;color:#6b4a00}
+.vol-alert.low{background:#ecfdf3;border-color:#a7e3bf;color:#14532d}
+html[data-theme=dark] .vol-alert.high{background:#3b1010;color:#fecaca}
+html[data-theme=dark] .vol-alert.mid{background:#3a2a08;color:#fde68a}
+html[data-theme=dark] .vol-alert.low{background:#0f2a1a;color:#bbf7d0}
+.sm-tab article{overflow-x:auto}

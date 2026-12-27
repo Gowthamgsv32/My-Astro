@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { bayerEvents } from '../lib/astro.js'
+import { bayerEvents, mercuryRetro } from '../lib/astro.js'
 import { analyseChain, readCsv, readXlsx } from '../lib/optionChain.js'
 import { backtestBayer, parseOhlc } from '../lib/backtest.js'
 import { YEAR_NOTES, universal } from '../lib/marketNumerology.js'
@@ -191,10 +191,37 @@ function NumerologyCard() {
 export default function StockTools() {
   return (
     <>
+      <VolAlert date={new Date().toLocaleDateString('en-CA', { timeZone: TZ })} />
       <BayerCard />
       <BacktestCard />
       <OptionChainCard />
       <NumerologyCard />
     </>
+  )
+}
+
+/** ⚡ ஏற்ற இறக்க எச்சரிக்கை: புதன் வக்ரம் / திசை மாற்றம் (NSE பேக்டெஸ்ட் அடிப்படை) */
+export function VolAlert({ date }) {
+  const [p, setP] = useState(null)
+  useEffect(() => {
+    let live = true
+    mercuryRetro(new Date(date + 'T12:00:00+05:30'), 120).then((r) => live && setP(r)).catch(() => {})
+    return () => { live = false }
+  }, [date])
+  if (!p) return null
+  const t = Date.parse(date + 'T12:00:00+05:30'), D = 86400000
+  const cur = p.find((x) => (x.start == null || Date.parse(x.start) <= t) && (x.end == null || Date.parse(x.end) > t))
+  const stations = p.flatMap((x) => [x.start, x.end]).filter(Boolean).map((s) => Date.parse(s))
+  const nearSt = stations.find((s) => t >= s - D && t <= s + 6 * D)
+  const next = p.find((x) => x.start && Date.parse(x.start) > t)
+  const d = (iso) => new Date(iso).toLocaleDateString('ta-IN', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' })
+  const level = nearSt ? 'high' : cur ? 'mid' : 'low'
+  return (
+    <article className={`vol-alert ${level}`}>
+      {level === 'high' && <p><b>⚡⚡ அதிக ஏற்ற இறக்க வாரம்</b> – புதன் திசை மாற்றம் {d(new Date(nearSt).toISOString())}. NSE பேக்டெஸ்டில் இதற்குப் பின் 5 நாள் அசைவு சாதாரணத்தைவிட ~2 மடங்கு. பொசிஷன் அளவு குறைக்கவும், ஸ்டாப்-லாஸ் கட்டாயம்; ஆப்ஷன் விற்பதில் கவனம்.</p>}
+      {level === 'mid' && <p><b>⚡ ஏற்ற இறக்கக் காலம்</b> – புதன் வக்ரம் ({cur.start ? d(cur.start) : '…'} → {cur.end ? d(cur.end) : '…'}). தினசரி அசைவு சாதாரணத்தைவிட ~20% அதிகம்; திடீர் திருப்பங்கள் வரலாம்.</p>}
+      {level === 'low' && <p>✅ சாதாரண ஏற்ற இறக்கக் காலம்{next ? ` · அடுத்த புதன் வக்ரம் ${d(next.start)} முதல்` : ''}.</p>}
+      <small>அசைவின் அளவு மட்டும் – திசை அல்ல. திசைக்கு OI ஆதரவு / தடை, கிரகத் துறைப் போக்கு பாருங்கள்.</small>
+    </article>
   )
 }

@@ -5,7 +5,7 @@ import { fmtDay, fmtTime } from '../lib/when.js'
 import { horas } from '../lib/hora.js'
 import { currentPeriod } from '../lib/dasa.js'
 import StockPakshi from './StockPakshi.jsx'
-import StockTools from './StockTools.jsx'
+import StockTools, { VolAlert } from './StockTools.jsx'
 import {
   BODY_LABEL, CLOSE_TIME, COMMODITY, HORA_RULES, MARKET_PLANETS, MUMBAI, NIFTY50, OPEN_TIME, OUTER_TA, PLANET_SECTORS, SECTORS,
   companyReading, dayFilter, influences, keyTransits, kpSegments, lossRules, openingBell, sectorSignals, thumbRules, tradeToday,
@@ -70,6 +70,7 @@ function TodayView({ chart }) {
         {!calc && !err && <p className="hint">கணக்கிடுகிறது…</p>}
         {calc && [0, 6].includes(calc.weekday) && <p className="sm-warn">இது சனி / ஞாயிறு – பங்குச் சந்தை வழக்கமாக விடுமுறை. கமாடிட்டி / ஃபாரெக்ஸ் நேரம் வேறு.</p>}
       </article>
+      <VolAlert date={date} />
       {calc && (
         <>
           <article className="sm-summary">
