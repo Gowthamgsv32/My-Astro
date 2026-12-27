@@ -699,3 +699,70 @@ export async function signIngresses(dateStr, planets, years = 3) {
   }
   return out.sort((a, b) => a.date.localeCompare(b.date))
 }
+
+/**
+ * George Bayer-இன் 14 சந்தை நேர விதிகள் (ட்ராபிகல், ஜியோசென்ட்ரிக் – வீனஸ் பெரிஹீலியன் மட்டும் ஹீலியோ).
+ * from date, `days` நாட்கள் → [{ rule, date ISO, kind 'up'|'down'|'turn'|'move', extra }]
+ */
+export async function bayerEvents(from = new Date(), days = 180) {
+  const swe = await getSwe()
+  const F = CalculationFlag.MoshierEphemeris | CalculationFlag.Speed
+  const P = (jd, b, f = 0) => swe.calculatePosition(jd, b, F | f)
+  const w180 = (x) => mod(x + 180) - 180
+  const w15 = (x) => mod(x + 15, 30) - 15
+  const lon = (jd, b) => P(jd, b).longitude
+  const spd = (jd, b) => P(jd, b).longitudeSpeed
+  const jd0 = swe.dateToJulianDay(from), jd1 = jd0 + days
+  const out = []
+  const root = (f, a, b) => { let fa = f(a); for (let i = 0; i < 40; i++) { const m = (a + b) / 2, fm = f(m); if ((fa < 0) === (fm < 0)) { a = m; fa = fm } else b = m } return (a + b) / 2 }
+  // f(jd) zero crossings; wrap=true ignores ±180 jumps; ok(jd) filters the event
+  const scan = (f, rule, kind, { step = 1, wrap = false, ok = () => true, extra } = {}) => {
+    let a = jd0, fa = f(a)
+    for (let b = jd0 + step; b <= jd1; b += step) {
+      const fb = f(b)
+      if ((fa < 0) !== (fb < 0) && (!wrap || (Math.abs(fa) < 60 && Math.abs(fb) < 60))) {
+        const t = root(f, a, b)
+        if (ok(t)) out.push({ rule, jd: t, kind, extra: typeof extra === 'function' ? extra(t, fa, fb) : extra })
+      }
+      a = b; fa = fb
+    }
+  }
+  const Me = Planet.Mercury, Ve = Planet.Venus, Ma = Planet.Mars, Su = Planet.Sun
+  // 1. புதன் திசை மாற்றம் (வக்ர / நேர்)
+  const stations = []
+  scan((j) => spd(j, Me), 1, 'turn', { step: 0.5, extra: (t, fa) => (fa > 0 ? 'R' : 'D') })
+  for (const e of out) if (e.rule === 1) stations.push(e)
+  // 2. செவ்வாய் – புதன் வேக வித்தியாசம் 59′
+  scan((j) => Math.abs(spd(j, Ma) - spd(j, Me)) - 59 / 60, 2, 'down', { step: 0.5 })
+  // 3. சுக்கிரன் – சூரியன் சேர்க்கை
+  scan((j) => w180(lon(j, Ve) - lon(j, Su)), 3, 'top', { wrap: true })
+  // 4. புதன் 17°18′27″ கடகம்
+  scan((j) => w180(lon(j, Me) - (90 + 17 + 18 / 60 + 27 / 3600)), 4, 'move', { wrap: true })
+  // 5. வக்ர சுக்கிரன் × நேர் புதன் சேர்க்கை
+  scan((j) => w180(lon(j, Ve) - lon(j, Me)), 5, 'move', { wrap: true, ok: (t) => spd(t, Ve) < 0 && spd(t, Me) > 0 })
+  // 6. வக்ர புதன் சூரியனைக் கடத்தல்
+  scan((j) => w180(lon(j, Me) - lon(j, Su)), 6, 'turn', { wrap: true, ok: (t) => spd(t, Me) < 0 })
+  // 7. புதன் வேகம் 59′ அல்லது 1°58′
+  scan((j) => Math.abs(spd(j, Me)) - 59 / 60, 7, 'turn', { step: 0.5, ok: (t) => spd(t, Me) > 0, extra: '59′' })
+  scan((j) => spd(j, Me) - 118 / 60, 7, 'turn', { step: 0.5, extra: '1°58′' })
+  // 8. செவ்வாய் வக்ரம் + செவ்வாய்–புதன் கோணம் 161°21′18″
+  scan((j) => Math.abs(w180(lon(j, Ma) - lon(j, Me))) - (161 + 21 / 60 + 18 / 3600), 8, 'up', { ok: (t) => spd(t, Ma) < 0 })
+  // 9. சுக்கிரன் க்ராந்தி சூரியனின் உச்ச க்ராந்தியைக் கடத்தல் (±23°26′)
+  const eps = 23.4367
+  scan((j) => Math.abs(P(j, Ve, CalculationFlag.Equatorial).latitude) - eps, 9, 'turn')
+  // 10. செவ்வாய் ஏதாவது ராசியில் 16°55′46″
+  scan((j) => w15(lon(j, Ma) - (16 + 55 / 60 + 46 / 3600)), 10, 'move', { wrap: true, extra: (t) => Math.floor(lon(t, Ma) / 30) })
+  // 11. புதன் வக்ரப் பாதி (வக்ர தொடக்கம் – நேர் இடையே நடு நாள்)
+  for (let i = 0; i < stations.length - 1; i++) if (stations[i].extra === 'R' && stations[i + 1].extra === 'D') out.push({ rule: 11, jd: (stations[i].jd + stations[i + 1].jd) / 2, kind: 'bottom' })
+  // 12. செவ்வாய் ஏதாவது ராசியில் 16°35′
+  scan((j) => w15(lon(j, Ma) - (16 + 35 / 60)), 12, 'bottom', { wrap: true, extra: (t) => Math.floor(lon(t, Ma) / 30) })
+  // 13. சுக்கிரன் பெரிஹீலியன் (சூரியனுக்கு மிக அருகில்)
+  scan((j) => P(j, Ve, CalculationFlag.Heliocentric).distanceSpeed, 13, 'up', { ok: (t) => P(t + 1, Ve, CalculationFlag.Heliocentric).distanceSpeed > 0 })
+  // 14. புதன் 19°36′ விருச்சிகம் / தனுசு, 24°14′ மகரம்
+  for (const [deg, s] of [[210 + 19.6, 7], [240 + 19.6, 8], [270 + 24 + 14 / 60, 9]]) scan((j) => w180(lon(j, Me) - deg), 14, 'turn', { wrap: true, extra: s })
+  // 2 & 7 fire often while speeds hover; keep one per rule within 2 days
+  out.sort((a, b) => a.jd - b.jd)
+  const kept = []
+  for (const e of out) { if (!kept.some((k) => k.rule === e.rule && Math.abs(k.jd - e.jd) < 2)) kept.push(e) }
+  return kept.map((e) => ({ ...e, date: jdToIso(e.jd) }))
+}

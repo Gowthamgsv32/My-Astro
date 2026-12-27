@@ -5,6 +5,7 @@ import { fmtDay, fmtTime } from '../lib/when.js'
 import { horas } from '../lib/hora.js'
 import { currentPeriod } from '../lib/dasa.js'
 import StockPakshi from './StockPakshi.jsx'
+import StockTools from './StockTools.jsx'
 import {
   BODY_LABEL, CLOSE_TIME, COMMODITY, HORA_RULES, MARKET_PLANETS, MUMBAI, NIFTY50, OPEN_TIME, OUTER_TA, PLANET_SECTORS, SECTORS,
   companyReading, dayFilter, influences, keyTransits, kpSegments, lossRules, openingBell, sectorSignals, thumbRules, tradeToday,
@@ -13,7 +14,7 @@ import {
 const N = (p) => OUTER_TA[p] || planetName('ta', p)
 const S = (s) => signName('ta', s)
 const TZ = 'Asia/Kolkata'
-const VIEWS = [['today', '📈 இன்றைய சந்தை'], ['person', '👤 வாடிக்கையாளர்'], ['company', '🏢 நிறுவன ஜாதகம்'], ['ref', '🗂️ துறை & கிரகம்'], ['learn', '📘 கற்றுக்கொள்ள']]
+const VIEWS = [['today', '📈 இன்றைய சந்தை'], ['tools', '🧮 நேரம் & OI'], ['person', '👤 வாடிக்கையாளர்'], ['company', '🏢 நிறுவன ஜாதகம்'], ['ref', '🗂️ துறை & கிரகம்'], ['learn', '📘 கற்றுக்கொள்ள']]
 const VIEW_KEY = 'sm.view'
 const TONE = { buy: ['▲ வாங்கும் போக்கு', 'up'], sell: ['▼ விற்கும் போக்கு', 'down'], mixed: ['↕ கலப்பு', 'mix'], neutral: ['● நடுநிலை', 'flat'] }
 const todayIst = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ })
@@ -482,6 +483,7 @@ export default function StockTab({ hidden, chart }) {
       </article>
       {view === 'today' && <TodayView chart={chart} />}
       {view === 'person' && (chart?.positions && Number.isInteger(chart.ascSign) ? <PersonView chart={chart} /> : <article><p className="hint">முதலில் "ஜாதகம்" டேபில் வாடிக்கையாளர் பிறப்பு விவரம் கொடுத்து ஜாதகம் கணக்கிடுங்கள்.</p></article>)}
+      {view === 'tools' && <StockTools />}
       {view === 'company' && <CompanyView />}
       {view === 'ref' && <RefView />}
       {view === 'learn' && <LearnView />}

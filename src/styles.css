@@ -2653,3 +2653,27 @@ html[data-theme=dark] .rahu-vmk tr.t-g td:last-child{color:#86efac}html[data-the
 .vmk-verdict{margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--soft,#f5f3ff)}
 .vmk-verdict.t-g{color:#166534}.vmk-verdict.t-b{color:#9a3412}
 html[data-theme=dark] .vmk-verdict{background:#ffffff10}html[data-theme=dark] .vmk-verdict.t-g{color:#86efac}html[data-theme=dark] .vmk-verdict.t-b{color:#fdba74}
+/* ---- பங்குச் சந்தை கருவிகள் ---- */
+.bayer-list{list-style:none;padding:0;margin:8px 0}
+.bayer-list li{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bayer-list li b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.bayer-list li.near{background:#fff7e0;border-radius:8px;padding:6px}
+.bayer-list li.past{opacity:.55}
+html[data-theme=dark] .bayer-list li.near{background:#3a2a08}
+@media(max-width:560px){.bayer-list li{grid-template-columns:auto 1fr}.bayer-list li>span:last-child{grid-column:1/-1}}
+.oc-box{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px}
+.oc-box h4{margin:0 0 8px}
+.oc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.oc-grid>div{padding:6px 8px;border-radius:10px;background:#f5f3ff;display:flex;flex-direction:column}
+.oc-grid small{opacity:.75}
+html[data-theme=dark] .oc-grid>div{background:#ffffff10}
+@media(max-width:560px){.oc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.oc-grid .t-g,.oc .su-list .t-g{color:#166534}.oc-grid .t-b,.oc .su-list .t-b{color:#9a3412}
+html[data-theme=dark] .oc-grid .t-g,html[data-theme=dark] .oc .su-list .t-g{color:#86efac}html[data-theme=dark] .oc-grid .t-b,html[data-theme=dark] .oc .su-list .t-b{color:#fdba74}
+.oc-astro{padding:8px 10px;border-radius:10px;background:#fff7e0}
+html[data-theme=dark] .oc-astro{background:#3a2a08}
+.num-rows{display:grid;gap:8px;margin:8px 0}
+.num-row{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:12px}
+.num-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;border-radius:10px;background:#fff7e0}
+.num-badge b{font-size:22px}
+html[data-theme=dark] .num-badge{background:#3a2a08}

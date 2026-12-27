@@ -1,0 +1,142 @@
+import { useEffect, useState } from 'react'
+import { bayerEvents } from '../lib/astro.js'
+import { analyseChain, readCsv, readXlsx } from '../lib/optionChain.js'
+import { YEAR_NOTES, universal } from '../lib/marketNumerology.js'
+
+const TZ = 'Asia/Kolkata'
+const SIGN_T = ['மேஷம்', 'ரிஷபம்', 'மிதுனம்', 'கடகம்', 'சிம்மம்', 'கன்னி', 'துலாம்', 'விருச்சிகம்', 'தனுசு', 'மகரம்', 'கும்பம்', 'மீனம்']
+export const BAYER = {
+  1: 'புதன் திசை மாற்றம் – போக்கு மாறும்',
+  2: 'செவ்வாய்–புதன் வேக வித்தியாசம் 59′ – 3 நாளில் இறக்கப் போக்கு',
+  3: 'சுக்கிரன்–சூரியன் சேர்க்கை – உச்சம் (Top)',
+  4: 'புதன் 17°18′ கடகம் – பெரிய அசைவு',
+  5: 'வக்ர சுக்கிரன் × நேர் புதன் – 5–8 நாளில் வலுவான அசைவு',
+  6: 'வக்ர புதன் சூரியனைக் கடக்கிறது – போக்கு மாற்றம்',
+  7: 'புதன் வேகம் 59′ / 1°58′ – பெரிய உச்சம் / அடிமட்டம்',
+  8: 'வக்ர செவ்வாய்–புதன் 161°21′ – விலை ஏற்றம்',
+  9: 'சுக்கிரன் க்ராந்தி சூரியனின் உச்ச க்ராந்தி – போக்கு மாற்றம்',
+  10: 'செவ்வாய் 16°55′ – அசைவு',
+  11: 'புதன் வக்ரப் பாதி – அடிமட்டம் (Bottom)',
+  12: 'செவ்வாய் 16°35′ – அடிமட்டம்',
+  13: 'சுக்கிரன் பெரிஹீலியன் – அசைவு (பெரும்பாலும் ஏற்றம்)',
+  14: 'புதன் 19°36′ விருச்சிகம் / தனுசு, 24°14′ மகரம் – பெரிய மாற்றம்',
+}
+const KIND = { up: ['▲', 'up'], down: ['▼', 'down'], top: ['⤒', 'down'], bottom: ['⤓', 'up'], turn: ['↻', 'mix'], move: ['⚡', 'mix'] }
+const dt = (iso) => new Date(iso).toLocaleString('ta-IN', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric', weekday: 'short' })
+const fmt = (n, d = 0) => (n == null ? '—' : Number(n).toLocaleString('en-IN', { maximumFractionDigits: d }))
+
+function BayerCard() {
+  const [ev, setEv] = useState(null)
+  const [days, setDays] = useState(90)
+  useEffect(() => {
+    let live = true
+    bayerEvents(new Date(Date.now() - 3 * 86400000), days + 3).then((r) => live && setEv(r)).catch(() => live && setEv([]))
+    return () => { live = false }
+  }, [days])
+  const now = Date.now()
+  return (
+    <article className="sm-card bayer">
+      <h3>📐 பேயர் கிரக நேர விதிகள் – போக்கு மாறும் நாட்கள்</h3>
+      <p className="hint">14 விதிகள், ட்ராபிகல் (மேற்கத்திய) பாகையில், ஜியோசென்ட்ரிக் கணக்கு. ஒரே வாரத்தில் 2–3 விதிகள் சேர்ந்தால் அந்த வாரம் கவனம். தேதி ± 1–3 நாள் வேறுபடலாம்.</p>
+      <div className="kd-filter">{[30, 90, 180].map((d) => <button key={d} type="button" className={days === d ? 'on' : ''} onClick={() => setDays(d)}>{d} நாள்</button>)}</div>
+      {!ev && <p className="hint">கணக்கிடுகிறது…</p>}
+      {ev && (
+        <ul className="bayer-list">{ev.map((e, i) => {
+          const near = Math.abs(Date.parse(e.date) - now) < 3 * 86400000
+          const grp = (r) => (r === 12 ? 10 : r)
+          const cluster = new Set(ev.filter((x) => Math.abs(x.jd - e.jd) <= 3).map((x) => grp(x.rule))).size - 1
+          return (
+            <li key={i} className={`${near ? 'near ' : ''}${Date.parse(e.date) < now ? 'past' : ''}`}>
+              <b>{dt(e.date)}</b>
+              <span className={`sm-tone ${KIND[e.kind][1]}`}>{KIND[e.kind][0]}</span>
+              <span>#{e.rule} {BAYER[e.rule]}{e.extra === 'R' ? ' (வக்ரம் தொடக்கம்)' : e.extra === 'D' ? ' (நேர் தொடக்கம்)' : ''}{typeof e.extra === 'number' ? ` (${SIGN_T[e.extra]}, ட்ராபிகல்)` : ''}{cluster >= 2 ? ' · 🔥 பல விதிகள் சேர்கின்றன' : ''}</span>
+            </li>
+          )
+        })}</ul>
+      )}
+      <p className="page">(George Bayer-இன் 14 விதிகள் – 1990–2010 காலத்துக்கு முன்கணித்த ஆய்வுத் தொகுப்பிலிருந்து; இங்கே எதிர்காலத் தேதிகள் Swiss Ephemeris மூலம் கணக்கிடப்பட்டவை.)</p>
+    </article>
+  )
+}
+
+function OptionChainCard() {
+  const [res, setRes] = useState(null)
+  const [err, setErr] = useState('')
+  const [bay, setBay] = useState([])
+  useEffect(() => { bayerEvents(new Date(), 7).then(setBay).catch(() => {}) }, [])
+  const load = async (f) => {
+    setErr(''); setRes(null)
+    try {
+      const book = /\.csv$/i.test(f.name) ? readCsv(await f.text()) : await readXlsx(await f.arrayBuffer())
+      const list = Object.entries(book).map(([n, rows]) => analyseChain(rows, n)).filter(Boolean)
+      if (!list.length) setErr('STRIKE / OI தலைப்புள்ள ஆப்ஷன் செயின் தாள் கிடைக்கவில்லை (தரவு இல்லாத தாள்கள் விடப்பட்டன).')
+      setRes(list)
+    } catch (e) { setErr(e.message || String(e)) }
+  }
+  return (
+    <article className="sm-card oc">
+      <h3>📊 ஆப்ஷன் செயின் படிப்பு (NIFTY / BANKNIFTY)</h3>
+      <p className="hint">Kite நேரடி ஆப்ஷன் Excel (.xlsx) அல்லது CSV கோப்பைத் தேர்ந்தெடுங்கள். கோப்பு உங்கள் கைபேசி / கணினிக்குள்ளேயே படிக்கப்படும்; எங்கும் அனுப்பப்படாது.</p>
+      <input type="file" accept=".xlsx,.csv" onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} />
+      {err && <p className="sm-warn">{err}</p>}
+      {res?.map((r) => (
+        <div key={r.title} className="oc-box">
+          <h4>{r.title}{r.expiry ? ` · காலாவதி ${r.expiry}` : ''}{r.updated ? ` · ${new Date(r.updated).toLocaleString('ta-IN', { timeZone: TZ, hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' })}` : ''}</h4>
+          <div className="oc-grid">
+            <div><small>Spot</small><b>{fmt(r.spot, 2)}</b></div>
+            <div><small>PCR (OI)</small><b className={`t-${r.mood}`}>{fmt(r.pcr, 2)}</b></div>
+            <div><small>மேக்ஸ் பெயின்</small><b>{fmt(r.maxPain)}</b></div>
+            <div><small>OI வரம்பு</small><b>{r.range ? `${fmt(r.range[0])} – ${fmt(r.range[1])}` : '—'}</b></div>
+          </div>
+          <ul className="su-list">
+            <li className="t-g"><b>ஆதரவு (ATM-க்குக் கீழே அதிக Put OI):</b> {r.support.map((x) => `${fmt(x.k)} (${fmt(x.pe)})`).join(', ')}</li>
+            <li className="t-b"><b>தடை (ATM-க்கு மேலே அதிக Call OI):</b> {r.resistance.map((x) => `${fmt(x.k)} (${fmt(x.ce)})`).join(', ')}</li>
+            {r.peAdd && <li><b>இன்று அதிக Put சேர்க்கை:</b> {fmt(r.peAdd.k)} (+{fmt(r.peAdd.peChg)}) – அங்கே ஆதரவு வலுக்கிறது</li>}
+            {r.ceAdd && <li><b>இன்று அதிக Call சேர்க்கை:</b> {fmt(r.ceAdd.k)} (+{fmt(r.ceAdd.ceChg)}) – அங்கே தடை வலுக்கிறது</li>}
+            <li className={`t-${r.mood}`}><b>மனநிலை:</b> PCR {fmt(r.pcr, 2)} – {r.mood === 'g' ? 'Put எழுதுபவர்கள் அதிகம்: கீழே ஆதரவு வலுவாக உள்ளது (ஏற்றச் சார்பு)' : r.mood === 'b' ? 'Call எழுதுபவர்கள் அதிகம்: மேலே தடை வலுவாக உள்ளது (இறக்கச் சார்பு)' : 'சமநிலை – வரம்புக்குள் அசைவு வாய்ப்பு'}{r.chgPcr != null ? ` · இன்றைய OI மாற்ற PCR ${fmt(r.chgPcr, 2)}` : ''}</li>
+            {r.spotVsPain != null && <li><b>காலாவதி நோக்கு:</b> Spot மேக்ஸ் பெயினிலிருந்து {fmt(Math.abs(r.spotVsPain))} புள்ளி {r.spotVsPain > 0 ? 'மேலே' : 'கீழே'} – காலாவதி நெருங்கும்போது விலை மேக்ஸ் பெயின் நோக்கி இழுக்கப்படும் போக்கு உண்டு.</li>}
+          </ul>
+        </div>
+      ))}
+      {res?.length > 0 && bay.length === 0 && <p className="oc-astro">📐 அடுத்த 7 நாளில் பேயர் கிரக நேர விதி நாள் இல்லை – OI வரம்புக்குள் அசைவே அதிக வாய்ப்பு.</p>}
+      {res?.length > 0 && bay.length > 0 && (
+        <p className="oc-astro">📐 இந்த வாரக் கிரக நேரம்: {bay.map((e) => `${new Date(e.date).toLocaleDateString('ta-IN', { timeZone: TZ, day: 'numeric', month: 'short' })} – ${BAYER[e.rule].split(' – ')[1] || BAYER[e.rule]}`).join(' · ')}. OI வரம்பின் விளிம்பில் இந்த நாட்கள் வந்தால் உடைப்பு / திருப்பம் கவனம்.</p>
+      )}
+      <p className="hint">OI படிப்பு சந்தைத் தரவு சார்ந்த பொதுவான குறிப்பு; வர்த்தக ஆலோசனை அல்ல. ஸ்டாப்-லாஸ் இல்லாமல் வர்த்தகம் வேண்டாம்.</p>
+    </article>
+  )
+}
+
+function NumerologyCard() {
+  const [d, setD] = useState(() => new Date().toLocaleDateString('en-CA', { timeZone: TZ }))
+  const u = universal(new Date(d + 'T12:00:00'))
+  const notes = YEAR_NOTES[+d.slice(0, 4)]
+  return (
+    <article className="sm-card">
+      <h3>🔢 எண் கணிதம் – ஆண்டு / மாதம் / நாள் எண் & துறைகள்</h3>
+      <label className="sm-date">தேதி: <input type="date" value={d} onChange={(e) => e.target.value && setD(e.target.value)} /></label>
+      <div className="num-rows">{[['ஆண்டு', u.year], ['மாதம்', u.month], ['நாள்', u.day]].map(([k, x]) => (
+        <div key={k} className="num-row">
+          <div className="num-badge"><small>{k}</small><b>{x.master ? `${x.raw}→` : ''}{x.n}</b></div>
+          <div><b>{x.planet}</b> – {x.tone}<br /><small>{x.sectors}</small></div>
+        </div>
+      ))}</div>
+      {notes && <>
+        <h4>{d.slice(0, 4)} ஆண்டுக் கணிப்புக் குறிப்புகள்</h4>
+        <ul className="su-list">{notes.map((t) => <li key={t}>{t}</li>)}</ul>
+        <p className="hint">பொது எண் கணிதக் கணிப்புகளின் சுருக்கம் – துல்லியம் சரிபார்க்கப்படவில்லை; உண்மை நிகழ்வுகளுடன் ஒப்பிட்டுப் பாருங்கள்.</p>
+      </>}
+    </article>
+  )
+}
+
+/** பங்குச் சந்தை – கணிப்புக் கருவிகள்: பேயர் விதிகள், ஆப்ஷன் செயின், எண் கணிதம் */
+export default function StockTools() {
+  return (
+    <>
+      <BayerCard />
+      <OptionChainCard />
+      <NumerologyCard />
+    </>
+  )
+}
