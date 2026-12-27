@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { bayerEvents } from '../lib/astro.js'
 import { analyseChain, readCsv, readXlsx } from '../lib/optionChain.js'
+import { backtestBayer, parseOhlc } from '../lib/backtest.js'
 import { YEAR_NOTES, universal } from '../lib/marketNumerology.js'
 
 const TZ = 'Asia/Kolkata'
@@ -55,6 +56,53 @@ function BayerCard() {
         })}</ul>
       )}
       <p className="page">(George Bayer-இன் 14 விதிகள் – 1990–2010 காலத்துக்கு முன்கணித்த ஆய்வுத் தொகுப்பிலிருந்து; இங்கே எதிர்காலத் தேதிகள் Swiss Ephemeris மூலம் கணக்கிடப்பட்டவை.)</p>
+    </article>
+  )
+}
+
+const pct = (x, d = 0) => (x == null ? '—' : `${(x * 100).toFixed(d)}%`)
+function verdict(r) {
+  if (r.n < 20) return ['n', 'தரவு குறைவு']
+  if (r.score >= 1.2) return ['g', '✓ வேலை செய்கிறது']
+  if (r.score <= 0.85) return ['b', '✗ எதிர்மாறு / பயனில்லை']
+  return ['n', '≈ சாதாரண நாள் போல']
+}
+function BacktestCard() {
+  const [st, setSt] = useState(null)
+  const [prog, setProg] = useState(null)
+  const [err, setErr] = useState('')
+  const load = async (f) => {
+    setErr(''); setSt(null); setProg(0)
+    try {
+      const book = /\.csv$/i.test(f.name) ? readCsv(await f.text()) : await readXlsx(await f.arrayBuffer())
+      const bars = Object.values(book).map(parseOhlc).sort((a, b) => b.length - a.length)[0] || []
+      if (bars.length < 60) throw Error('Date / High / Low / Close தலைப்புள்ள தினசரி தரவு (குறைந்தது 60 நாள்) கிடைக்கவில்லை.')
+      setSt(await backtestBayer(bars, setProg))
+    } catch (e) { setErr(e.message || String(e)) }
+    setProg(null)
+  }
+  return (
+    <article className="sm-card bt">
+      <h3>🧪 பேக்டெஸ்ட் – பேயர் விதிகள் உண்மையில் வேலை செய்ததா?</h3>
+      <p className="hint">BANKNIFTY (அல்லது எந்தப் பங்கு / குறியீடு) தினசரி வரலாற்றுத் தரவை CSV / Excel-ஆகத் தேர்ந்தெடுங்கள் – Date, High, Low, Close தலைப்புகள் வேண்டும் (NSE இணையதள "Historical Data" CSV நேரடியாக வேலை செய்யும்). 5–15 ஆண்டு தரவு சிறந்தது. கோப்பு உலாவிக்குள் மட்டும்.</p>
+      <input type="file" accept=".csv,.xlsx" onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} />
+      {prog != null && <p className="hint">கணக்கிடுகிறது… {prog}%</p>}
+      {err && <p className="sm-warn">{err}</p>}
+      {st && <>
+        <p><b>{st.from} → {st.to}</b> · {st.bars} வர்த்தக நாள் · {st.events} விதி நாட்கள்</p>
+        <div className="bt-rows">{st.rules.map((r) => { const [t, v] = verdict(r); return (
+          <div key={r.rule} className={`bt-row t-${t}`}>
+            <div className="bt-head"><b>#{r.rule}</b> {BAYER[r.rule]} <span className={`bt-v t-${t}`}>{v}</span></div>
+            <small>
+              {r.n} முறை · {r.horizon} நாள் அசைவு {pct(r.move, 2)} (சாதாரணம் {pct(r.moveBase, 2)})
+              {r.hit != null && ` · சொன்ன திசை ${pct(r.hit)} (சாதாரணம் ${pct(r.hitBase)})`}
+              {r.swing != null && ` · ±3 நாளில் உச்ச / அடிமட்டம் ${pct(r.swing)} (சாதாரணம் ${pct(r.swingBase)})`}
+              {' '}· மதிப்பெண் {r.score.toFixed(2)}
+            </small>
+          </div>
+        ) })}</div>
+        <p className="hint">மதிப்பெண் 1.00 = சாதாரண நாளுக்குச் சமம்; 1.2-க்கு மேல் = அந்த விதி நாட்களில் அசைவு / திசை / திருப்பம் அதிகம். 20 முறைக்குக் குறைவான விதிகள் தற்செயலாகவும் நல்லதாகத் தோன்றலாம். கடந்த கால முடிவு எதிர்காலத்துக்கு உத்தரவாதம் அல்ல.</p>
+      </>}
     </article>
   )
 }
@@ -135,6 +183,7 @@ export default function StockTools() {
   return (
     <>
       <BayerCard />
+      <BacktestCard />
       <OptionChainCard />
       <NumerologyCard />
     </>

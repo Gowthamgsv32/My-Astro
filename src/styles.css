@@ -2677,3 +2677,10 @@ html[data-theme=dark] .oc-astro{background:#3a2a08}
 .num-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;border-radius:10px;background:#fff7e0}
 .num-badge b{font-size:22px}
 html[data-theme=dark] .num-badge{background:#3a2a08}
+.bt-rows{display:grid;gap:6px;margin:8px 0}
+.bt-row{padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.bt-head{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.bt-v{margin-left:auto;font-weight:700;font-size:13px}
+.bt-v.t-g{color:#166534}.bt-v.t-b{color:#9a3412}
+html[data-theme=dark] .bt-v.t-g{color:#86efac}html[data-theme=dark] .bt-v.t-b{color:#fdba74}
+.bt-row.t-g{border-color:#16653455;background:#16653408}.bt-row.t-b{border-color:#9a341255}
