@@ -4,7 +4,7 @@ import { bayerEvents } from './astro.js'
 const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }
 function toIso(v) {
   if (typeof v === 'number' && v > 20000 && v < 80000) return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10)
-  const s = String(v ?? '').trim()
+  const s = String(v ?? '').replace(/"/g, '').trim()
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)
   if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`
   m = s.match(/^(\d{1,2})[-/ ]([A-Za-z]{3})[A-Za-z]*[-/ ](\d{2,4})/)
@@ -13,15 +13,15 @@ function toIso(v) {
   if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`
   return null
 }
-const n = (x) => (typeof x === 'number' ? x : +String(x ?? '').replace(/,/g, ''))
+const n = (x) => (typeof x === 'number' ? x : +String(x ?? '').replace(/[,"\s]/g, ''))
 
 /** rows[][] → [{ date, high, low, close }] பழையது முதல் */
 export function parseOhlc(rows) {
-  const hi = rows.findIndex((r) => r?.some((c) => /^(date|தேதி)/i.test(String(c ?? '').trim())) && r.some((c) => /close/i.test(String(c ?? ''))))
+  const hi = rows.findIndex((r) => r?.some((c) => /^(date|historical ?date|தேதி)/i.test(String(c ?? '').replace(/"/g, '').trim())) && r.some((c) => /close/i.test(String(c ?? ''))))
   if (hi < 0) return []
-  const H = rows[hi].map((c) => String(c ?? '').trim().toLowerCase())
+  const H = rows[hi].map((c) => String(c ?? '').replace(/"/g, '').trim().toLowerCase())
   const col = (re) => H.findIndex((h) => re.test(h))
-  const d = col(/^date|தேதி/), h = col(/^high/), l = col(/^low/), c = col(/^close|^ltp|^price/)
+  const d = col(/^date|^historical ?date|தேதி/), h = col(/^high/), l = col(/^low/), c = col(/^close|^ltp|^price/)
   const out = []
   for (const r of rows.slice(hi + 1)) {
     const date = toIso(r?.[d]), close = n(r?.[c])

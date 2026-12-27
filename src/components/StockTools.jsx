@@ -80,11 +80,16 @@ function BacktestCard() {
   const [st, setSt] = useState(null)
   const [prog, setProg] = useState(null)
   const [err, setErr] = useState('')
-  const load = async (f) => {
+  const load = async (files) => {
     setErr(''); setSt(null); setProg(0)
     try {
-      const book = /\.csv$/i.test(f.name) ? readCsv(await f.text()) : await readXlsx(await f.arrayBuffer())
-      const bars = Object.values(book).map(parseOhlc).sort((a, b) => b.length - a.length)[0] || []
+      const all = new Map()
+      for (const f of files) {
+        const book = /\.csv$/i.test(f.name) ? readCsv(await f.text()) : await readXlsx(await f.arrayBuffer())
+        const best = Object.values(book).map(parseOhlc).sort((a, b) => b.length - a.length)[0] || []
+        for (const b of best) all.set(b.date, b)
+      }
+      const bars = [...all.values()].sort((a, b) => a.date.localeCompare(b.date))
       if (bars.length < 60) throw Error('Date / High / Low / Close தலைப்புள்ள தினசரி தரவு (குறைந்தது 60 நாள்) கிடைக்கவில்லை.')
       setSt(await backtestBayer(bars, setProg))
     } catch (e) { setErr(e.message || String(e)) }
@@ -93,8 +98,8 @@ function BacktestCard() {
   return (
     <article className="sm-card bt">
       <h3>🧪 பேக்டெஸ்ட் – பேயர் விதிகள் உண்மையில் வேலை செய்ததா?</h3>
-      <p className="hint">BANKNIFTY (அல்லது எந்தப் பங்கு / குறியீடு) தினசரி வரலாற்றுத் தரவை CSV / Excel-ஆகத் தேர்ந்தெடுங்கள் – Date, High, Low, Close தலைப்புகள் வேண்டும் (NSE இணையதள "Historical Data" CSV நேரடியாக வேலை செய்யும்). 5–15 ஆண்டு தரவு சிறந்தது. கோப்பு உலாவிக்குள் மட்டும்.</p>
-      <input type="file" accept=".csv,.xlsx" onChange={(e) => e.target.files?.[0] && load(e.target.files[0])} />
+      <p className="hint">BANKNIFTY (அல்லது எந்தப் பங்கு / குறியீடு) தினசரி வரலாற்றுத் தரவை CSV / Excel-ஆகத் தேர்ந்தெடுங்கள் – Date, High, Low, Close தலைப்புகள் வேண்டும் (NSE இணையதள "Historical Data" CSV நேரடியாக வேலை செய்யும்). NSE ஒரு கோப்புக்கு 1 ஆண்டு மட்டும் தரும் – பல ஆண்டுக் கோப்புகளையும் ஒரே முறையில் தேர்ந்தெடுக்கலாம், தானாக இணைக்கும். 5–15 ஆண்டு தரவு சிறந்தது. கோப்பு உலாவிக்குள் மட்டும்.</p>
+      <input type="file" multiple accept=".csv,.xlsx" onChange={(e) => e.target.files?.length && load([...e.target.files])} />
       {prog != null && <p className="hint">கணக்கிடுகிறது… {prog}%</p>}
       {err && <p className="sm-warn">{err}</p>}
       {st && <>
