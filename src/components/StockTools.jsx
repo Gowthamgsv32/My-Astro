@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { bayerEvents, mercuryRetro, transitAt } from '../lib/astro.js'
 import { analyseChain, readCsv, readXlsx } from '../lib/optionChain.js'
 import { backtestBayer, parseOhlc } from '../lib/backtest.js'
+import { manualOdds, oddsLevel, rangeStats } from '../lib/rangeAlert.js'
 import { YEAR_NOTES, universal } from '../lib/marketNumerology.js'
 
 const TZ = 'Asia/Kolkata'
@@ -122,6 +123,66 @@ function BacktestCard() {
   )
 }
 
+const RKEY = 'astro.rangeAlert'
+const readR = () => { try { return JSON.parse(localStorage.getItem(RKEY)) || {} } catch { return {} } }
+const P = (x) => `${Math.round(x * 100)}%`
+const AVG_T = ['அமைதி', 'சாதாரணம்', 'அதிக ஏற்ற இறக்கம்']
+
+/** 📊 நேற்றைய இடைவெளியிலிருந்து இன்று பெரிய அசைவு வாய்ப்பு (ஏற்ற இறக்கம் தொடர்ந்து வரும் தன்மை) */
+export function RangeAlert() {
+  const [v, setV] = useState(readR)
+  const [err, setErr] = useState('')
+  const save = (nv) => { setV(nv); try { localStorage.setItem(RKEY, JSON.stringify(nv)) } catch { /* நினைவகம் நிரம்பியது */ } }
+  const set = (k) => (e) => save({ ...v, [k]: e.target.value, st: null })
+  const load = async (files) => {
+    setErr('')
+    try {
+      const all = new Map()
+      for (const f of files) {
+        const book = /\.csv$/i.test(f.name) ? readCsv(await f.text()) : await readXlsx(await f.arrayBuffer())
+        const best = Object.values(book).map(parseOhlc).sort((a, b) => b.length - a.length)[0] || []
+        for (const b of best) all.set(b.date, b)
+      }
+      const bars = [...all.values()].sort((a, b) => a.date.localeCompare(b.date))
+      const st = rangeStats(bars)
+      if (!st) throw Error('Date / High / Low / Close உள்ள குறைந்தது 60 நாள் தரவு வேண்டும்.')
+      const lb = bars[bars.length - 1]
+      save({ h: String(lb.high), l: String(lb.low), c: String(lb.close), st })
+    } catch (e) { setErr(e.message || String(e)) }
+  }
+  const st = v.st
+  const m = st ? null : manualOdds(+v.h, +v.l, +v.c)
+  const p = st ? (st.pCombo ?? st.pNext) : m?.p
+  const [lv, label] = p == null ? [null, null] : oddsLevel(p)
+  return (
+    <article className="sm-card ra">
+      <h3>📊 இன்று பெரிய அசைவு இருக்குமா? <small>(நேற்றைய இடைவெளி அடிப்படை)</small></h3>
+      <div className="ra-in">
+        <label>நேற்று High <input inputMode="decimal" value={v.h || ''} onChange={set('h')} /></label>
+        <label>Low <input inputMode="decimal" value={v.l || ''} onChange={set('l')} /></label>
+        <label>Close <input inputMode="decimal" value={v.c || ''} onChange={set('c')} /></label>
+      </div>
+      <p className="hint">அல்லது தினசரி வரலாற்று CSV / Excel (NSE Historical Data) தேர்ந்தெடுங்கள் – அந்தக் குறியீட்டின் சொந்த வரலாற்றில் கணக்கிட்டு, கடைசி நாளுக்கு அடுத்த நாளுக்கான வாய்ப்பைக் காட்டும்: <input type="file" multiple accept=".csv,.xlsx" onChange={(e) => e.target.files?.length && load([...e.target.files])} /></p>
+      {err && <p className="sm-warn">{err}</p>}
+      {p != null && (
+        <div className={`vol-alert ${lv}`}>
+          <p><b>{label}</b> – அடுத்த நாள் "பெரிய அசைவு நாள்" ஆக வாய்ப்பு <b>{P(p)}</b> (சாதாரண நாள் 20%).</p>
+          {st ? (
+            <small>
+              {st.from} → {st.to} · {st.days} நாள் {st.own ? '(சொந்த வரலாறு)' : '(குறைந்த தரவு – NIFTY அட்டவணை)'} · கடைசி நாள் இடைவெளி {st.last.toFixed(2)}% · பெரிய நாள் எல்லை ≥ {st.big.toFixed(2)}%
+              {st.lastAvg != null && ` · 20 நாள் சராசரி ${st.lastAvg.toFixed(2)}% (${AVG_T[st.avgLevel]})`}
+              {st.pCombo != null && ` · நேற்று + 20 நாள் சேர்த்த வாய்ப்பு (${st.comboN} முறை); நேற்றைய இடைவெளி மட்டும் வைத்தால் ${P(st.pNext)}`}
+            </small>
+          ) : (
+            <small>நேற்றைய இடைவெளி {m.range.toFixed(2)}% · அட்டவணை: {m.src} (BANKNIFTY-க்கும் ஏறக்குறைய இதே முடிவு). மற்ற பங்குகளுக்கு அதன் CSV கொடுங்கள்.</small>
+          )}
+        </div>
+      )}
+      <p className="hint">12 ஆண்டு NIFTY சோதனை: நேற்று பெரிய அசைவு நாள் என்றால் இன்றும் பெரிய அசைவு வாய்ப்பு 42% (2 மடங்கு); நேற்றும் கடந்த 20 நாளும் அதிக ஏற்ற இறக்கம் என்றால் 50%; இரண்டும் அமைதி என்றால் 3% மட்டும். இரண்டு 6-ஆண்டுப் பாதியிலும் ஒரே மாதிரி. திசை சொல்லாது – அசைவின் அளவு மட்டும். ⚡ புதன் திசை மாற்ற வாரமும் சேர்ந்தால் கூடுதல் கவனம்.</p>
+    </article>
+  )
+}
+
 function OptionChainCard() {
   const [res, setRes] = useState(null)
   const [err, setErr] = useState('')
@@ -198,6 +259,7 @@ export default function StockTools() {
   return (
     <>
       <VolAlert date={new Date().toLocaleDateString('en-CA', { timeZone: TZ })} />
+      <RangeAlert />
       <BayerCard />
       <BacktestCard />
       <OptionChainCard />

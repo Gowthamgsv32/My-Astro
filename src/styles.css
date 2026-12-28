@@ -2695,3 +2695,8 @@ html[data-theme=dark] .vol-alert.low{background:#0f2a1a;color:#bbf7d0}
 .sm-tab article{overflow-x:auto}
 .vol-extra{margin:6px 0 4px;padding-left:18px;font-size:.92em}
 .vol-extra li{margin:2px 0}
+
+.ra-in{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ra-in label{display:flex;flex-direction:column;font-size:.85em;flex:1 1 90px;min-width:0}
+.ra-in input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff);color:inherit}
+.ra input[type=file]{max-width:100%}
