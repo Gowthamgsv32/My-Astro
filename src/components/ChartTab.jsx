@@ -1,59 +1,67 @@
 import { goSection } from '../lib/nav.js'
 import ConsultMode from './ConsultMode.jsx'
 import KeyDatesCard from './KeyDatesCard.jsx'
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import AllPalanSection from './AllPalanSection.jsx'
-import GoldenSection from './GoldenSection.jsx'
-import SuyaSection from './SuyaSection.jsx'
-import HealthSection from './HealthSection.jsx'
-import NadiMarriageSection from './NadiMarriageSection.jsx'
-import CommonPointsSection from './CommonPointsSection.jsx'
-import BasicDetails from './BasicDetails.jsx'
+import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import BirthForm from './BirthForm.jsx'
-import DasaSection from './DasaSection.jsx'
 import HoroscopeView, { modeLabel } from './HoroscopeView.jsx'
 import { AgathiyarPortrait, ShivaPortrait, Thunai } from './Emblems.jsx'
 import { karmaAnalysis } from '../lib/karma.js'
 import SpotlightCard from './SpotlightCard.jsx'
 import { CONSULT_STEPS, FOLDED, RELATED, SECTION_GROUPS, TILE_TOP, sectionsFor } from '../lib/sections.js'
-import CombinedPalanSection from './CombinedPalanSection.jsx'
-import BhavaSection from './BhavaSection.jsx'
-import KarakaSection from './KarakaSection.jsx'
-import KarakaPalanSection from './KarakaPalanSection.jsx'
-import KarakaLinkSection from './KarakaLinkSection.jsx'
-import GirivalamSection from './GirivalamSection.jsx'
-import NutpamSection from './NutpamSection.jsx'
-import VarshaSection from './VarshaSection.jsx'
-import AngaSection from './AngaSection.jsx'
-import KalachakraSection from './KalachakraSection.jsx'
-import NumerologySection from './NumerologySection.jsx'
-import QuickReadingSection from './QuickReadingSection.jsx'
-import ProblemSolverSection from './ProblemSolverSection.jsx'
-import KarmaSection from './KarmaSection.jsx'
-import TithiSoonyaSection from './TithiSoonyaSection.jsx'
-import GanithamSection from './GanithamSection.jsx'
-import VidhiSection from './VidhiSection.jsx'
-import KpSection from './KpSection.jsx'
-import AstroTipsSection from './AstroTipsSection.jsx'
-import SimpleRemediesSection from './SimpleRemediesSection.jsx'
-import NakshatraWorshipSection from './NakshatraWorshipSection.jsx'
-import TempleGuideSection from './TempleGuideSection.jsx'
 import RxSection, { RxFab } from './RxSection.jsx'
-import KelviSection from './KelviSection.jsx'
-import GocharaSection from './GocharaSection.jsx'
 import TodayPanchang from './TodayPanchang.jsx'
 import ReportPrint from './ReportPrint.jsx'
 import { lettersFor } from '../lib/nameStar.js'
 import ManualEntry from './ManualEntry.jsx'
-import PanchangaPalanSection from './PanchangaPalanSection.jsx'
 import PhotoImport from './PhotoImport.jsx'
 import PredictionPanel from './PredictionPanel.jsx'
-import RahuGocharaSection from './RahuGocharaSection.jsx'
 import { SignOptions } from './options.jsx'
 import { fmtDate, nakName, planetName, signName } from '../lib/i18n.js'
 import { currentPeriod } from '../lib/dasa.js'
 import { RAHU_CATEGORIES } from '../lib/rahuPredict.js'
 import { rahuTransit, signs } from '../lib/astro.js'
+
+// Result sections load their code when first opened (keeps the first download small).
+const SECTION_CODE = {
+  AllPalanSection: () => import('./AllPalanSection.jsx'),
+  GoldenSection: () => import('./GoldenSection.jsx'),
+  SuyaSection: () => import('./SuyaSection.jsx'),
+  HealthSection: () => import('./HealthSection.jsx'),
+  NadiMarriageSection: () => import('./NadiMarriageSection.jsx'),
+  CommonPointsSection: () => import('./CommonPointsSection.jsx'),
+  BasicDetails: () => import('./BasicDetails.jsx'),
+  DasaSection: () => import('./DasaSection.jsx'),
+  CombinedPalanSection: () => import('./CombinedPalanSection.jsx'),
+  BhavaSection: () => import('./BhavaSection.jsx'),
+  KarakaSection: () => import('./KarakaSection.jsx'),
+  KarakaPalanSection: () => import('./KarakaPalanSection.jsx'),
+  KarakaLinkSection: () => import('./KarakaLinkSection.jsx'),
+  GirivalamSection: () => import('./GirivalamSection.jsx'),
+  NutpamSection: () => import('./NutpamSection.jsx'),
+  VarshaSection: () => import('./VarshaSection.jsx'),
+  AngaSection: () => import('./AngaSection.jsx'),
+  KalachakraSection: () => import('./KalachakraSection.jsx'),
+  NumerologySection: () => import('./NumerologySection.jsx'),
+  QuickReadingSection: () => import('./QuickReadingSection.jsx'),
+  ProblemSolverSection: () => import('./ProblemSolverSection.jsx'),
+  KarmaSection: () => import('./KarmaSection.jsx'),
+  TithiSoonyaSection: () => import('./TithiSoonyaSection.jsx'),
+  GanithamSection: () => import('./GanithamSection.jsx'),
+  VidhiSection: () => import('./VidhiSection.jsx'),
+  KpSection: () => import('./KpSection.jsx'),
+  AstroTipsSection: () => import('./AstroTipsSection.jsx'),
+  SimpleRemediesSection: () => import('./SimpleRemediesSection.jsx'),
+  NakshatraWorshipSection: () => import('./NakshatraWorshipSection.jsx'),
+  TempleGuideSection: () => import('./TempleGuideSection.jsx'),
+  KelviSection: () => import('./KelviSection.jsx'),
+  GocharaSection: () => import('./GocharaSection.jsx'),
+  PanchangaPalanSection: () => import('./PanchangaPalanSection.jsx'),
+  RahuGocharaSection: () => import('./RahuGocharaSection.jsx'),
+}
+const lazySec = Object.fromEntries(Object.entries(SECTION_CODE).map(([k, f]) => [k, lazy(f)]))
+const preloadSections = () => Promise.all(Object.values(SECTION_CODE).map((f) => f()))
+const { AllPalanSection, GoldenSection, SuyaSection, HealthSection, NadiMarriageSection, CommonPointsSection, BasicDetails, DasaSection, CombinedPalanSection, BhavaSection, KarakaSection, KarakaPalanSection, KarakaLinkSection, GirivalamSection, NutpamSection, VarshaSection, AngaSection, KalachakraSection, NumerologySection, QuickReadingSection, ProblemSolverSection, KarmaSection, TithiSoonyaSection, GanithamSection, VidhiSection, KpSection, AstroTipsSection, SimpleRemediesSection, NakshatraWorshipSection, TempleGuideSection, KelviSection, GocharaSection, PanchangaPalanSection, RahuGocharaSection } = lazySec
 
 const TodayPanchangM = memo(TodayPanchang)
 
@@ -62,14 +70,48 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
   const [category, setCategory] = useState('')
 
   // Popup view: mark the open section so CSS shows it as a sheet over the page.
+  const openRef = useRef(openSec)
+  openRef.current = openSec
   useEffect(() => {
     document.querySelectorAll('.sec-stack [id^="sec-"]').forEach((el) => el.classList.toggle('is-open', el.id === openSec))
   })
+  // A section whose code loads later appears after this component rendered: mark it then too.
+  useEffect(() => {
+    const mark = () => document.querySelectorAll('.sec-stack [id^="sec-"]').forEach((el) => el.classList.toggle('is-open', el.id === openRef.current))
+    const mo = new MutationObserver((list) => { if (list.some((m) => m.addedNodes.length)) mark() })
+    mo.observe(document.body, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [])
   useEffect(() => {
     if (openSec) document.querySelector('.sec-stack')?.scrollTo?.(0, 0)
   }, [openSec])
   const [todayRahu, setTodayRahu] = useState(null)
   const lang = form.lang
+  // Popup view: build a section only once it is opened (a chart has ~40 sections and ~20,000
+  // elements; building all of them at once made phones slow). Printing builds them all.
+  const [seen, setSeen] = useState(() => new Set())
+  const [printAll, setPrintAll] = useState(false)
+  useEffect(() => { setSeen(new Set()) }, [chart])
+  useEffect(() => { if (openSec) setSeen((x) => (x.has(openSec) ? x : new Set(x).add(openSec))) }, [openSec])
+  useEffect(() => {
+    const before = () => flushSync(() => setPrintAll(true))
+    const after = () => setPrintAll(false)
+    // The print button: load and build every section first, then open the print dialog.
+    const doPrint = async () => {
+      await preloadSections().catch(() => {})
+      setPrintAll(true)
+      for (let i = 0; i < 150; i++) {
+        await new Promise((r) => setTimeout(r, 100))
+        if (document.getElementById('sec-remedy') && !document.querySelector('.sec-loading')) break
+      }
+      window.print()
+    }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    window.addEventListener('astro:print', doPrint)
+    return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); window.removeEventListener('astro:print', doPrint) }
+  }, [])
+  const show = (id) => view !== 'popup' || printAll || id === openSec || seen.has(id)
   // App re-creates its handlers on every render; the results below call the latest ones through
   // this ref so the (large) results tree can be memoized and is not rebuilt on each keystroke.
   const fns = useRef({})
@@ -115,20 +157,21 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
             </div>
           )}
           {openSec && view === 'popup' && <PopNav chart={chart} lang={lang} cur={openSec} />}
-          <QuickReadingSection chart={chart} name={heroName} lang={lang} />
-          <ProblemSolverSection chart={chart} customer={customer} onAddNote={call.onAddNote} />
-          <AllPalanSection chart={chart} />
-          <CommonPointsSection key={'cm-' + (chart.utc || 'manual')} chart={chart} />
-          <GoldenSection chart={chart} />
-          <SuyaSection chart={chart} />
-          <HealthSection key={'hl-' + (chart.utc || 'manual')} chart={chart} />
-          <NadiMarriageSection key={'nm-' + (chart.utc || 'manual')} chart={chart} />
-          <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />
-          <RxSection chart={chart} />
-          <GocharaSection chart={chart} lang={lang} />
-          <BasicDetails chart={chart} lang={lang} />
-          <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
-          <RahuGocharaSection chart={chart} lang={lang}>
+          <Suspense fallback={<div className="sec-loading" role="status"><span className="tab-spin" /> பகுதி திறக்கிறது…</div>}>
+          {show('sec-quick') && <QuickReadingSection chart={chart} name={heroName} lang={lang} />}
+          {show('sec-solve') && <ProblemSolverSection chart={chart} customer={customer} onAddNote={call.onAddNote} />}
+          {show('sec-all') && <AllPalanSection chart={chart} />}
+          {show('sec-common') && <CommonPointsSection key={'cm-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-golden') && <GoldenSection chart={chart} />}
+          {show('sec-suya') && <SuyaSection chart={chart} />}
+          {show('sec-health') && <HealthSection key={'hl-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-nadimar') && <NadiMarriageSection key={'nm-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-combined') && <CombinedPalanSection key={'cp-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-rx') && <RxSection chart={chart} />}
+          {show('sec-gochara') && <GocharaSection chart={chart} lang={lang} />}
+          {show('sec-basic') && <BasicDetails chart={chart} lang={lang} />}
+          {show('sec-kelvi') && <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />}
+          {show('sec-rahu') && <RahuGocharaSection chart={chart} lang={lang}>
             <details className="predict-block">
               <summary>{lang === 'en' ? 'Rahu palan by category · custom rules · save as report' : 'வகை வாரியாக ராகு பலன் · உங்கள் Rules · Report சேமிக்க'}</summary>
                 <div className="rules-card">
@@ -147,34 +190,35 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
                 </div>
                 <PredictionPanel prediction={prediction} hasChart onSave={call.onSaveReport} />
             </details>
-          </RahuGocharaSection>
-          <HoroscopeView chart={chart} lang={lang} />
-          <GanithamSection key={'jg-' + (chart.utc || 'manual')} chart={chart} />
-          <KpSection chart={chart} lang={lang} />
-          <AstroTipsSection chart={chart} />
-          <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />
-          {chart.utc && Number.isInteger(chart.ascSign) && <VarshaSection key={'vr-' + chart.utc} chart={chart} place={form?.place} />}
-          <KarakaSection chart={chart} lang={lang} />
-          <KarakaPalanSection chart={chart} lang={lang} />
-          {Number.isInteger(chart.ascSign) && <KarakaLinkSection key={'kl-' + (chart.utc || 'manual')} chart={chart} />}
-          <BhavaSection chart={chart} lang={lang} />
-          <PanchangaPalanSection chart={chart} lang={lang} />
-          <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />
-          <TithiSoonyaSection chart={chart} lang={lang} />
-          <VidhiSection key={'vv-' + (chart.utc || 'manual')} chart={chart} />
-          <TempleGuideSection chart={chart} />
-          {Number.isInteger(chart.ascSign) && <GirivalamSection key={'gv-' + (chart.utc || 'manual')} chart={chart} />}
-          {Number.isInteger(chart.ascSign) && <NutpamSection key={'nt-' + (chart.utc || 'manual')} chart={chart} />}
-          {Number.isInteger(chart.ascSign) && chart.panchang && <AngaSection key={'an-' + (chart.utc || 'manual')} chart={chart} />}
-          {Number.isInteger(chart.ascSign) && <KalachakraSection key={'kc-' + (chart.utc || 'manual')} chart={chart} />}
-          <NakshatraWorshipSection chart={chart} />
-          {chart.utc && <NumerologySection key={'num-' + chart.utc} chart={chart} />}
-          <SimpleRemediesSection chart={chart} />
+          </RahuGocharaSection>}
+          {(show('sec-charts') || show('sec-planets')) && <HoroscopeView chart={chart} lang={lang} />}
+          {show('sec-ganitham') && <GanithamSection key={'jg-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-kp') && <KpSection chart={chart} lang={lang} />}
+          {show('sec-tips') && <AstroTipsSection chart={chart} />}
+          {show('sec-dasa') && <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />}
+          {show('sec-varsha') && chart.utc && Number.isInteger(chart.ascSign) && <VarshaSection key={'vr-' + chart.utc} chart={chart} place={form?.place} />}
+          {show('sec-karaka') && <KarakaSection chart={chart} lang={lang} />}
+          {show('sec-kpalan') && <KarakaPalanSection chart={chart} lang={lang} />}
+          {show('sec-klink') && Number.isInteger(chart.ascSign) && <KarakaLinkSection key={'kl-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-bhava') && <BhavaSection chart={chart} lang={lang} />}
+          {show('sec-palan') && <PanchangaPalanSection chart={chart} lang={lang} />}
+          {show('sec-karma') && <KarmaSection key={'karma-' + (chart.utc || 'manual')} chart={chart} lang={lang} />}
+          {show('sec-tithi') && <TithiSoonyaSection chart={chart} lang={lang} />}
+          {show('sec-vidhi') && <VidhiSection key={'vv-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-temple') && <TempleGuideSection chart={chart} />}
+          {show('sec-giri') && Number.isInteger(chart.ascSign) && <GirivalamSection key={'gv-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-nutpam') && Number.isInteger(chart.ascSign) && <NutpamSection key={'nt-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-anga') && Number.isInteger(chart.ascSign) && chart.panchang && <AngaSection key={'an-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-kala') && Number.isInteger(chart.ascSign) && <KalachakraSection key={'kc-' + (chart.utc || 'manual')} chart={chart} />}
+          {show('sec-nakw') && <NakshatraWorshipSection chart={chart} />}
+          {show('sec-num') && chart.utc && <NumerologySection key={'num-' + chart.utc} chart={chart} />}
+          {show('sec-remedy') && <SimpleRemediesSection chart={chart} />}
+          </Suspense>
         </div>
       </article>
       {!openSec && <RxFab chart={chart} onOpen={() => (view === 'popup' ? call.onOpen('sec-rx') : document.getElementById('sec-rx')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />}
     </div>
-  ), [chart, heroName, lang, view, openSec, prediction, transitSign, category, todayRahu, call, customer, canBack])
+  ), [chart, heroName, lang, view, openSec, prediction, transitSign, category, todayRahu, call, customer, canBack, seen, printAll])
 
   return (
     <section id="chart" className={`tab${hidden ? ' hidden' : ''}`}>
@@ -241,7 +285,7 @@ function ResultHero({ chart, name, lang, onSave }) {
         </div>
         <div className="hero-actions">
           <button type="button" className="report-btn" onClick={() => setReport(true)} disabled={report}>📄 {report ? (en ? 'Preparing…' : 'தயாராகிறது…') : (en ? 'PDF Report' : 'PDF அறிக்கை')}</button>
-          <button type="button" className="ghost" onClick={() => window.print()}>🖨 {en ? 'Print' : 'அச்சிடு'}</button>
+          <button type="button" className="ghost" onClick={() => window.dispatchEvent(new Event('astro:print'))}>🖨 {en ? 'Print' : 'அச்சிடு'}</button>
           {report && <ReportPrint chart={chart} name={name} onDone={closeReport} />}
           <button type="button" className="primary" onClick={onSave}>💾 Save Customer</button>
         </div>

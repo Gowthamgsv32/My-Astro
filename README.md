@@ -180,6 +180,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V2.80: Stock backtest notes updated to 16 years of NIFTY (2011–2026); 2011–14 out-of-sample check confirms the range alert and Mercury station; Moon nakshatra/pada and Rahu-Ketu "trap" showed no effect
 - V2.81: Security hardening – Content-Security-Policy and referrer policy on the app and login pages, Netlify builds now run the site encryption step, access passwords must be at least 10 characters
 - V2.82: UI polish layer (styles-promax.css) – no menu shadow on the page edge, solid popup section bar, uncut Tamil in date/time pickers, phone hero with full-width headline, even card spacing, scrolling stock view switcher, focus rings, 44px touch targets, reduced-motion support
+- V2.83: faster opening – result sections and other tabs load their code and build only when first opened (main code 3.9 MB → 1.7 MB, first chart screen 20,700 → 1,800 elements), print/PDF still builds every section, service worker opens from the saved access list and no longer re-downloads unchanged files
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

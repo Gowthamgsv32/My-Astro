@@ -16,7 +16,20 @@ const idbGet = (k) => new Promise((res) => {
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 const open = (key, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12))
 
-async function loadAccess() {
+// Opening the app: use the saved access list at once and refresh it in the background, so a slow
+// network does not hold up the first screen. (A removed person is shut out from the next opening.)
+let accessRefresh = null
+async function loadAccess(preferCache) {
+  if (preferCache) {
+    const hit = await caches.match(SCOPE + 'access.json')
+    if (hit) {
+      accessRefresh = accessRefresh || fetchAccess().finally(() => { accessRefresh = null })
+      return hit.json()
+    }
+  }
+  return fetchAccess()
+}
+async function fetchAccess() {
   try {
     const r = await fetch(SCOPE + 'access.json', { cache: 'no-store' })
     if (r.status === 404) return null
@@ -38,7 +51,7 @@ let statePromise = null
 function getState(fresh) {
   if (!statePromise || fresh) {
     statePromise = (async () => {
-      const acc = await loadAccess()
+      const acc = await loadAccess(true)
       if (acc === null) return { open: true }
       if (!acc) return { files: new Set(), key: null }
       const files = new Set(acc.files)
@@ -66,7 +79,8 @@ async function decrypted(st, rel) {
   if (hit) {
     try {
       const out = respond(await open(st.key, new Uint8Array(await hit.arrayBuffer())))
-      fetch(url, { cache: 'no-cache' }).then((r) => r.ok && c.put(url, r)).catch(() => {})
+      // Hashed build files (assets/…) never change: no need to download them again.
+      if (!rel.startsWith('assets/')) fetch(url, { cache: 'no-cache' }).then((r) => r.ok && c.put(url, r)).catch(() => {})
       return out
     } catch { /* cached copy is from an older build */ }
   }

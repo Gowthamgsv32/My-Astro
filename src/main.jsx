@@ -45,3 +45,12 @@ try { sessionStorage.removeItem('astro.retry') } catch { /* private mode */ }
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}))
 }
+
+// After a new release the old page may ask for code files that no longer exist: reload once.
+window.addEventListener('vite:preloadError', (e) => {
+  if (sessionStorage.getItem('astro.reloaded')) return
+  sessionStorage.setItem('astro.reloaded', '1')
+  e.preventDefault()
+  location.reload()
+})
+window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem('astro.reloaded'), 10000))

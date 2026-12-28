@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, memo, useCallback, useEffect, useRef, useState } from 'react'
 import InstallButton from './components/InstallButton.jsx'
 import { useTheme } from './lib/theme.js'
 import { isLocked, logout } from './lib/lock.js'
@@ -6,19 +6,7 @@ import ChartTab from './components/ChartTab.jsx'
 import { birthDateTime, emptyBirthForm, formFieldsFrom, placeFromItem } from './components/BirthForm.jsx'
 import { AgathiyarEmblem, Thunai } from './components/Emblems.jsx'
 import { SECTION_GROUPS, sectionsFor } from './lib/sections.js'
-import KarakaTab from './components/KarakaTab.jsx'
-import KnowledgeTab from './components/KnowledgeTab.jsx'
-import PanchangTab from './components/PanchangTab.jsx'
-import { ReportsTab } from './components/ListTabs.jsx'
-import CustomersTab, { dueCount } from './components/CustomersTab.jsx'
-import PoruthamTab from './components/PoruthamTab.jsx'
-import BabyNameTab from './components/BabyNameTab.jsx'
 import ReviewModal from './components/ReviewModal.jsx'
-import RulesTab from './components/RulesTab.jsx'
-import PanchaPakshiTab from './components/PanchaPakshiTab.jsx'
-import JaiminiTab from './components/JaiminiTab.jsx'
-import StockTab from './components/StockTab.jsx'
-import ConsultTab from './components/ConsultTab.jsx'
 import { calculateChart } from './lib/astro.js'
 import { matchRule } from './lib/rules.js'
 import { rahuPredictions } from './lib/rahuPredict.js'
@@ -26,7 +14,22 @@ import { CloudButton } from './components/CloudGate.jsx'
 import { onCloud, schedule as cloudSchedule, getConfig as cloudConfig, session as cloudSession } from './lib/cloud.js'
 import { exportBackup, loadDb, readBackup, saveDb, uid } from './lib/storage.js'
 
-const VERSION = 'V2.82'
+// Other tabs load their code the first time they are opened.
+const KarakaTab = lazy(() => import('./components/KarakaTab.jsx'))
+const KnowledgeTab = lazy(() => import('./components/KnowledgeTab.jsx'))
+const PanchangTab = lazy(() => import('./components/PanchangTab.jsx'))
+const ReportsTab = lazy(() => import('./components/ListTabs.jsx').then((m) => ({ default: m.ReportsTab })))
+const CustomersTab = lazy(() => import('./components/CustomersTab.jsx'))
+import { dueCount } from './lib/customerDue.js'
+const PoruthamTab = lazy(() => import('./components/PoruthamTab.jsx'))
+const BabyNameTab = lazy(() => import('./components/BabyNameTab.jsx'))
+const RulesTab = lazy(() => import('./components/RulesTab.jsx'))
+const PanchaPakshiTab = lazy(() => import('./components/PanchaPakshiTab.jsx'))
+const JaiminiTab = lazy(() => import('./components/JaiminiTab.jsx'))
+const StockTab = lazy(() => import('./components/StockTab.jsx'))
+const ConsultTab = lazy(() => import('./components/ConsultTab.jsx'))
+
+const VERSION = 'V2.83'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
@@ -64,6 +67,9 @@ function scrollToId(id) {
 export default function App() {
   const [db, setDb] = useState(loadDb)
   const [tab, setTab] = useState('chart')
+  // Tabs are built the first time they are opened, then kept (so their inputs survive switching).
+  const [seenTab, setSeenTab] = useState(() => new Set(['chart']))
+  useEffect(() => { setSeenTab((x) => (x.has(tab) ? x : new Set(x).add(tab))) }, [tab])
   const [ppHidden, setPpHidden] = useState(() => { try { return localStorage.getItem('pp.hidden') === '1' } catch { return false } })
   const togglePakshi = (hide) => {
     setPpHidden(hide)
@@ -113,15 +119,18 @@ export default function App() {
       if (v === 'popup' && cur === sec && !anchor) return
       open(sec)
       if (anchor || v === 'popup') {
-        setTimeout(() => {
+        // The section may still be loading its code: look for the anchor for up to ~3 s.
+        let tries = 0
+        const find = () => {
           const el = anchor && document.getElementById(anchor)
-          if (!el) return
+          if (!el) { if (anchor && ++tries < 20) setTimeout(find, 150); return }
           for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true
           if (el.tagName === 'DETAILS') el.open = true
           scrollToId(anchor)
           el.classList.add('go-flash')
           setTimeout(() => el.classList.remove('go-flash'), 1600)
-        }, 180)
+        }
+        setTimeout(find, 180)
       }
     }
     window.addEventListener('astro:go', onGo)
@@ -414,22 +423,24 @@ export default function App() {
           customer={currentId ? db.customers.find((c) => c.id === currentId) : null} onAddNote={addNote} onSpot={saveSpot}
           view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onBack={secBack.length ? secGoBack : null} onPanchang={() => goTab('panchang')}
         />
-        <ConsultTab
+        <Suspense fallback={<div className="tab-loading" role="status"><span className="tab-spin" /> திறக்கிறது…</div>}>
+        {seenTab.has('consult') && <ConsultTab
           hidden={tab !== 'consult'} form={form} setForm={setForm} chart={chart} busy={busy} notify={notify}
           onGenerate={(f) => { setForm(f); generate(f) }} onAddNote={addNote} customer={currentId ? db.customers.find((c) => c.id === currentId) : null}
           onOpenChart={() => goTab('chart')}
-        />
-        <PanchangTabM hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />
-        <PoruthamTabM hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />
-        <BabyNameTab hidden={tab !== 'babyname'} customers={db.customers} mainForm={form} notify={notify} />
-        <KarakaTabM hidden={tab !== 'karaka'} />
-        <PanchaPakshiTab hidden={tab !== 'pakshi'} chart={chart} onHide={() => togglePakshi(true)} />
-        <JaiminiTab hidden={tab !== 'jaimini'} chart={chart} />
-        <StockTab hidden={tab !== 'stock'} chart={chart} />
-        <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />
-        <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />
-        <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} onUpdate={updateCustomer} notify={notify} />
-        <KnowledgeTabM hidden={tab !== 'knowledge'} library={library} reviewed={reviewed} rules={db.rules} onReview={setReviewId} />
+        />}
+        {seenTab.has('panchang') && <PanchangTabM hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />}
+        {seenTab.has('porutham') && <PoruthamTabM hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />}
+        {seenTab.has('babyname') && <BabyNameTab hidden={tab !== 'babyname'} customers={db.customers} mainForm={form} notify={notify} />}
+        {seenTab.has('karaka') && <KarakaTabM hidden={tab !== 'karaka'} />}
+        {seenTab.has('pakshi') && <PanchaPakshiTab hidden={tab !== 'pakshi'} chart={chart} onHide={() => togglePakshi(true)} />}
+        {seenTab.has('jaimini') && <JaiminiTab hidden={tab !== 'jaimini'} chart={chart} />}
+        {seenTab.has('stock') && <StockTab hidden={tab !== 'stock'} chart={chart} />}
+        {seenTab.has('rules') && <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />}
+        {seenTab.has('reports') && <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />}
+        {seenTab.has('customers') && <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} onUpdate={updateCustomer} notify={notify} />}
+        {seenTab.has('knowledge') && <KnowledgeTabM hidden={tab !== 'knowledge'} library={library} reviewed={reviewed} rules={db.rules} onReview={setReviewId} />}
+        </Suspense>
       </main>
       {reviewBlock && (
         <ReviewModal key={reviewId} block={reviewBlock} existing={reviewExisting} onApprove={approveReview} onClose={() => setReviewId(null)} notify={notify} />

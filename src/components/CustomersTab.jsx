@@ -3,30 +3,15 @@ import { nakName, signName } from '../lib/i18n.js'
 import { PROBLEMS } from '../lib/problemSolver.js'
 import { PN } from '../lib/quickReading.js'
 import { uid } from '../lib/storage.js'
+import { DAY, daysToBirthday, isoDay, pendingNotes } from '../lib/customerDue.js'
 
 // வாடிக்கையாளர் பதிவேடு: every customer with phone, family links and a timeline of consultations
 // (problem, what was said, remedy given, follow-up date). The top list shows who to contact today:
 // follow-ups that are due, birthdays this week and bhukti changes within a month.
 
-const DAY = 86400000
-const isoDay = (t = Date.now()) => {
-  const d = new Date(t)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
 const fmt = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('ta-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
 const digits = (p) => (p || '').replace(/\D/g, '').slice(-10)
 const wa = (phone, text) => `https://wa.me/${digits(phone).length === 10 ? `91${digits(phone)}` : ''}?text=${encodeURIComponent(text)}`
-
-/** Days from today to the next birthday (0 = today), from a YYYY-MM-DD date. */
-function daysToBirthday(dob) {
-  const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(dob || '')
-  if (!m) return null
-  const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  let b = new Date(now.getFullYear(), +m[1] - 1, +m[2])
-  if (b < today) b = new Date(now.getFullYear() + 1, +m[1] - 1, +m[2])
-  return Math.round((b - today) / DAY)
-}
 
 /** The next bhukti that starts within `days` days, from the saved chart. */
 function nextBhukti(chart, days = 30) {
@@ -40,7 +25,6 @@ function nextBhukti(chart, days = 30) {
   return null
 }
 
-const pendingNotes = (c, today = isoDay()) => (c.notes || []).filter((n) => n.followUp && !n.done && n.followUp <= today)
 
 /** Things to do today, across all customers. */
 export function agenda(customers) {
@@ -69,7 +53,6 @@ export function agenda(customers) {
 }
 
 /** Count for the side-menu badge: due follow-ups and birthdays today. */
-export const dueCount = (customers) => customers.reduce((n, c) => n + pendingNotes(c).length + (daysToBirthday(c.dob) === 0 ? 1 : 0), 0)
 
 const KIND_ICON = { follow: '📞', birthday: '🎂', bhukti: '🔄' }
 
