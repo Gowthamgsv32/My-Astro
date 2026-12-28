@@ -175,6 +175,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V2.75: NIFTY 50 12-year (2015–2026) backtest – Mercury station alert corrected to ~20% (was ~2×), Mercury-retro and weekday-reversal signals removed (not confirmed), planet-spread "calm day" note confirmed
 - V2.76: Stock tab client view – Tara Balam split by market-hour segments when the Moon changes nakshatra between 09:15 and 15:30 IST; Janma tara marked as caution
 - V2.77: Stock tab "big move today?" card – odds from yesterday's High/Low/Close (NIFTY 12-year table) or from an uploaded daily CSV using its own history plus the 20-day average range
+- V2.78: Numerology tile (with the lottery advice card) moved back out of the folded "more" list on the result page; tile note and search now mention lottery
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
