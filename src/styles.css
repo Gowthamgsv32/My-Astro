@@ -2693,3 +2693,5 @@ html[data-theme=dark] .vol-alert.high{background:#3b1010;color:#fecaca}
 html[data-theme=dark] .vol-alert.mid{background:#3a2a08;color:#fde68a}
 html[data-theme=dark] .vol-alert.low{background:#0f2a1a;color:#bbf7d0}
 .sm-tab article{overflow-x:auto}
+.vol-extra{margin:6px 0 4px;padding-left:18px;font-size:.92em}
+.vol-extra li{margin:2px 0}

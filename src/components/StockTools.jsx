@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { bayerEvents, mercuryRetro } from '../lib/astro.js'
+import { bayerEvents, mercuryRetro, transitAt } from '../lib/astro.js'
 import { analyseChain, readCsv, readXlsx } from '../lib/optionChain.js'
 import { backtestBayer, parseOhlc } from '../lib/backtest.js'
 import { YEAR_NOTES, universal } from '../lib/marketNumerology.js'
@@ -208,9 +208,14 @@ export default function StockTools() {
 /** ⚡ ஏற்ற இறக்க எச்சரிக்கை: புதன் வக்ரம் / திசை மாற்றம் (NSE பேக்டெஸ்ட் அடிப்படை) */
 export function VolAlert({ date }) {
   const [p, setP] = useState(null)
+  const [conc, setConc] = useState(null)
   useEffect(() => {
     let live = true
-    mercuryRetro(new Date(date + 'T12:00:00+05:30'), 120).then((r) => live && setP(r)).catch(() => {})
+    const at = new Date(date + 'T12:00:00+05:30')
+    Promise.all([mercuryRetro(at, 120), transitAt(at)]).then(([r, t]) => {
+      const occ = new Set(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].map((k) => t.positions[k].sign)).size
+      if (live) { setP(r); setConc(occ) }
+    }).catch(() => {})
     return () => { live = false }
   }, [date])
   if (!p) return null
@@ -226,6 +231,15 @@ export function VolAlert({ date }) {
       {level === 'high' && <p><b>⚡⚡ அதிக ஏற்ற இறக்க வாரம்</b> – புதன் திசை மாற்றம் {d(new Date(nearSt).toISOString())}. NSE பேக்டெஸ்டில் இதற்குப் பின் 5 நாள் அசைவு சாதாரணத்தைவிட ~2 மடங்கு. பொசிஷன் அளவு குறைக்கவும், ஸ்டாப்-லாஸ் கட்டாயம்; ஆப்ஷன் விற்பதில் கவனம்.</p>}
       {level === 'mid' && <p><b>⚡ ஏற்ற இறக்கக் காலம்</b> – புதன் வக்ரம் ({cur.start ? d(cur.start) : '…'} → {cur.end ? d(cur.end) : '…'}). தினசரி அசைவு சாதாரணத்தைவிட ~20% அதிகம்; திடீர் திருப்பங்கள் வரலாம்.</p>}
       {level === 'low' && <p>✅ சாதாரண ஏற்ற இறக்கக் காலம்{next ? ` · அடுத்த புதன் வக்ரம் ${d(next.start)} முதல்` : ''}.</p>}
+      {(conc != null && (conc <= 4 || conc >= 6) || [2, 3].includes(new Date(date + 'T12:00:00+05:30').getDay())) && (
+        <ul className="vol-extra">
+          {conc != null && conc <= 4 && <li>🧪 கிரகக் குவிப்பு: 7 கிரகங்கள் {conc} ராசிகளில் மட்டும் – 2 ஆண்டுத் தரவில் இப்படிப்பட்ட நாட்களில் தினசரி இடைவெளி ~25% அதிகம்.</li>}
+          {conc != null && conc >= 6 && <li>🧪 கிரகங்கள் {conc} ராசிகளில் பரவல் – 2 ஆண்டுத் தரவில் இப்படிப்பட்ட நாட்கள் சற்று அமைதி.</li>}
+          {new Date(date + 'T12:00:00+05:30').getDay() === 2 && <li>🧪 செவ்வாய்: நேற்று (திங்கள்) சந்தை ஏறியிருந்தால் இன்று திரும்பும் வாய்ப்பு ~60% (சாதாரணம் ~50%); expiry நாள் என்பதால் கவனம்.</li>}
+          {new Date(date + 'T12:00:00+05:30').getDay() === 3 && <li>🧪 புதன்: நேற்று (செவ்வாய்) சந்தை இறங்கியிருந்தால் இன்று திரும்பும் வாய்ப்பு ~60%.</li>}
+          <li className="hint">🧪 = சோதனையில் உள்ளவை; 10 ஆண்டுத் தரவில் உறுதிசெய்யப்பட வேண்டும்.</li>
+        </ul>
+      )}
       <small>அசைவின் அளவு மட்டும் – திசை அல்ல. திசைக்கு OI ஆதரவு / தடை, கிரகத் துறைப் போக்கு பாருங்கள்.</small>
     </article>
   )
