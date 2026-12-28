@@ -3,7 +3,7 @@
 // AES-GCM encrypted. After login the page stores the person's id and password-derived key
 // (non-extractable) in IndexedDB; here that key unwraps the build's content key and every
 // listed file is decrypted on the way to the page. Without a valid login only the login page loads.
-const CACHE = 'astro-ai-v2'
+const CACHE = 'astro-ai-v3'
 const SCOPE = new URL('./', self.location.href).href
 const TYPES = { js: 'text/javascript', css: 'text/css', json: 'application/json', html: 'text/html; charset=utf-8', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' }
 
@@ -42,13 +42,14 @@ function getState(fresh) {
       if (acc === null) return { open: true }
       if (!acc) return { files: new Set(), key: null }
       const files = new Set(acc.files)
+      const zipped = new Set(acc.zipped || [])
       const auth = await idbGet('auth')
       const u = auth && acc.users.find((x) => x.id === auth.id)
-      if (!u) return { files, key: null }
+      if (!u) return { files, zipped, key: null }
       try {
         const raw = await open(auth.key, b64(u.w))
-        return { files, key: await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']) }
-      } catch { return { files, key: null } }
+        return { files, zipped, key: await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']) }
+      } catch { return { files, zipped, key: null } }
     })()
   }
   return statePromise
@@ -58,7 +59,9 @@ async function decrypted(st, rel) {
   const url = SCOPE + rel
   const c = await caches.open(CACHE)
   const ext = rel.split('.').pop().toLowerCase()
-  const respond = (buf) => new Response(buf, { headers: { 'Content-Type': TYPES[ext] || 'application/octet-stream' } })
+  const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream' }
+  // Text files were gzipped before encryption (see encrypt-site.mjs): unzip them here.
+  const respond = (buf) => new Response(st.zipped?.has(rel) ? new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip')) : buf, { headers })
   const hit = await c.match(url)
   if (hit) {
     try {

@@ -8,6 +8,7 @@
 import { webcrypto as crypto } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 const DIST = new URL('../dist/', import.meta.url).pathname
 const ITER = 310000
@@ -47,7 +48,8 @@ const K = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt'
 const SKIP = /^(index\.html$|404\.html$|ocr\/|icon-|manifest\.webmanifest$|sw\.js$|agathiyar|.*\.woff2$|.*\.wasm$)/
 const ENCRYPT = /\.(js|css|json|html|jpe?g|png)$/
 writeFileSync(join(DIST, 'app.html'), readFileSync(join(DIST, 'index.html'), 'utf8')
-  .replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />\n    <script>window.__ASTRO_LOCKED__ = true</script>'))
+  .replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow" />\n    <script>window.__ASTRO_LOCKED__ = true</script>')
+  .replace('<div id="root"></div>', '<div id="root"><div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:16px system-ui,sans-serif;color:#3a2f8f"><div style="width:42px;height:42px;border:4px solid #d9d4f5;border-top-color:#3a2f8f;border-radius:50%;animation:s 1s linear infinite"></div>ஜாதக ஆப் திறக்கிறது…<style>@keyframes s{to{transform:rotate(360deg)}}</style></div></div>'))
 const files = []
 const walk = (dir) => readdirSync(dir).forEach((f) => {
   const p = join(dir, f)
@@ -57,7 +59,15 @@ const walk = (dir) => readdirSync(dir).forEach((f) => {
   files.push(rel)
 })
 walk(DIST)
-for (const rel of files) writeFileSync(join(DIST, rel), await seal(K, readFileSync(join(DIST, rel))))
+// Encrypted bytes cannot be compressed by the host, so text files are gzipped first (4 MB → ~0.9 MB
+// for the main script); the service worker unzips them after decrypting.
+const ZIP = /\.(js|css|json|html)$/
+const zipped = []
+for (const rel of files) {
+  let buf = readFileSync(join(DIST, rel))
+  if (ZIP.test(rel)) { buf = gzipSync(buf, { level: 9 }); zipped.push(rel) }
+  writeFileSync(join(DIST, rel), await seal(K, buf))
+}
 
 const list = []
 for (const u of users) {
@@ -68,7 +78,7 @@ for (const u of users) {
   list.push({ id: await userId(u.email), s: b64(salt), i: ITER, w: b64(await seal(pk, raw)) })
 }
 list.sort((a, b) => a.id.localeCompare(b.id))
-writeFileSync(join(DIST, 'access.json'), JSON.stringify({ v: 1, build: Date.now(), files, users: list }))
+writeFileSync(join(DIST, 'access.json'), JSON.stringify({ v: 2, build: Date.now(), files, zipped, users: list }))
 copyFileSync(new URL('./login.html', import.meta.url).pathname, join(DIST, 'index.html'))
 writeFileSync(join(DIST, '404.html'), readFileSync(join(DIST, 'index.html')))
 console.log(`Encrypted ${files.length} files for ${list.length} user(s).`)
