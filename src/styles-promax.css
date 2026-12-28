@@ -1,0 +1,98 @@
+/* ===== V2.82 "Pro Max" polish layer.
+   Loaded after styles-pro.css and before the dark files. Fixes visual glitches and tightens
+   spacing, type and touch targets across the app. Dark-mode colour rules still win. ===== */
+
+:root{
+  --pm-radius:16px;
+  --pm-gap:14px;
+  --pm-shadow:0 1px 2px #1018280a,0 6px 16px -8px #1018281f;
+  --pm-shadow-hover:0 2px 4px #10182810,0 14px 28px -12px #1018282e;
+  --pm-ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* --- Text: crisper Tamil rendering, steadier rhythm --- */
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-size:15.5px}
+p,li{line-height:1.65}
+h2,h3,h4{text-wrap:balance}
+p,li,small{text-wrap:pretty}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:2px solid #6d5ce0;outline-offset:2px}
+
+/* --- Closed side menu: no shadow leaking onto the page edge --- */
+@media(max-width:1000px){
+  .sidebar:not(.open){box-shadow:none!important;visibility:hidden}
+  .sidebar{transition:transform .25s ease,visibility 0s linear .25s}
+  .sidebar.open{transition:transform .25s ease,visibility 0s}
+}
+
+/* --- Popup section bar: solid buttons, so page text never shows through --- */
+.pn-step,.pn-jump{background:#2a2266!important;border-color:#ffffff33!important;min-height:38px}
+.pn-step:not(:disabled):hover,.pn-jump:hover,.pn-jump.on{background:#3a3088!important}
+.pop-nav{position:relative;z-index:3;background:#140c30;border-radius:0 0 14px 14px;padding:0 6px 8px}
+.pn-rel{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pn-rel::-webkit-scrollbar{display:none}
+.pn-chip{flex:0 0 auto;white-space:nowrap}
+
+/* --- Cards: one shape, one shadow, even spacing --- */
+.tab>article,.sm-card,.palan-card,.nt-card,.birth-card{border-radius:var(--pm-radius)}
+.tab>article{box-shadow:var(--pm-shadow)}
+.sm-tab{gap:var(--pm-gap)!important}
+.sm-tab>article{margin:0!important}
+
+/* --- Forms: no cut-off Tamil words in the small date / time pickers --- */
+.birth-card select{padding:11px 26px 11px 10px;background-position:right 8px center;text-overflow:ellipsis;font-size:14.5px}
+@media(max-width:400px){.birth-card select{padding-left:8px;padding-right:22px;font-size:14px;background-position:right 5px center}}
+input,select,textarea{min-height:44px;border-radius:12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#6d5ce0;box-shadow:0 0 0 3px #6d5ce026;outline:none}
+input[type=file]{min-height:0}
+input[type=checkbox],input[type=radio]{min-height:0}
+
+/* --- Buttons: 44px touch targets, quick press feedback --- */
+button,.button{min-height:40px;border-radius:12px;transition:transform .12s var(--pm-ease),background-color .15s,box-shadow .15s}
+button:active:not(:disabled){transform:scale(.97)}
+.sec-tile{transition:transform .18s var(--pm-ease),box-shadow .18s}
+@media(hover:hover){.sec-tile:hover{transform:translateY(-2px);box-shadow:var(--pm-shadow-hover)}}
+
+/* --- Landing hero on phones: pictures flank the blessing, headline gets the full width --- */
+@media(max-width:720px){
+  .intro-panel{grid-template-columns:clamp(60px,19vw,80px) minmax(0,1fr) clamp(60px,19vw,80px);gap:6px 10px;padding:16px 14px 18px}
+  .intro-panel .deity-pair>.sage-frame{grid-row:1/span 2}
+  .intro-panel .intro-title{grid-column:1/-1!important;grid-row:3;font-size:22px;line-height:1.35;margin-top:8px}
+  .intro-panel .intro-eyebrow{grid-row:2;align-self:start;margin:0}
+  .intro-panel .thunai{grid-row:1}
+  .intro-panel .feature-list{grid-column:1/-1!important}
+}
+
+/* --- Wide tables scroll inside their card instead of stretching the page --- */
+.result-block table,.palan-card table{font-size:14px}
+.result-block td,.result-block th{padding:9px 10px}
+
+/* --- Stock tab view switcher: one tidy scrolling row on phones --- */
+@media(max-width:640px){
+  .sm-tab .jg-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .sm-tab .jg-tabs::-webkit-scrollbar{display:none}
+  .sm-tab .jg-tabs button{flex:0 0 auto;white-space:nowrap}
+}
+
+/* --- Gentle entrance for cards (skipped for reduced motion) --- */
+@media(prefers-reduced-motion:no-preference){
+  .tab:not(.hidden)>article{animation:pm-rise .35s var(--pm-ease) both}
+  @keyframes pm-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* --- Dark mode counterparts --- */
+html[data-theme=dark] .tab>article{box-shadow:0 1px 2px #0006,0 8px 20px -10px #0008}
+html[data-theme=dark] input:focus,html[data-theme=dark] select:focus,html[data-theme=dark] textarea:focus{border-color:#9d8cff;box-shadow:0 0 0 3px #9d8cff33}
+
+@media print{.tab>article{animation:none!important;box-shadow:none!important}}
+
+/* hero pictures stay inside their columns */
+@media(max-width:720px){
+  .intro-panel{overflow:hidden}
+  .intro-panel .deity-pair>.sage-frame{width:100%!important;max-width:100%;min-width:0;justify-self:stretch}
+}
+/* scrolling view switcher: soft fade on the right edge shows there is more */
+@media(max-width:640px){
+  .sm-tab .jg-tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+}
+.ra h3 small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px}
