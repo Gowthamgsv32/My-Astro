@@ -38,7 +38,7 @@ export function keyDates(chart, loc = readLoc() || CHENNAI) {
     nextBirthdays(chart, loc).catch(() => null),
     mercuryRetro(new Date(), 3 * 365).catch(() => []),
   ]).then(([ing, rh, ecl, yh, bd, mr]) => {
-    for (const x of mr) if (x.start) add(x.start.slice(0, 10), 'transit', `☿ புதன் வக்ரம் ${x.end ? x.end.slice(0, 10).split('-').reverse().join('-') : ''} வரை – ஒப்பந்தம் / பயணம் / தகவலில் கவனம்; பங்குச் சந்தையில் ஏற்ற இறக்கம் அதிகம்`, 'b')
+    for (const x of mr) if (x.start) add(x.start.slice(0, 10), 'transit', `☿ புதன் வக்ரம் ${x.end ? x.end.slice(0, 10).split('-').reverse().join('-') : ''} வரை – ஒப்பந்தம் / பயணம் / தகவலில் கவனம்; வக்ரம் முடியும் வாரத்தில் பங்குச் சந்தை அசைவு சற்று அதிகம்`, 'b')
 
     for (const x of ing) {
       const fm = Number.isInteger(moon) ? mod(x.sign - moon) + 1 : null, fl = mod(x.sign - asc) + 1

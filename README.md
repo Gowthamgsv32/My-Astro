@@ -172,6 +172,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V2.72: ⚡ ஏற்ற இறக்க எச்சரிக்கை – பங்குச் சந்தை "இன்றைய சந்தை" & "நேரம் & OI" டேப்களில்: புதன் திசை மாற்ற வாரம் = ⚡⚡ அதிகம், புதன் வக்ர காலம் = ⚡ நடுத்தரம், மற்றவை ✅ சாதாரணம் (NSE பேக்டெஸ்ட் அடிப்படை); முக்கியத் தேதிகளில் புதன் வக்ரத் தொடக்கம்; மொபைலில் பங்குச் சந்தை அட்டவணை பக்கவாட்டு உருளல் சரிசெய்தல்.
 - V2.73: பேக்டெஸ்ட் அட்டையில் பல ஆண்டுக் கோப்புகளை ஒரே முறையில் தேர்ந்தெடுத்தால் தானாக இணைக்கும் (NSE ஒரு கோப்புக்கு 1 ஆண்டு தரும்); மேற்கோள் குறி, HistoricalDate தலைப்புள்ள NSE CSV-களும் படிக்கும்.
 - V2.74: ⚡ எச்சரிக்கையில் 🧪 சோதனை அறிகுறிகள் – கிரகக் குவிப்பு (≤4 ராசி = அதிக இடைவெளி, ≥6 = அமைதி), செவ்வாய் / புதன் திசை மாற்ற வாய்ப்பு (2 ஆண்டு NSE தரவு).
+- V2.75: NIFTY 50 12-year (2015–2026) backtest – Mercury station alert corrected to ~20% (was ~2×), Mercury-retro and weekday-reversal signals removed (not confirmed), planet-spread "calm day" note confirmed
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
