@@ -3,6 +3,7 @@ import { nakName, signName } from '../lib/i18n.js'
 import { PROBLEMS } from '../lib/problemSolver.js'
 import { PN } from '../lib/quickReading.js'
 import { uid } from '../lib/storage.js'
+import { customerMatches } from './GlobalSearch.jsx'
 import { DAY, daysToBirthday, isoDay, pendingNotes } from '../lib/customerDue.js'
 
 // வாடிக்கையாளர் பதிவேடு: every customer with phone, family links and a timeline of consultations
@@ -177,9 +178,8 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
   const [openId, setOpenId] = useState(null)
   const todo = useMemo(() => agenda(customers), [customers])
   const list = useMemo(() => {
-    const k = q.trim().toLowerCase()
-    if (!k) return customers
-    return customers.filter((c) => c.name.toLowerCase().includes(k) || digits(c.phone).includes(k.replace(/\D/g, '') || '§') || (c.memo || '').toLowerCase().includes(k))
+    if (!q.trim()) return customers
+    return customers.filter((c) => customerMatches(c, q))
   }, [customers, q])
   const visits = customers.reduce((n, c) => n + (c.notes?.length || 0), 0)
   const repeat = customers.filter((c) => (c.notes?.length || 0) > 1).length
@@ -213,7 +213,7 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
           </div>
         )}
 
-        <input className="crm-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 பெயர் / கைபேசி / குறிப்பு தேடு" aria-label="தேடு" />
+        <input className="crm-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 பெயர் / கைபேசி / நட்சத்திரம் / ராசி / ஆலோசனைக் குறிப்பு தேடு" aria-label="தேடு" />
         {list.length ? list.map((c) => (
           <CustomerCard key={c.id} c={c} all={customers} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)} onLoad={onLoad} onDelete={onDelete} onUpdate={onUpdate} />
         )) : <p className="muted">{customers.length ? 'பொருந்தும் வாடிக்கையாளர் இல்லை.' : 'இன்னும் வாடிக்கையாளர் இல்லை. ஜாதகம் கணித்து "Save" அல்லது "பிரச்சனை → தீர்வு" பகுதியில் "பதிவேட்டில் சேர்" அழுத்தினால் இங்கே வரும்.'}</p>}

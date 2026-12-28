@@ -21,6 +21,7 @@ const PanchangTab = lazy(() => import('./components/PanchangTab.jsx'))
 const ReportsTab = lazy(() => import('./components/ListTabs.jsx').then((m) => ({ default: m.ReportsTab })))
 const CustomersTab = lazy(() => import('./components/CustomersTab.jsx'))
 import { dueCount } from './lib/customerDue.js'
+import GlobalSearch from './components/GlobalSearch.jsx'
 const PoruthamTab = lazy(() => import('./components/PoruthamTab.jsx'))
 const BabyNameTab = lazy(() => import('./components/BabyNameTab.jsx'))
 const RulesTab = lazy(() => import('./components/RulesTab.jsx'))
@@ -359,6 +360,7 @@ export default function App() {
           </div>
         </div>
         <Thunai className="side-thunai" />
+        <button type="button" className="side-search" onClick={() => window.dispatchEvent(new Event('astro:search'))}>🔍 தேடு <kbd>/</kbd></button>
         <nav aria-label="Sections" className="side-nav">
           {TABS.filter(([id]) => id !== 'pakshi' || !ppHidden).map(([id, label, icon]) => (
             <div key={id} className="side-group">
@@ -414,6 +416,7 @@ export default function App() {
         </button>
         <AgathiyarEmblem className="logo" />
         <div className="topbar-title"><b>My Astrology AI</b><small>{TABS.find(([id]) => id === tab)?.[1]}</small></div>
+        <button type="button" className="topbar-search" onClick={() => window.dispatchEvent(new Event('astro:search'))} aria-label="தேடு">🔍</button>
         <button type="button" className="topbar-theme" onClick={toggleTheme} aria-label={theme === 'dark' ? 'வெளிச்ச theme' : 'இருண்ட theme'}>{theme === 'dark' ? '☀️' : '🌙'}</button>
       </div>
       <main>
@@ -445,6 +448,7 @@ export default function App() {
       {reviewBlock && (
         <ReviewModal key={reviewId} block={reviewBlock} existing={reviewExisting} onApprove={approveReview} onClose={() => setReviewId(null)} notify={notify} />
       )}
+      <GlobalSearch customers={db.customers} chart={chart} tabs={TABS} onCustomer={loadCustomer} onSection={openSection} onTab={goTab} />
       <button type="button" className={`to-top${showTop ? ' show' : ''}`} aria-label="மேலே செல்" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
       <div id="toast" role="status" className={toast?.error ? 'error' : ''}>{toast?.text}</div>
       <footer>{VERSION} • {cloudConfig() && cloudSession() ? 'Cloud sync (encrypted) + device copy' : 'இந்த device-ல் மட்டும் சேமிப்பு'} • ஜோதிட விளக்கங்கள் உங்கள் சொந்த விதிகளிலிருந்து மட்டுமே உருவாகும். இது அறிவியல் ரீதியாக உறுதிப்படுத்தப்பட்ட கணிப்பு அல்ல.</footer>
