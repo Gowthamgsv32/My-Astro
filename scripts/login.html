@@ -78,13 +78,16 @@
         base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
       if (!u) throw new Error('no user')
       const w = b64(u.w)
-      await crypto.subtle.decrypt({ name: 'AES-GCM', iv: w.slice(0, 12) }, key, w.slice(12))
+      try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: w.slice(0, 12) }, key, w.slice(12)) } catch { throw new Error('bad password') }
       await idb((s) => s.put({ id, key }, 'auth'))
       sessionStorage.removeItem('astro.retry')
       msg('வரவேற்கிறோம்! திறக்கிறது…', true)
       enter()
-    } catch {
-      msg('Email அல்லது password தவறு, அல்லது உங்களுக்கு அனுமதி இல்லை.')
+    } catch (err) {
+      const why = String(err?.message || '')
+      msg(why === 'no user' ? 'இந்த email அனுமதிப் பட்டியலில் இல்லை – Netlify SITE_USERS-ல் உள்ள email-ஐயே போடுங்கள்.'
+        : why === 'bad password' ? 'Email சரி; password தவறு. பெரிய / சிறிய எழுத்தைச் சரிபாருங்கள்.'
+        : 'உள்நுழைய முடியவில்லை – இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.')
       $('go').disabled = false
     }
   })
