@@ -73,7 +73,7 @@
       const id = hex(await crypto.subtle.digest('SHA-256', enc.encode('my-astro:' + email)))
       const acc = await (await fetch('./access.json', { cache: 'no-store' })).json()
       const u = acc.users.find((x) => x.id === id)
-      const base = await crypto.subtle.importKey('raw', enc.encode($('pw').value), 'PBKDF2', false, ['deriveKey'])
+      const base = await crypto.subtle.importKey('raw', enc.encode($('pw').value.trim()), 'PBKDF2', false, ['deriveKey'])
       const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: u ? b64(u.s) : new Uint8Array(16), iterations: u ? u.i : 310000 },
         base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
       if (!u) throw new Error('no user')

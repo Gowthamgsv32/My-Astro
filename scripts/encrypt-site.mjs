@@ -11,8 +11,10 @@ import { join, relative } from 'node:path'
 
 const DIST = new URL('../dist/', import.meta.url).pathname
 const ITER = 310000
-const users = (process.env.SITE_USERS || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
-  .map((l) => { const m = l.match(/^(\S+?)[\s:]+(.+)$/); return m && { email: m[1].toLowerCase(), password: m[2].trim() } })
+// Tolerant of common paste slips: a leading "SITE_USERS=", wrapping quotes, "email,password" or "email:password".
+const unq = (x) => x.trim().replace(/^(['"])(.*)\1$/, '$2').trim()
+const users = (process.env.SITE_USERS || '').split(/\r?\n|;/).map((l) => unq(l.trim().replace(/^SITE_USERS\s*=\s*/i, ''))).filter((l) => l && !l.startsWith('#'))
+  .map((l) => { const m = l.match(/^(\S+?@[^\s,:]+)[\s,:]+(.+)$/); return m && { email: unq(m[1]).toLowerCase(), password: unq(m[2]) } })
 // Login is off until the SITE_USERS secret is added: the site is then published unencrypted.
 if (!users.length) {
   // On Netlify (private repo hosting) never publish an open site: fail the deploy instead.
@@ -70,3 +72,5 @@ writeFileSync(join(DIST, 'access.json'), JSON.stringify({ v: 1, build: Date.now(
 copyFileSync(new URL('./login.html', import.meta.url).pathname, join(DIST, 'index.html'))
 writeFileSync(join(DIST, '404.html'), readFileSync(join(DIST, 'index.html')))
 console.log(`Encrypted ${files.length} files for ${list.length} user(s).`)
+// Masked check line for the deploy log: first letter of the email, its domain and the password length only.
+for (const u of users) console.log(`  login: ${u.email[0]}***@${u.email.split('@')[1]} · password ${u.password.length} characters`)
