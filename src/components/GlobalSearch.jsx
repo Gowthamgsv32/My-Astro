@@ -75,7 +75,7 @@ export default function GlobalSearch({ customers, chart, tabs, onCustomer, onSec
     const onKey = (e) => {
       const t = e.target
       const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
-      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setOpen(true) }
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !document.querySelector('.sec-stack.open'))) { e.preventDefault(); setOpen(true) }
     }
     const onOpen = () => setOpen(true)
     window.addEventListener('keydown', onKey)

@@ -58,10 +58,11 @@ const SECTION_CODE = {
   GocharaSection: () => import('./GocharaSection.jsx'),
   PanchangaPalanSection: () => import('./PanchangaPalanSection.jsx'),
   RahuGocharaSection: () => import('./RahuGocharaSection.jsx'),
+  Calendar90Section: () => import('./Calendar90Section.jsx'),
 }
 const lazySec = Object.fromEntries(Object.entries(SECTION_CODE).map(([k, f]) => [k, lazy(f)]))
 const preloadSections = () => Promise.all(Object.values(SECTION_CODE).map((f) => f()))
-const { AllPalanSection, GoldenSection, SuyaSection, HealthSection, NadiMarriageSection, CommonPointsSection, BasicDetails, DasaSection, CombinedPalanSection, BhavaSection, KarakaSection, KarakaPalanSection, KarakaLinkSection, GirivalamSection, NutpamSection, VarshaSection, AngaSection, KalachakraSection, NumerologySection, QuickReadingSection, ProblemSolverSection, KarmaSection, TithiSoonyaSection, GanithamSection, VidhiSection, KpSection, AstroTipsSection, SimpleRemediesSection, NakshatraWorshipSection, TempleGuideSection, KelviSection, GocharaSection, PanchangaPalanSection, RahuGocharaSection } = lazySec
+const { Calendar90Section, AllPalanSection, GoldenSection, SuyaSection, HealthSection, NadiMarriageSection, CommonPointsSection, BasicDetails, DasaSection, CombinedPalanSection, BhavaSection, KarakaSection, KarakaPalanSection, KarakaLinkSection, GirivalamSection, NutpamSection, VarshaSection, AngaSection, KalachakraSection, NumerologySection, QuickReadingSection, ProblemSolverSection, KarmaSection, TithiSoonyaSection, GanithamSection, VidhiSection, KpSection, AstroTipsSection, SimpleRemediesSection, NakshatraWorshipSection, TempleGuideSection, KelviSection, GocharaSection, PanchangaPalanSection, RahuGocharaSection } = lazySec
 
 const TodayPanchangM = memo(TodayPanchang)
 
@@ -195,6 +196,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           {show('sec-ganitham') && <GanithamSection key={'jg-' + (chart.utc || 'manual')} chart={chart} />}
           {show('sec-kp') && <KpSection chart={chart} lang={lang} />}
           {show('sec-tips') && <AstroTipsSection chart={chart} />}
+          {show('sec-cal') && chart.utc && Number.isInteger(chart.positions?.Moon?.sign) && <Calendar90Section key={'cal-' + chart.utc} chart={chart} name={heroName} />}
           {show('sec-dasa') && <DasaSection key={chart.utc || 'manual'} chart={chart} lang={lang} />}
           {show('sec-varsha') && chart.utc && Number.isInteger(chart.ascSign) && <VarshaSection key={'vr-' + chart.utc} chart={chart} place={form?.place} />}
           {show('sec-karaka') && <KarakaSection chart={chart} lang={lang} />}
