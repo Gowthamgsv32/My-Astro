@@ -178,6 +178,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V2.78: Numerology tile (with the lottery advice card) moved back out of the folded "more" list on the result page; tile note and search now mention lottery
 - V2.79: Astrologer-only "name astrology & instant prasna" notes card in Tips & Basics (name → planet → kalapurusha house, place-name and opposite-house checks)
 - V2.80: Stock backtest notes updated to 16 years of NIFTY (2011–2026); 2011–14 out-of-sample check confirms the range alert and Mercury station; Moon nakshatra/pada and Rahu-Ketu "trap" showed no effect
+- V2.81: Security hardening – Content-Security-Policy and referrer policy on the app and login pages, Netlify builds now run the site encryption step, access passwords must be at least 10 characters
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules

@@ -1,6 +1,6 @@
 # Netlify: connect this GitHub repo in Netlify ("Add new site → Import from Git"); these settings are read from here.
 [build]
-  command = "npm run build"
+  command = "npm run build && node scripts/encrypt-site.mjs"
   publish = "dist"
 
 [build.environment]

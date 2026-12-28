@@ -18,8 +18,8 @@ if (!users.length) {
   console.log('SITE_USERS is not set – login is OFF, publishing the site without encryption.')
   process.exit(0)
 }
-if (users.some((u) => !u || !u.email.includes('@') || u.password.length < 6)) {
-  console.error('SITE_USERS is malformed (one "email password" per line, password ≥ 6 characters). Refusing to publish an unprotected site.')
+if (users.some((u) => !u || !u.email.includes('@') || u.password.length < 10)) {
+  console.error('SITE_USERS is malformed (one "email password" per line, password ≥ 10 characters). Refusing to publish an unprotected site.')
   process.exit(1)
 }
 
