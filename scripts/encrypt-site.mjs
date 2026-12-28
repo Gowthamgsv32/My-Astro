@@ -15,6 +15,11 @@ const users = (process.env.SITE_USERS || '').split(/\r?\n/).map((l) => l.trim())
   .map((l) => { const m = l.match(/^(\S+?)[\s:]+(.+)$/); return m && { email: m[1].toLowerCase(), password: m[2].trim() } })
 // Login is off until the SITE_USERS secret is added: the site is then published unencrypted.
 if (!users.length) {
+  // On Netlify (private repo hosting) never publish an open site: fail the deploy instead.
+  if (process.env.NETLIFY === 'true' || process.env.REQUIRE_LOGIN === '1') {
+    console.error('SITE_USERS is not set. Add it in Netlify → Site configuration → Environment variables ("email password", one per line). Refusing to publish an unprotected site.')
+    process.exit(1)
+  }
   console.log('SITE_USERS is not set – login is OFF, publishing the site without encryption.')
   process.exit(0)
 }
