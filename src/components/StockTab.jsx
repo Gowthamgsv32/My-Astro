@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { calculateChart, momentSeries, moonInSign, nakshatras, panchangNow, transitAt } from '../lib/astro.js'
+import { calculateChart, momentSeries, moonInSign, moonStarAt, nakshatras, panchangNow, transitAt } from '../lib/astro.js'
 import { planetName, signName } from '../lib/i18n.js'
 import { fmtDay, fmtTime } from '../lib/when.js'
 import { horas } from '../lib/hora.js'
@@ -190,16 +190,31 @@ function KpTimeline({ kp }) {
   )
 }
 
+const hm = (ms) => new Date(ms).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false })
+
 function PersonView({ chart }) {
   const cp = useMemo(() => currentPeriod(chart.dasa), [chart])
   const lr = useMemo(() => lossRules(chart, cp), [chart, cp])
   const [bad, setBad] = useState(null)
   const [today, setToday] = useState(null)
+  const [segs, setSegs] = useState(null)
   useEffect(() => {
     let live = true
     ;(async () => {
       const tr = await transitAt(new Date())
       if (live) setToday(tradeToday(chart, tr.positions.Moon.longitude))
+      // சந்தை நேரத்துக்குள் (09:15–15:30 IST) சந்திரன் நட்சத்திரம் மாறினால் இரண்டு பகுதி
+      const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+      const open = Date.parse(day + 'T09:15:00+05:30'), close = Date.parse(day + 'T15:30:00+05:30')
+      const st = await moonStarAt(new Date(open))
+      const cut = st.end ? Date.parse(st.end) : null
+      const edges = cut && cut > open && cut < close ? [open, cut, close] : [open, close]
+      const segs = []
+      for (let i = 0; i < edges.length - 1; i++) {
+        const mid = await transitAt(new Date((edges[i] + edges[i + 1]) / 2))
+        segs.push({ from: edges[i], to: edges[i + 1], ...tradeToday(chart, mid.positions.Moon.longitude) })
+      }
+      if (live) setSegs(segs)
       const fromMoon = await moonInSign((chart.positions.Moon.sign + 7) % 12, new Date(), 45)
       const fromLagna = await moonInSign((chart.ascSign + 7) % 12, new Date(), 45)
       if (live) setBad({ fromMoon, fromLagna })
@@ -223,8 +238,19 @@ function PersonView({ chart }) {
           <h3>இன்று வர்த்தகம் செய்யலாமா? <Tone t={today.tone} /></h3>
           <ul className="vg-list">
             <li>கோசார சந்திரன் ஜன்ம ராசிக்கு {today.fromMoon}-ம் இடம் {today.houseBad ? '– 5 / 8 / 12: இழப்பு வாய்ப்பு, வர்த்தகம் வேண்டாம்' : [3, 6, 10, 11].includes(today.fromMoon) ? '– சாதகம்' : '– சாதாரணம்'}</li>
-            <li>தாரா பலம்: {today.tara} தாரை {today.taraBad ? '– தீய தாரை, புதிய நுழைவு வேண்டாம்' : '– பரவாயில்லை'}</li>
+            <li>தாரா பலம்: {today.tara} தாரை {today.taraBad ? '– தீய தாரை, புதிய நுழைவு வேண்டாம்' : today.t === 0 ? '– ஜன்ம தாரை: புதிய பெரிய நுழைவில் கவனம்' : '– பரவாயில்லை'}</li>
           </ul>
+          {segs && segs.length > 1 && (
+            <>
+              <h4>சந்தை நேரத்தில் நட்சத்திர மாற்றம்</h4>
+              <ul className="vg-list">
+                {segs.map((g) => (
+                  <li key={g.from}><b>{hm(g.from)} – {hm(g.to)}</b>: {g.tara} தாரை {g.taraBad ? '– தவிர்க்கவும்' : g.t === 0 ? '– கவனம்' : g.houseBad ? `– தாரை நல்லது, ஆனால் சந்திரன் ${g.fromMoon}-ல் – சிறிய அளவில் மட்டும்` : '– வர்த்தகம் செய்யலாம்'}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="hint">தாரா பலம் வர்த்தகரின் ஜன்ம நட்சத்திரத்தைப் பொறுத்த தனிப்பட்ட நேரத் தேர்வு – சந்தையின் திசையைச் சொல்லாது; சந்தைத் தரவில் சோதிக்க இயலாது.</p>
         </article>
       )}
       <article>

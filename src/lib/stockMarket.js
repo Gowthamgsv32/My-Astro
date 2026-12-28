@@ -340,7 +340,7 @@ export function tradeToday(chart, moonLon) {
   const badH = [5, 8, 12].includes(fromMoon), goodH = [3, 6, 10, 11].includes(fromMoon)
   const badT = [2, 4, 6].includes(t), goodT = [1, 3, 5, 7, 8].includes(t)
   const tone = badH || badT ? (badH && badT ? 'sell' : 'mixed') : goodH && goodT ? 'buy' : 'neutral'
-  return { fromMoon, tara: TARA[t], taraBad: badT, houseBad: badH, tone }
+  return { fromMoon, t, tara: TARA[t], taraBad: badT, houseBad: badH, tone }
 }
 
 /* ---------- V2.36: நிறுவன ஜாதகம் (பட்டியலிட்ட / தொடங்கிய தேதி) ---------- */
