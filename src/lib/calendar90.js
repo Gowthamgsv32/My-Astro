@@ -5,6 +5,7 @@ import { names, signs, nakshatras, signIngresses, sunriseDays } from './astro.js
 import { subPeriods } from './dasa.js'
 import { GOOD_HOUSES } from './gochara.js'
 import { taraOf } from './nakshatraWorship.js'
+import { ashtakavarga } from './jathagaGanitham.js'
 
 const TARA = ['ஜென்ம', 'சம்பத்து', 'விபத்து', 'ஷேம', 'பிரத்யக்', 'சாதக', 'வதை', 'மைத்ர', 'பரம மைத்ர']
 const TARA_GOOD = new Set([2, 4, 6, 8, 9])
@@ -73,10 +74,15 @@ export async function calendar90(chart, loc, start = iso(Date.now() + 5.5 * 3600
   const fromMs = Date.parse(start + 'T00:00:00Z')
   const toMs = fromMs + days * DAY
   const events = []
+  const av = Number.isInteger(chart.ascSign) ? ashtakavarga(chart) : null
   for (const e of ingress) {
     const h = house(natal.sign, e.sign)
     const good = GOOD_HOUSES[e.planet].includes(h)
-    events.push({ date: e.date, kind: 'transit', tone: good ? 'good' : 'warn', text: `${names[e.planet]} ${signs[e.sign]} ராசிக்கு மாறுகிறார் – உங்கள் ராசிக்கு ${h}-ம் இடம் (${good ? 'சாதகம்' : 'கவனம்'})` })
+    // With the chart's own bindus (5+ softens a bad house, 0–3 weakens a good one).
+    const b = av?.[e.planet]?.[e.sign]
+    const tone = b == null ? (good ? 'good' : 'warn') : b >= 5 ? 'good' : b <= 3 ? 'warn' : good ? 'good' : 'warn'
+    const tag = b == null ? (good ? 'சாதகம்' : 'கவனம்') : `${good ? 'சாதக இடம்' : 'சாதகமில்லாத இடம்'}, ${b} பரல்`
+    events.push({ date: e.date, kind: 'transit', tone, text: `${names[e.planet]} ${signs[e.sign]} ராசிக்கு மாறுகிறார் – உங்கள் ராசிக்கு ${h}-ம் இடம் (${tag})` })
     if (e.planet === 'Rahu') {
       const ks = (e.sign + 6) % 12
       const kh = house(natal.sign, ks)

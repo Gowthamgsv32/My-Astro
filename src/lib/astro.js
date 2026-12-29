@@ -701,6 +701,32 @@ export async function signIngresses(dateStr, planets, years = 3) {
 }
 
 /**
+ * Kakshya spans: each of the 96 parts of 3°45' (8 per sign) that `planet` passes through from
+ * `dateStr` for `years`, with retrograde re-entries as separate spans.
+ * → [{ planet, sign, k (0–7), start ISO, end ISO, retro }] sorted by start.
+ */
+export async function kakshyaSpans(dateStr, planets, years = 3) {
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const jd0 = swe.dateToJulianDay(new Date(dateStr + 'T12:00:00Z'))
+  const span = years * 365.25
+  const out = []
+  for (const pl of planets) {
+    const part = (jd) => Math.floor(sidereal(jd, BODIES[pl]).longitude / 3.75) % 96
+    let at = jd0
+    for (let k = 0; k < 400 && at - jd0 < span; k++) {
+      const idx = part(at + 1e-4)
+      const end = nextChange(part, at + 1e-4, 1, span - (at - jd0))
+      const mid = end == null ? at + 1 : (at + end) / 2
+      out.push({ planet: pl, sign: Math.floor(idx / 8), k: idx % 8, start: jdToIso(at), end: end == null ? null : jdToIso(end), retro: sidereal(mid, BODIES[pl]).speed < 0 })
+      if (end == null) break
+      at = end
+    }
+  }
+  return out
+}
+
+/**
  * George Bayer-இன் 14 சந்தை நேர விதிகள் (ட்ராபிகல், ஜியோசென்ட்ரிக் – வீனஸ் பெரிஹீலியன் மட்டும் ஹீலியோ).
  * from date, `days` நாட்கள் → [{ rule, date ISO, kind 'up'|'down'|'turn'|'move', extra }]
  */

@@ -173,3 +173,21 @@ html[data-theme=dark] .cal-ev li.t-good{color:#7fd69c}html[data-theme=dark] .cal
 .spz-c span{background:#fff;border-color:#d8d1f5}
 html[data-theme=dark] .spz-char{background:#1f1d3a;border-color:#34325a}
 html[data-theme=dark] .spz-c span{background:#2a2850;border-color:#45427a}
+
+/* ashtakavarga transit */
+.avt{margin:16px 0;padding:14px;border-radius:16px;border:1px solid #e3def9;background:#fbfaff}
+.avt h3{margin:0 0 6px}
+.avt-now{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.avt-chip{padding:4px 10px;border-radius:999px;font-size:13px;border:1px solid #ddd;background:#fff}
+.avt-chip.t-good{background:#dff3e4;border-color:#b5e0c1}.avt-chip.t-warn{background:#fdebd6;border-color:#f3c999}
+.avt-row{margin:10px 0;padding:10px 12px;border-radius:12px;border-left:5px solid #9a97b5;background:#fff}
+.avt-row.t-good{border-color:#2f9a55}.avt-row.t-warn{border-color:#e08a1e}
+.avt-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.avt-row p{margin:4px 0}
+.avt-verdict{font-weight:600}
+.avt-parts{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7}
+.avt-parts li.good{color:#1f7a40}.avt-parts li.warn{color:#a85d06}
+html[data-theme=dark] .avt{background:#1b1a33;border-color:#34325a}
+html[data-theme=dark] .avt-row,html[data-theme=dark] .avt-chip{background:#25243f;border-color:#45427a}
+html[data-theme=dark] .avt-chip.t-good{background:#1d4a2e}html[data-theme=dark] .avt-chip.t-warn{background:#55380f}
+html[data-theme=dark] .avt-parts li.good{color:#7fd69c}html[data-theme=dark] .avt-parts li.warn{color:#f0b35c}

@@ -4,6 +4,7 @@ import { gocharaReport } from '../lib/gochara.js'
 import { planetName, signName } from '../lib/i18n.js'
 import { fmtDay, fmtWhen } from '../lib/when.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
+import AvTransitCard from './AvTransitCard.jsx'
 
 const dms = (d) => `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, '0')}′`
 const SLOW = ['Saturn', 'Jupiter', 'Rahu', 'Ketu']
@@ -81,6 +82,7 @@ export default function GocharaSection({ chart, lang = 'ta' }) {
               </ul>
             )}
           </div>
+          <AvTransitCard chart={chart} />
           <p className="go-foot">கோச்சாரம் பொதுப் பலன் மட்டும்; நடப்பு தசா புத்தியும் ஜாதக பலமும் சேர்த்துப் பார்க்க வேண்டும். <b>(வ)</b> = வக்ரம். ➜ = அடுத்த ராசி மாற்றம்.</p>
         </>
       )}
