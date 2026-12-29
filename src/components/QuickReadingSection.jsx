@@ -5,6 +5,8 @@ import { karakaPalan } from '../lib/karakaPalan.js'
 import { loadKarakaExtra } from '../lib/karakathuvam.js'
 import { PN, quickReading, quickReadingText, ym } from '../lib/quickReading.js'
 import { useLiveTransit } from './SouthIndianChart.jsx'
+import { STAR_CHARACTER, padaTraits } from '../lib/starCharacter.js'
+import { goSection } from '../lib/nav.js'
 
 const CV_KEY = 'astro.customerView'
 
@@ -69,6 +71,17 @@ export default function QuickReadingSection({ chart, name, lang }) {
       <p className="hint">ஒரே பார்வையில் – வாடிக்கையாளரிடம் முதலில் சொல்ல வேண்டியவை. விரிவான பலன்கள் கீழே உள்ள பகுதிகளில்.</p>
 
       <div className="quick-grid">
+        {Number.isInteger(chart.panchang?.nakshatra) && (() => {
+          const n = chart.panchang.nakshatra
+          const pd = chart.positions?.Moon?.pada ?? chart.panchang.pada
+          return (
+            <div className="q-card q-star">
+              <h3>⭐ {nakName('ta', n)}{pd ? ` ${pd}-ம் பாதம்` : ''} – நட்சத்திரக் குணம்</h3>
+              <ul>{[...STAR_CHARACTER[n].core.slice(0, 2), ...(pd ? padaTraits(n, pd) : [])].map((t) => <li key={t}>{t}</li>)}</ul>
+              <button type="button" className="linkish" onClick={() => goSection('sec-nakw', 'nak-az')}>முழு விவரம் (தெய்வம், தொழில், மற்ற பாதங்கள்) →</button>
+            </div>
+          )
+        })()}
         {q.nature.length > 0 && (
           <div className="q-card q-nature">
             <h3>👤 குணம்</h3>

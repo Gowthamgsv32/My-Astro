@@ -165,3 +165,11 @@ html[data-theme=dark] .cal-day.sel{border-color:#a9a2ff}
 html[data-theme=dark] .cal-detail{background:#1f1d3a}
 html[data-theme=dark] .cal-tag{background:#2a2850;border-color:#45427a}
 html[data-theme=dark] .cal-ev li.t-good{color:#7fd69c}html[data-theme=dark] .cal-ev li.t-warn{color:#f0b35c}
+
+/* star character */
+.spz-char{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:#f6f4ff;border:1px solid #e3def9}
+.spz-char h4{margin:4px 0 6px}
+.spz-char ul{margin:0 0 8px;padding-left:18px;line-height:1.7}
+.spz-c span{background:#fff;border-color:#d8d1f5}
+html[data-theme=dark] .spz-char{background:#1f1d3a;border-color:#34325a}
+html[data-theme=dark] .spz-c span{background:#2a2850;border-color:#45427a}

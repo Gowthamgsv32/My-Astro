@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { nakName } from '../lib/i18n.js'
 import { VEDHA } from '../lib/porutham.js'
 import { taraOf } from '../lib/nakshatraWorship.js'
+import { STAR_CHARACTER, padaTraits } from '../lib/starCharacter.js'
 
 const load = () => import('../lib/starPada.data.js').then((m) => m.default)
 const TARA_ROLE = {
@@ -32,7 +33,7 @@ export default function StarPadaCard({ chart }) {
   const vedha = vedhaOf(birth)
   return (
     <div className="palan-card spz" id="nak-az">
-      <h3>⭐ நட்சத்திர பாதம் A–Z <span className="page">(27 நட்சத்திரங்கள் தொடர்)</span></h3>
+      <h3>⭐ நட்சத்திர பாதம் A–Z – குணம், தெய்வம், தொழில் <span className="page">(27 நட்சத்திரங்கள் தொடர்)</span></h3>
       <div className="spz-pick">
         <select value={nak} onChange={(e) => setNak(Number(e.target.value))} aria-label="நட்சத்திரம்">
           {Array.from({ length: 27 }, (_, i) => <option key={i} value={i}>{nakName('ta', i)}{i === birth ? ' ★' : ''}</option>)}
@@ -41,7 +42,14 @@ export default function StarPadaCard({ chart }) {
         {(nak !== birth || pada !== bPada) && <button type="button" className="link" onClick={() => { setNak(birth); setPada(bPada || 1) }}>↺ ஜென்ம பாதம்</button>}
       </div>
       <p className="spz-head"><b>{nakName('ta', nak)} {pada}-ம் பாதம்</b>{own && <span className="pill uttamam">ஜென்ம பாதம்</span>}</p>
-      {!data ? <p className="muted">ஏற்றுகிறது…</p> : !row ? <p className="muted">இந்த நட்சத்திரம் PDF தொடரில் இல்லை (சித்திரை பகுதி கிடைக்கவில்லை).</p> : (
+      <div className="spz-char">
+        <h4>🧠 {nakName('ta', nak)} நட்சத்திரக் குணம்</h4>
+        <ul>{STAR_CHARACTER[nak].core.map((t) => <li key={t}>{t}</li>)}</ul>
+        <h4>👤 {pada}-ம் பாதத்தில் பிறந்தவர்கள்</h4>
+        <div className="sc-chips spz-c">{padaTraits(nak, pada).map((t) => <span key={t}>{t}</span>)}</div>
+        <p className="hint">நூல்களின் பொதுப் போக்கு – ஜாதகத்தில் லக்னம், கிரக நிலை, தசை சேர்த்துப் பார்த்தே சொல்லவும்.{nak === 13 ? ' (சித்திரை: பொது ஜோதிட மரபு + நவாம்சம்.)' : ''}</p>
+      </div>
+      {!data ? <p className="muted">ஏற்றுகிறது…</p> : !row ? <p className="muted">தெய்வம் / மரம் / தொழில் விவரம் இந்த நட்சத்திரத்துக்குத் தொடரில் இல்லை.</p> : (
         <>
           <ul className="nw-facts">
             {row.deity && <li><b>வழிபட வேண்டிய தெய்வம் / தலம்:</b> {row.deity}</li>}
