@@ -181,6 +181,7 @@ Tamil-first astrology rule-matching app, built with React + Vite. Current versio
 - V2.81: Security hardening – Content-Security-Policy and referrer policy on the app and login pages, Netlify builds now run the site encryption step, access passwords must be at least 10 characters
 - V2.82: UI polish layer (styles-promax.css) – no menu shadow on the page edge, solid popup section bar, uncut Tamil in date/time pickers, phone hero with full-width headline, even card spacing, scrolling stock view switcher, focus rings, 44px touch targets, reduced-motion support
 - V2.83: faster opening – result sections and other tabs load their code and build only when first opened (main code 3.9 MB → 1.7 MB, first chart screen 20,700 → 1,800 elements), print/PDF still builds every section, service worker opens from the saved access list and no longer re-downloads unchanged files
+- V2.84: global search (customers by star, rasi, lagna, notes; sections; tabs – / or Ctrl+K), 90-day calendar per chart (tara + chandra bala, chandrashtamam, dasa changes, sign changes with bindus), star and pada character (குணம்), ashtakavarga transit for Saturn, Jupiter, Rahu-Ketu over 3 years with kakshya months, today's panchang shows start as well as end times
 - Manual planet entry (collapsed by default)
 - Your own astrology rules (natal and transit-Rahu), plus advanced conditions including current dasa/bhukti lord
 - PDF knowledge bank (1,988 extracted blocks) with review and approve into rules
