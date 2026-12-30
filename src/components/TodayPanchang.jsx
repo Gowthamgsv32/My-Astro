@@ -59,6 +59,8 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
 
   const T = (iso) => fmtTime(iso, p?.zone)
   const until = (iso) => (iso ? `${fmtWhen(iso, p?.zone)} வரை` : '')
+  // "start முதல் end வரை" for the running tithi / star / yoga / karana.
+  const span = (k) => <>{p.starts?.[k] && <>{fmtWhen(p.starts[k], p.zone)} முதல்<br /></>}{until(p.ends[k])}</>
   const kalams = p ? [['ராகு காலம்', p.rahu, 'rahu'], ['எமகண்டம்', p.yama, 'yama'], ['குளிகை', p.kuligai, 'kuli'], ...(p.durmuhurtham || []).map((k, i) => [`துர்முகூர்த்தம்${p.durmuhurtham.length > 1 ? ' ' + (i + 1) : ''}`, k, 'durm'])] : []
   const nowBad = kalams.find(([, k]) => k[2])
 
@@ -83,10 +85,10 @@ export default function TodayPanchang({ lang = 'ta', today, onMore }) {
         <>
           {nowBad && <div className="today-now">⏳ இப்போது <b>{nowBad[0]}</b> – {T(nowBad[1][1])} வரை. சுப காரியங்களைத் தள்ளி வைக்கவும்.</div>}
           <div className="today-grid">
-            <div><span>திதி</span><b>{tithiLabel(lang, p.tithi)}</b><small>{until(p.ends.tithi)}</small></div>
-            <div><span>நட்சத்திரம்</span><b>{nakName(lang, p.nakshatra)}</b><small>{until(p.ends.nakshatra)}</small></div>
-            <div><span>யோகம்</span><b>{pick(lang, YOGAS[p.yoga])}</b><small>{until(p.ends.yoga)}</small></div>
-            <div><span>கரணம்</span><b>{karanaLabel(lang, p.karana)}</b><small>{until(p.ends.karana)}</small></div>
+            <div><span>திதி</span><b>{tithiLabel(lang, p.tithi)}</b><small>{span('tithi')}</small></div>
+            <div><span>நட்சத்திரம்</span><b>{nakName(lang, p.nakshatra)}</b><small>{span('nakshatra')}</small></div>
+            <div><span>யோகம்</span><b>{pick(lang, YOGAS[p.yoga])}</b><small>{span('yoga')}</small></div>
+            <div><span>கரணம்</span><b>{karanaLabel(lang, p.karana)}</b><small>{span('karana')}</small></div>
             <div className="sun"><span>🌅 சூரிய உதயம்</span><b>{T(p.sunrise)}</b></div>
             <div className="sun"><span>🌇 அஸ்தமனம்</span><b>{T(p.sunset)}</b></div>
             <div className="ashtama"><span>சந்திராஷ்டமம்</span><b>{nakName(lang, ashtamaStar(p.nakshatra))}</b><small>{until(p.ends.nakshatra)}{p.ends.nakshatra ? ` · பின்பு ${nakName(lang, ashtamaStar((p.nakshatra + 1) % 27))}` : ''} · {signName(lang, ashtamaSign(p.nakshatra, p.pada))} ராசி</small></div>

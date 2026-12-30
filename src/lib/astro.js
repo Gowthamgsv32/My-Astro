@@ -304,10 +304,12 @@ export async function panchangNow({ lat = 13.0827, lon = 80.2707, timeZone } = {
     karana: (j) => Math.floor(mod(moon(j) - sun(j)) / 6),
   }
   const ends = Object.fromEntries(Object.entries(idx).map(([k, f]) => [k, (() => { const e = nextChange(f, jd, 1 / 24, 3); return e ? jdToIso(e) : null })()]))
+  // When the running tithi / star / yoga / karana began (search backwards in time).
+  const starts = Object.fromEntries(Object.entries(idx).map(([k, f]) => [k, (() => { const b = nextChange((j) => f(-j), -jd, 1 / 24, 3); return b ? jdToIso(-b) : null })()]))
   return {
     ...P, zone, at: when.toISOString(), lat, lon,
     tithi: idx.tithi(jd), nakshatra: idx.nakshatra(jd), yoga: idx.yoga(jd), karana: idx.karana(jd),
-    sunrise: jdToIso(rise), sunset: jdToIso(set), nextSunrise: jdToIso(ev(set, RiseTransitFlag.Rise) ?? rise + 1), ends,
+    sunrise: jdToIso(rise), sunset: jdToIso(set), nextSunrise: jdToIso(ev(set, RiseTransitFlag.Rise) ?? rise + 1), ends, starts,
     rahu: kalam(KALAM.rahu[P.weekday]), yama: kalam(KALAM.yama[P.weekday]), kuligai: kalam(KALAM.kuligai[P.weekday]),
     ...muhurtas(rise, set, ev(set, RiseTransitFlag.Rise) ?? rise + 1, P.weekday, jd),
   }
