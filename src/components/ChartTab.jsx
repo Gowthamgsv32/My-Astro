@@ -152,9 +152,10 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
         >
           {openSec && view === 'popup' && (
             <div className="pop-bar">
-              {canBack && <button type="button" className="pop-back" onClick={call.onBack} aria-label="முந்தைய பகுதி">← முந்தைய</button>}
-              <b>{sectionsFor(chart).find(([id]) => id === openSec)?.[1][lang === 'en' ? 1 : 0]}</b>
-              <button type="button" className="pop-close" onClick={call.onClose} aria-label="மூடு">✕ மூடு</button>
+              {canBack && <button type="button" className="pop-back" onClick={call.onBack} aria-label="திரும்ப (முன்பு பார்த்த பகுதி)" title="முன்பு பார்த்த பகுதிக்குத் திரும்ப">←<span> திரும்ப</span></button>}
+              <PopTitle chart={chart} lang={lang} cur={openSec} />
+              <button type="button" className="pop-close" onClick={call.onClose} aria-label="மூடு" title="மூடு (Esc)">✕<span> மூடு</span></button>
+              <i className="pop-prog" aria-hidden="true" />
             </div>
           )}
           {openSec && view === 'popup' && <PopNav chart={chart} lang={lang} cur={openSec} />}
@@ -318,14 +319,35 @@ function FactLink({ k, v, tone, sec, anchor }) {
   )
 }
 
+/** Reading order of the popup sections (grouped as the tiles), and the group of each. */
+function secOrder(chart) {
+  const all = sectionsFor(chart)
+  const byId = Object.fromEntries(all.map((x) => [x[0], x]))
+  const group = {}
+  const order = []
+  for (const [g, ids] of SECTION_GROUPS) for (const id of ids) if (byId[id] && !group[id]) { group[id] = g; order.push(id) }
+  for (const [id] of all) if (!order.includes(id)) { group[id] = 'மற்றவை'; order.push(id) }
+  return { byId, order, group }
+}
+
+/** Popup title: section icon, name, and "group · n / total". */
+function PopTitle({ chart, lang, cur }) {
+  const { byId, order, group } = secOrder(chart)
+  const x = byId[cur]
+  if (!x) return <b />
+  return (
+    <span className="pop-title">
+      <span className="pop-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={x[3]} /></svg></span>
+      <span className="pop-tt"><b>{x[1][lang === 'en' ? 1 : 0]}</b><small>{group[cur]} · {order.indexOf(cur) + 1} / {order.length}</small></span>
+    </span>
+  )
+}
+
 /** Shortcuts at the top of an open popup: previous / next section, related sections, jump to any.
  *  Keys (when not typing): [ / ] or Alt+← / Alt+→ move between sections; / opens the jump list. */
 function PopNav({ chart, lang, cur }) {
   const en = lang === 'en'
-  const all = sectionsFor(chart)
-  const byId = Object.fromEntries(all.map((x) => [x[0], x]))
-  const order = SECTION_GROUPS.flatMap(([, ids]) => ids).filter((id) => byId[id])
-  for (const [id] of all) if (!order.includes(id)) order.push(id)
+  const { byId, order } = secOrder(chart)
   const i = order.indexOf(cur)
   const prev = i > 0 ? order[i - 1] : null
   const next = i >= 0 && i < order.length - 1 ? order[i + 1] : null
@@ -349,14 +371,44 @@ function PopNav({ chart, lang, cur }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   useEffect(() => { setMenu(false); setQ('') }, [cur])
+  // Reading progress in the title bar, "back to top" after scrolling, and swipe left / right to change section.
+  useEffect(() => {
+    const box = document.querySelector('.sec-stack.open')
+    if (!box) return
+    const prog = box.querySelector('.pop-prog'), dock = box.querySelector('.pop-dock')
+    const onScroll = () => {
+      const max = box.scrollHeight - box.clientHeight
+      if (prog) prog.style.transform = `scaleX(${max > 0 ? Math.min(1, box.scrollTop / max) : 0})`
+      dock?.classList.toggle('scrolled', box.scrollTop > 500)
+    }
+    let t0 = null
+    const scrollsX = (el) => { for (; el && el !== box; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true; return false }
+    const onStart = (e) => { t0 = e.touches.length === 1 && !scrollsX(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() } : null }
+    const onEnd = (e) => {
+      if (!t0) return
+      const dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y
+      const { prev: p, next: n } = keys.current
+      if (Date.now() - t0.at < 700 && Math.abs(dx) > 80 && Math.abs(dx) > 2.2 * Math.abs(dy)) {
+        if (dx < 0 && n) goSection(n)
+        else if (dx > 0 && p) goSection(p)
+      }
+      t0 = null
+    }
+    onScroll()
+    box.addEventListener('scroll', onScroll, { passive: true })
+    box.addEventListener('touchstart', onStart, { passive: true })
+    box.addEventListener('touchend', onEnd, { passive: true })
+    return () => { box.removeEventListener('scroll', onScroll); box.removeEventListener('touchstart', onStart); box.removeEventListener('touchend', onEnd) }
+  }, [cur])
   const term = q.trim().toLowerCase()
   const groups = SECTION_GROUPS.map(([g, ids]) => [g, ids.filter((id) => byId[id] && (!term || `${byId[id][1][0]} ${byId[id][1][1]} ${byId[id][4]}`.toLowerCase().includes(term)))]).filter(([, ids]) => ids.length)
   return (
     <div className="pop-nav" role="navigation" aria-label={en ? 'Section shortcuts' : 'பகுதி ஷார்ட்கட்'}>
-      <div className="pn-row">
-        <button type="button" className="pn-step" disabled={!prev} onClick={() => prev && goSection(prev)} title={prev ? `${name(prev)}  ( [ )` : ''}>‹ <span>{prev ? name(prev) : ''}</span></button>
-        <button type="button" className={`pn-jump${menu ? ' on' : ''}`} onClick={() => setMenu(!menu)} aria-expanded={menu} title="எல்லாப் பகுதிகளும்  ( / )">☰ {en ? 'Jump to' : 'தாவு'}</button>
-        <button type="button" className="pn-step next" disabled={!next} onClick={() => next && goSection(next)} title={next ? `${name(next)}  ( ] )` : ''}><span>{next ? name(next) : ''}</span> ›</button>
+      <div className="pop-dock">
+        <button type="button" className="pn-step" disabled={!prev} onClick={() => prev && goSection(prev)} title={prev ? `${name(prev)}  ( [ )` : ''} aria-label={prev ? `முந்தைய: ${name(prev)}` : 'முந்தைய'}><em>‹</em><span><small>முந்தைய</small>{prev ? name(prev) : '—'}</span></button>
+        <button type="button" className={`pn-jump${menu ? ' on' : ''}`} onClick={() => setMenu(!menu)} aria-expanded={menu} title="எல்லாப் பகுதிகளும்  ( / )" aria-label="எல்லாப் பகுதிகளும்">☰<small>{en ? 'All' : 'எல்லாம்'}</small></button>
+        <button type="button" className="pn-step next" disabled={!next} onClick={() => next && goSection(next)} title={next ? `${name(next)}  ( ] )` : ''} aria-label={next ? `அடுத்து: ${name(next)}` : 'அடுத்து'}><span><small>அடுத்து</small>{next ? name(next) : '—'}</span><em>›</em></button>
+        <button type="button" className="pn-top" onClick={() => document.querySelector('.sec-stack.open')?.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="மேலே செல்">↑</button>
       </div>
       {rel.length > 0 && (
         <div className="pn-rel">
