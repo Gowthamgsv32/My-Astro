@@ -33,7 +33,7 @@ function strength(chart, p) {
   return ['', `${h}-ம் இடத்தில் – நடுத்தரம்`]
 }
 
-export default function LifeClock({ chart }) {
+export default function LifeClock({ chart, hideAge = false }) {
   const dasa = chart.dasa
   const birth = Date.parse(chart.utc)
   const [now, setNow] = useState(() => Date.now())
@@ -69,7 +69,7 @@ export default function LifeClock({ chart }) {
             <radialGradient id="lc-core" cx="50%" cy="45%" r="60%"><stop offset="0%" stopColor="#fff7d6" /><stop offset="100%" stopColor="#f3e8ff" /></radialGradient>
             <filter id="lc-glow"><feGaussianBlur stdDeviation="2.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           </defs>
-          {[10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110].map((y) => {
+          {!hideAge && [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110].map((y) => {
             const f = frac(birth + y * YEAR, [t0, t1]); if (f <= 0 || f >= 1) return null
             const [x0, y0] = pt(153, ang(f)), [x1, y1] = pt(159, ang(f)), [lx, ly] = pt(166, ang(f))
             return <g key={y} className="lc-tick"><line x1={x0} y1={y0} x2={x1} y2={y1} /><text x={lx} y={ly}>{y}</text></g>
@@ -91,7 +91,7 @@ export default function LifeClock({ chart }) {
             return <line key={'n' + ri} className="lc-now" x1={x0} y1={y0} x2={x1} y2={y1} filter="url(#lc-glow)" />
           })}
           <circle cx={C} cy={C} r="54" fill="url(#lc-core)" className="lc-core" />
-          <text x={C} y={C - 20} className="lc-age">{Math.floor(age)} வயது</text>
+          <text x={C} y={C - 20} className="lc-age">{hideAge ? 'இப்போது' : `${Math.floor(age)} வயது`}</text>
           <text x={C} y={C + 2} className="lc-cur">{cur ? `${SHORT[cur.dasa]} › ${SHORT[cur.bhukti]} › ${SHORT[cur.antara]}` : ''}</text>
           {left != null && <text x={C} y={C + 22} className="lc-left">இன்னும் {left} நாள்</text>}
         </svg>
@@ -100,12 +100,12 @@ export default function LifeClock({ chart }) {
           {sel && (
             <div className={`lc-info t-${tone}`}>
               <b><i style={{ background: COL[sel.lord] }} /> {planetTa(sel.lord)} {sel.ring}{sel.dasa && sel.ring !== 'தசை' ? ` (${planetTa(sel.dasa)} தசை${sel.bhukti ? ` › ${planetTa(sel.bhukti)} புத்தி` : ''})` : ''}</b>
-              <span>{fmt(sel.start)} → {fmt(sel.end)} · வயது {ageAt(Math.max(birth, sel.s))}–{ageAt(sel.e)}</span>
+              <span>{hideAge && sel.s <= birth ? 'பிறப்பு' : fmt(sel.start)} → {fmt(sel.end)}{hideAge ? '' : ` · வயது ${ageAt(Math.max(birth, sel.s))}–${ageAt(sel.e)}`}</span>
               {why && <span className="lc-why">{planetTa(sel.lord)} ஜாதகத்தில்: {why}</span>}
             </div>
           )}
           <div className="lc-legend">{Object.keys(COL).map((p) => <span key={p}><i style={{ background: COL[p] }} />{planetTa(p)}</span>)}</div>
-          <p className="hint">வெளி வளையம் = முழு வாழ்க்கைத் தசைகள் (எண்கள் = வயது) · நடு = நடப்பு தசையின் புத்திகள் · உள் = நடப்பு புத்தியின் அந்தரங்கள். எந்தப் பகுதியையும் தொட்டால் காலமும் அந்த கிரக பலமும் வரும்.</p>
+          <p className="hint">வெளி வளையம் = முழு வாழ்க்கைத் தசைகள் {hideAge ? '' : '(எண்கள் = வயது) '}· நடு = நடப்பு தசையின் புத்திகள் · உள் = நடப்பு புத்தியின் அந்தரங்கள். எந்தப் பகுதியையும் தொட்டால் காலமும் அந்த கிரக பலமும் வரும்.</p>
           <div className="actions"><button type="button" onClick={() => goSection('sec-dasa')}>➜ தசா புத்தி விவரம்</button><button type="button" onClick={() => goSection('sec-cal')}>➜ 90 நாள் நாள்காட்டி</button></div>
         </div>
       </div>

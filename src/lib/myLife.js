@@ -11,6 +11,14 @@ export const ME_KEY = 'astro.me.v1'
 const DONE = 'astro.me.done.'
 export const NOTES_KEY = 'astro.me.notes'
 
+// The owner's own birth data can come from the build (a secret Netlify variable, never in the repo):
+// it is read in memory only, never shown and never stored.
+export function builtInBirth() {
+  const v = import.meta.env.VITE_ME
+  if (!v) return null
+  try { const b = JSON.parse(atob(String(v).trim().split('').reverse().join(''))); return b?.d && b?.t ? b : null } catch { return null }
+}
+
 export const loadMe = () => { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null') } catch { return null } }
 export const saveMe = (me) => { try { if (me) localStorage.setItem(ME_KEY, JSON.stringify(me)); else localStorage.removeItem(ME_KEY) } catch { /* full */ } }
 export const loadDone = (ymd) => { try { return JSON.parse(localStorage.getItem(DONE + ymd) || '[]') } catch { return [] } }

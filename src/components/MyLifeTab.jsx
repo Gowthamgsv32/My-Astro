@@ -1,8 +1,8 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { calendar90 } from '../lib/calendar90.js'
-import { saturnSignOn } from '../lib/astro.js'
+import { calculateChart, saturnSignOn } from '../lib/astro.js'
 import { addDays, dayLabel, loadReminders, todayYmd } from '../lib/reminders.js'
-import { NOTES_KEY, WEEKDAY_TA, lifePlan, loadDone, loadMe, saveDone, saveMe } from '../lib/myLife.js'
+import { ME_KEY, NOTES_KEY, WEEKDAY_TA, builtInBirth, lifePlan, loadDone, loadMe, saveDone, saveMe } from '../lib/myLife.js'
 import { nakName, signName } from '../lib/i18n.js'
 import { planetTa } from '../lib/questionBank.js'
 
@@ -16,9 +16,19 @@ const readLoc = () => { try { return JSON.parse(localStorage.getItem('astro.toda
 const TONE = { good: 'நல்ல நாள்', mid: 'சாதாரணம்', warn: 'கவனம்', bad: 'சந்திராஷ்டமம்' }
 
 export default function MyLifeTab({ hidden, chart, customers, notify }) {
-  const [me, setMe] = useState(loadMe)
+  const secret = useMemo(builtInBirth, [])
+  const [me, setMe] = useState(() => (secret ? null : loadMe()))
+  const [secretChart, setSecretChart] = useState(null)
+  useEffect(() => {
+    if (!secret) return
+    try { localStorage.removeItem(ME_KEY) } catch { /* ignore */ }
+    let live = true
+    calculateChart({ date: secret.d, time: secret.t, tz: secret.tz || 'Asia/Kolkata', lat: secret.lat, lon: secret.lon })
+      .then((c) => live && setSecretChart({ ...c, name: '' })).catch(() => {})
+    return () => { live = false }
+  }, [secret])
   const [pick, setPick] = useState('')
-  const mine = me?.chart
+  const mine = secret ? secretChart : me?.chart
   const today = todayYmd()
   const [sat, setSat] = useState(null)
   const [cal, setCal] = useState(null)
@@ -58,6 +68,7 @@ export default function MyLifeTab({ hidden, chart, customers, notify }) {
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
 
   if (hidden) return null
+  if (secret && !mine) return <section className="ml"><div className="ml-setup"><h2>🙏 என் வாழ்க்கை</h2><p className="muted">உங்கள் ஜாதகம் கணிக்கப்படுகிறது…</p></div></section>
   if (!mine) {
     const withChart = customers.filter((c) => c.chart)
     return (
@@ -90,10 +101,10 @@ export default function MyLifeTab({ hidden, chart, customers, notify }) {
       <div className="ml-hero">
         <div>
           <small>🙏 என் வாழ்க்கை வழிகாட்டி</small>
-          <h2>{me.name}</h2>
-          <p>{Number.isInteger(P.nakshatra) ? `${nakName('ta', P.nakshatra)} ${P.pada || ''}` : ''} · {mine.positions?.Moon ? `${signName('ta', mine.positions.Moon.sign)} ராசி` : ''} · {Number.isInteger(mine.ascSign) ? `${signName('ta', mine.ascSign)} லக்னம்` : ''}{age != null ? ` · ${age} வயது` : ''}</p>
+          <h2>{secret ? 'என் ஜாதகம்' : me.name}</h2>
+          <p>{Number.isInteger(P.nakshatra) ? `${nakName('ta', P.nakshatra)} ${P.pada || ''}` : ''} · {mine.positions?.Moon ? `${signName('ta', mine.positions.Moon.sign)} ராசி` : ''} · {Number.isInteger(mine.ascSign) ? `${signName('ta', mine.ascSign)} லக்னம்` : ''}{age != null && !secret ? ` · ${age} வயது` : ''}</p>
         </div>
-        <button type="button" className="ml-change" onClick={() => { if (confirm('வேறு ஜாதகத்தை "என் ஜாதகம்" ஆக மாற்றவா?')) { saveMe(null); setMe(null) } }}>மாற்று</button>
+        {!secret && <button type="button" className="ml-change" onClick={() => { if (confirm('வேறு ஜாதகத்தை "என் ஜாதகம்" ஆக மாற்றவா?')) { saveMe(null); setMe(null) } }}>மாற்று</button>}
       </div>
 
       {plan.focus.length > 0 && (
@@ -146,7 +157,7 @@ export default function MyLifeTab({ hidden, chart, customers, notify }) {
       </div>
 
       <Suspense fallback={<p className="muted">ஏற்றுகிறது…</p>}>
-        <div className="ml-embed"><LifeClock chart={mine} /></div>
+        <div className="ml-embed"><LifeClock chart={mine} hideAge={!!secret} /></div>
         <div className="ml-embed"><ParikaraPlanCard chart={mine} /></div>
         <div className="ml-embed"><StarGuideCard chart={mine} /></div>
       </Suspense>
