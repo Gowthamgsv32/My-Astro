@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { addDays, dayLabel, enableNotifications, loadReminders, notifyDue, notifySupported, remindersIcs, todayYmd } from '../lib/reminders.js'
+
+const SankalpamPanel = lazy(() => import('./SankalpamPanel.jsx'))
+const ANY_KINDS = [['amavasai', 'அமாவாசை'], ['month', 'மாதப் பிறப்பு'], ['vyatipata', 'வியதீபாதம்'], ['vaidhriti', 'வைதிருதி'], ['mahalaya', 'மஹாளய பக்ஷம்'], ['grahanam', 'கிரகணம்'], ['yama', 'யம தர்ப்பணம்'], ['bhishma', 'பீஷ்மாஷ்டமி']]
 
 // 🔔 Home-screen reminder: today's / tomorrow's tarpanam day as a banner, the next few days,
 // a switch for phone notifications and a calendar file for the whole year.
 export default function RemindersCard({ notify }) {
   const [list, setList] = useState(null)
+  const [open, setOpen] = useState(null)
+  const [anyDate, setAnyDate] = useState('')
+  const [anyKind, setAnyKind] = useState('amavasai')
   const [perm, setPerm] = useState(notifySupported() ? Notification.permission : 'unsupported')
   useEffect(() => {
     let live = true
@@ -26,15 +32,34 @@ export default function RemindersCard({ notify }) {
     const a = Object.assign(document.createElement('a'), { href: url, download: 'tarpanam-days.ics' })
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000)
   }
+  const skp = (x) => <button type="button" className="rem-skp" onClick={() => setOpen(open === x ? null : x)}>📜 சங்கல்பம்</button>
+  const openAny = () => {
+    if (!anyDate) return
+    const hit = list?.find((x) => x.date === anyDate && x.kind === anyKind)
+    setOpen(hit || { kind: anyKind, date: anyDate, title: ANY_KINDS.find((k) => k[0] === anyKind)[1] + ' – தர்ப்பணம்' })
+  }
   return (
     <div className="rem-card" id="reminders">
       <h3>🔔 என் நினைவூட்டல் – தர்ப்பண நாட்கள்</h3>
       {!list ? <p className="muted">கணக்கிடுகிறது…</p> : (
         <>
-          {now.map((x) => <div key={x.kind} className="rem-banner today"><b>இன்று: {x.title}</b><small>{x.time}</small></div>)}
-          {next.map((x) => <div key={x.kind} className="rem-banner tom"><b>நாளை: {x.title}</b><small>{x.time}</small></div>)}
+          {now.map((x) => <div key={x.kind} className="rem-banner today"><b>இன்று: {x.title}</b><small>{x.time}</small>{skp(x)}</div>)}
+          {next.map((x) => <div key={x.kind} className="rem-banner tom"><b>நாளை: {x.title}</b><small>{x.time}</small>{skp(x)}</div>)}
           {!now.length && !next.length && <p className="rem-none">இன்றும் நாளையும் தர்ப்பண நாள் இல்லை.</p>}
-          <ul className="rem-list">{soon.map((x) => <li key={x.date + x.kind}><b>{dayLabel(x.date)}</b> {x.title}<small>{x.time}</small></li>)}</ul>
+          <ul className="rem-list">{soon.map((x) => <li key={x.date + x.kind} className={x.big ? 'big' : undefined}><b>{dayLabel(x.date)}</b> {x.title}<small>{x.time}</small>{skp(x)}</li>)}</ul>
+          {open && <Suspense fallback={<p className="muted">…</p>}><SankalpamPanel item={open} onClose={() => setOpen(null)} notify={notify} /></Suspense>}
+          <details className="rem-any">
+            <summary>📜 வேறு தேதிக்கு சங்கல்பம்</summary>
+            <div className="rem-any-row">
+              <input type="date" value={anyDate} onChange={(e) => setAnyDate(e.target.value)} aria-label="தேதி" />
+              <select value={anyKind} onChange={(e) => setAnyKind(e.target.value)} aria-label="எதற்கு">{ANY_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+              <button type="button" onClick={openAny} disabled={!anyDate}>காட்டு</button>
+            </div>
+          </details>
+          <details className="rem-all">
+            <summary>📅 ஒரு வருடப் பட்டியல் ({list.length} நாட்கள்)</summary>
+            <ul className="rem-list">{list.map((x) => <li key={'a' + x.date + x.kind} className={x.big ? 'big' : undefined}><b>{dayLabel(x.date)}</b> {x.title}{skp(x)}</li>)}</ul>
+          </details>
           <div className="actions">
             {perm === 'granted' ? <span className="pill uttamam">🔔 Notification ஆன்</span> : perm !== 'unsupported' && <button type="button" onClick={turnOn}>🔔 Notification ஆன் செய்</button>}
             <button type="button" onClick={ics}>📅 Calendar-ல் சேர் (1 வருடம்)</button>

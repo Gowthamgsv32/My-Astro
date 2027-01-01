@@ -1,15 +1,25 @@
-import { tarpanamDays } from './astro.js'
-import { TAMIL_MONTHS } from './tables.js'
+import { tarpanamDays, upcomingEclipses } from './astro.js'
+import { TAMIL_MONTHS, TITHIS } from './tables.js'
 
 // 🔔 Personal reminders for the 4 monthly tarpanam days (அமாவாசை, தமிழ் மாதப் பிறப்பு, வியதீபாதம்,
 // வைதிருதி). Computed in the browser for about a year, kept in localStorage, shown on the home
 // screen, exported as a calendar (.ics) file, and handed to the service worker so it can show a
 // notification (where the phone allows background checks) – nothing leaves the device.
 const ZONE = 'Asia/Kolkata'
-const KEY = 'astro.reminders.v3'
+const KEY = 'astro.reminders.v5'
 const SENT = 'astro.reminders.sent'
 export const REM_CACHE = 'astro-reminders'
-const LABEL = { amavasai: 'அமாவாசை', vyatipata: 'வியதீபாத யோகம்', vaidhriti: 'வைதிருதி யோகம்' }
+const LABEL = { amavasai: 'அமாவாசை', vyatipata: 'வியதீபாத யோகம்', vaidhriti: 'வைதிருதி யோகம்', bhishma: 'பீஷ்மாஷ்டமி', ratha: 'ரதஸப்தமி', akshaya: 'அக்ஷய த்ருதீயை' }
+const BIG_AMA = { 3: 'ஆடி அமாவாசை', 5: 'மஹாளய அமாவாசை', 9: 'தை அமாவாசை' }
+const MAHALAYA_DAY = { 22: 'மத்யாஷ்டமி', 23: 'அவிதவா நவமி' }
+const title = (e) => {
+  if (e.kind === 'month') return `${TAMIL_MONTHS[e.sign][0]} மாதப் பிறப்பு`
+  if (e.kind === 'amavasai') return BIG_AMA[e.sign] || `${TAMIL_MONTHS[e.sign][0]} அமாவாசை`
+  if (e.kind === 'mahalaya') return `மஹாளய பக்ஷம் – ${MAHALAYA_DAY[e.tithi] || TITHIS[e.tithi % 15][0]}`
+  if (e.kind === 'yama') return e.naraka ? 'நரக சதுர்த்தசி – யம' : 'க்ருஷ்ணாங்காரக சதுர்த்தசி – யம'
+  if (e.kind === 'grahanam') return e.solar ? 'சூரிய கிரகணம்' : 'சந்திர கிரகணம்'
+  return LABEL[e.kind]
+}
 const ymd = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
 const TIME = new Intl.DateTimeFormat('ta-IN', { timeZone: ZONE, hour: 'numeric', minute: '2-digit', hour12: true })
 const DAYF = new Intl.DateTimeFormat('ta-IN', { timeZone: ZONE, day: 'numeric', month: 'short', weekday: 'short' })
@@ -29,9 +39,10 @@ const observeDay = (e) => {
   return d0
 }
 const toItem = (e) => ({
-  kind: e.kind,
-  date: observeDay(e),
-  title: (e.kind === 'month' ? `${TAMIL_MONTHS[e.sign][0]} மாதப் பிறப்பு` : LABEL[e.kind]) + ' – தர்ப்பணம்',
+  kind: e.kind, sign: e.sign, naraka: e.naraka, solar: e.solar,
+  date: e.kind === 'grahanam' ? ymd(new Date(e.start)) : observeDay(e),
+  big: !!(BIG_AMA[e.sign] && e.kind === 'amavasai') || ['mahalaya', 'grahanam', 'yama', 'bhishma'].includes(e.kind),
+  title: title(e) + ' – தர்ப்பணம்',
   time: e.kind === 'month' ? `${DAYF.format(new Date(e.start))} ${TIME.format(new Date(e.start))} முதல்` : `${DAYF.format(new Date(e.start))} ${TIME.format(new Date(e.start))} முதல் ${DAYF.format(new Date(e.end))} ${TIME.format(new Date(e.end))} வரை`,
 })
 
@@ -43,7 +54,17 @@ export async function loadReminders() {
     if (st?.list?.length && st.until > addDays(today, 60)) return st.list.filter((x) => x.date >= today)
   } catch { /* recompute */ }
   const raw = await tarpanamDays(new Date(), 380)
-  const list = raw.map(toItem).sort((a, b) => a.date.localeCompare(b.date))
+  // கிரகண தர்ப்பணம் – only eclipses seen from Tamil Nadu (Chennai).
+  try {
+    const until = Date.now() + 380 * 864e5
+    for (const g of await upcomingEclipses({}, new Date(), 5)) if (g.local.visible && g.type !== 'penumbral' && Date.parse(g.max) < until) raw.push({ kind: 'grahanam', solar: g.kind === 'solar', start: g.local.begin || g.max, end: g.local.end || g.max })
+  } catch { /* skip eclipses */ }
+  // யம தர்ப்பணம்: தேய்பிறை சதுர்த்தசி only when it falls on a Tuesday, or நரக சதுர்த்தசி.
+  // A kshaya tithi in மஹாளயம் shares its day with the next one – keep the later (the one at 1 PM).
+  const items = raw.map(toItem)
+  const list = items.filter((x, i) => (x.kind !== 'yama' || x.naraka || new Date(x.date + 'T12:00:00+05:30').getDay() === 2)
+    && !(x.kind === 'mahalaya' && items.some((y, k) => k > i && y.kind === 'mahalaya' && y.date === x.date)))
+    .sort((a, b) => a.date.localeCompare(b.date))
   try { localStorage.setItem(KEY, JSON.stringify({ until: addDays(today, 380), list })) } catch { /* full */ }
   shareWithWorker(list)
   return list

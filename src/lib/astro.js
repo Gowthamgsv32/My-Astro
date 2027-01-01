@@ -474,8 +474,57 @@ export async function tarpanamDays(from = new Date(), days = 45) {
     out.push({ kind: 'month', sign: Math.floor(sun(c) / 30), start: jdToIso(c) })
     j = c + 1e-6
   }
+  // அமாவாசை: the Sun's sign at the new moon names it (ஆடி / மஹாளய = புரட்டாசி / தை அமாவாசை).
+  for (const e of out) if (e.kind === 'amavasai') e.sign = Math.floor(sun(swe.dateToJulianDay(new Date(e.end))) / 30)
+  // Tithi-based days inside a lunar month (masa 0 = சைத்ர … 5 = பாத்ரபத, 6 = ஆஸ்வயுஜ, 10 = மாக):
+  // மஹாளய பக்ஷம் (பாத்ரபத தேய்பிறை), யம தர்ப்பணம் (தேய்பிறை சதுர்த்தசி – செவ்வாய் / நரக சதுர்த்தசி),
+  // பீஷ்மாஷ்டமி, ரதஸப்தமி (மாக வளர்பிறை), அக்ஷய த்ருதீயை (வைசாக வளர்பிறை).
+  const tithi = (x) => Math.floor(mod(moon(x) - sun(x)) / 12)
+  let masa = lunarMasa(swe, sun, moon, j0)
+  j = j0
+  let t = tithi(j), ts = j
+  while (j < j1) {
+    const c = nextChange(tithi, j, 1 / 24, j1 - j + 2)
+    if (c == null) break
+    const span = { start: jdToIso(ts), end: jdToIso(c) }
+    if (ts > j0) {
+      if (masa === 5 && t >= 15 && t <= 28) out.push({ kind: 'mahalaya', tithi: t, ...span })
+      if (t === 28) out.push({ kind: 'yama', naraka: masa === 6, ...span })
+      if (masa === 10 && t === 7) out.push({ kind: 'bhishma', ...span })
+      if (masa === 10 && t === 6) out.push({ kind: 'ratha', ...span })
+      if (masa === 1 && t === 2) out.push({ kind: 'akshaya', ...span })
+    }
+    t = tithi(c); ts = c; j = c + 1e-6
+    if (t === 0) masa = (Math.floor(sun(c) / 30) + 1) % 12
+  }
   const now = from.getTime()
   return out.filter((e) => Date.parse(e.end || e.start) >= now).sort((a, b) => a.start.localeCompare(b.start))
+}
+
+/** Lunar (amanta) month at jd: 0 = சைத்ர (Sun in மீனம் at the new moon that began it) … 11 = பால்குன. */
+function lunarMasa(swe, sun, moon, jd) {
+  let j = jd - mod(moon(jd) - sun(jd)) / 12.19 // back to the last new moon, then refine
+  for (let k = 0; k < 5; k++) j -= (mod(moon(j) - sun(j) + 180) - 180) / 12.19
+  return (Math.floor(sun(j) / 30) + 1) % 12
+}
+
+/**
+ * Panchangam for a sankalpam on the day `ymd` (YYYY-MM-DD) at a place: the values at sunrise with (changes before sunset only)
+ * when each changes, the Tamil year / month, ருது-க்கான Tamil month, and the lunar month and paksha.
+ */
+export async function sankalpaPanchang(ymd, loc = {}) {
+  const zone = loc.timeZone || 'Asia/Kolkata'
+  const first = await panchangNow({ ...loc, timeZone: zone }, new Date(ymd + 'T12:00:00+05:30'))
+  const rise = new Date(Date.parse(first.sunrise) + 60000)
+  const p = await panchangNow({ ...loc, timeZone: zone }, rise)
+  const swe = await getSwe()
+  const sidereal = makeSidereal(swe)
+  const sun = (j) => sidereal(j, Planet.Sun).longitude
+  const moon = (j) => sidereal(j, Planet.Moon).longitude
+  const jd = swe.dateToJulianDay(rise)
+  const k = { tithi: (j) => Math.floor(mod(moon(j) - sun(j)) / 12), nakshatra: (j) => Math.floor(moon(j) / NAK_SPAN) % 27, yoga: (j) => Math.floor(mod(sun(j) + moon(j)) / NAK_SPAN), karana: (j) => Math.floor(mod(moon(j) - sun(j)) / 6) }
+  const next = Object.fromEntries(Object.entries(k).map(([n, f]) => { const e = p.ends[n]; return [n, e && Date.parse(e) < Date.parse(p.sunset) ? f(swe.dateToJulianDay(new Date(Date.parse(e) + 60000))) : null] }))
+  return { ...p, masa: lunarMasa(swe, sun, moon, jd), sunSign: Math.floor(sun(jd) / 30), next }
 }
 
 /** When tithi `target` (0–29, as panchang.tithi) next runs, from `from` up to `days` ahead: [{ start, end }] (ISO). */
