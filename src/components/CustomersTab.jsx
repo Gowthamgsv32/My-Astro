@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { nakshatras, signIngresses, sunriseDays } from '../lib/astro.js'
 import { nakName, signName } from '../lib/i18n.js'
 import { PROBLEMS } from '../lib/problemSolver.js'
 import { PN } from '../lib/quickReading.js'
@@ -27,15 +28,36 @@ function nextBhukti(chart, days = 30) {
 }
 
 
-/** Things to do today, across all customers. */
-export function agenda(customers) {
+/** The next mahadasa that starts within `days` days. */
+function nextDasa(chart, days = 60) {
+  const t = Date.now()
+  const d = (chart?.dasa?.dasas || []).find((x) => { const s = Date.parse(x.start); return s > t && s - t <= days * DAY })
+  return d ? { dasa: d.lord, start: d.start } : null
+}
+
+// சனி பெயர்ச்சி: Saturn entering a sign, seen from the customer's Moon sign (house 1–12).
+const SAT_MOVE = {
+  12: ['ஏழரைச் சனி தொடக்கம் (விரயச் சனி)', 'warn', 'சனிக்கிழமை ஆஞ்சநேயர் / சனீஸ்வரர் வழிபாடு, செலவுகளில் கவனம்'],
+  1: ['ஜென்மச் சனி (ஏழரையின் நடுப்பகுதி)', 'warn', 'பொறுமை, உடல்நலம், சனிக்கிழமை நல்லெண்ணெய் தீபம்'],
+  2: ['பாதச் சனி (ஏழரையின் கடைசிப் பகுதி)', 'warn', 'பேச்சு, குடும்பம், பணத்தில் கவனம்'],
+  3: ['ஏழரைச் சனி முடிவு – நல்ல காலம் தொடக்கம்', 'good', 'இனி முயற்சிகள் பலன் தரும்'],
+  4: ['அர்த்தாஷ்டமச் சனி தொடக்கம்', 'warn', 'வீடு, தாய், வாகனம், மன அமைதியில் கவனம்'],
+  5: ['அர்த்தாஷ்டமச் சனி முடிவு', 'good', 'மன அமைதி திரும்பும்'],
+  8: ['அஷ்டமச் சனி தொடக்கம்', 'warn', 'புதிய பெரிய முயற்சி, கடன், பயணங்களில் கவனம்; சனிக்கிழமை வழிபாடு'],
+  9: ['அஷ்டமச் சனி முடிவு – நிம்மதி', 'good', 'தடைகள் விலகத் தொடங்கும்'],
+}
+const moonSignOf = (c) => c.chart?.positions?.Moon?.sign
+const starOf = (c) => { const n = c.chart?.positions?.Moon?.nakshatra; const i = nakshatras.indexOf(n); return i >= 0 ? i : null }
+
+/** Things to do today, across all customers. `sky` = { saturn: [{date, sign}], days: sunriseDays(7) } when ready. */
+export function agenda(customers, sky = {}) {
   const today = isoDay()
   const out = []
   for (const c of customers) {
     pendingNotes(c, today).forEach((n) => out.push({
       kind: 'follow', c, n, when: n.followUp,
-      text: `${n.label || 'ஆலோசனை'} – follow-up${n.followUp < today ? ` (${fmt(n.followUp)} முதல் நிலுவையில்)` : ''}`,
-      msg: `வணக்கம் ${c.name}, ${fmt(n.date)} அன்று ${n.label ? n.label.replace(/^\S+\s/, '') : 'உங்கள் ஜாதகம்'} பற்றிப் பேசினோம். சொன்ன பரிகாரங்களைச் செய்தீர்களா? இப்போது எப்படி இருக்கிறது? ஏதேனும் சந்தேகம் இருந்தால் தயங்காமல் கேளுங்கள். 🙏`,
+      text: `${n.label || 'ஆலோசனை'} – follow-up${n.followUp < today ? ` (${fmt(n.followUp)} முதல் நிலுவையில்)` : ''}${n.remedy ? ` · பரிகாரம்: ${n.remedy.slice(0, 60)}` : ''}`,
+      msg: `வணக்கம் ${c.name}, ${fmt(n.date)} அன்று ${n.label ? n.label.replace(/^\S+\s/, '') : 'உங்கள் ஜாதகம்'} பற்றிப் பேசினோம்.${n.remedy ? ` சொன்ன பரிகாரம்: ${n.remedy}.` : ''} அதைச் செய்தீர்களா? இப்போது எப்படி இருக்கிறது? ஏதேனும் சந்தேகம் இருந்தால் தயங்காமல் கேளுங்கள். 🙏`,
     }))
     const bd = daysToBirthday(c.dob)
     if (bd !== null && bd <= 7) out.push({
@@ -43,19 +65,64 @@ export function agenda(customers) {
       text: bd === 0 ? 'இன்று பிறந்தநாள் 🎂' : `${bd} நாளில் பிறந்தநாள் 🎂`,
       msg: `இனிய பிறந்தநாள் நல்வாழ்த்துகள் ${c.name}! 🎂 இந்த ஆண்டு உங்களுக்கு எல்லா நலன்களும் கிடைக்க இறைவனைப் பிரார்த்திக்கிறேன். 🙏`,
     })
+    const nd = nextDasa(c.chart)
+    if (nd) out.push({
+      kind: 'dasa', c, when: nd.start.slice(0, 10),
+      text: `${fmt(nd.start.slice(0, 10))} முதல் ${PN[nd.dasa]} மகா தசை தொடக்கம் – வாழ்க்கையில் பெரிய மாற்றம்`,
+      msg: `வணக்கம் ${c.name}, ${fmt(nd.start.slice(0, 10))} முதல் உங்களுக்கு ${PN[nd.dasa]} மகா தசை தொடங்குகிறது. இது அடுத்த பல ஆண்டுகளுக்கான புதிய காலகட்டம். எப்படி இருக்கும், என்ன பரிகாரம் செய்யலாம் என்று ஒருமுறை விரிவாகப் பார்த்துக்கொள்ளலாம். 🙏`,
+    })
     const nb = nextBhukti(c.chart)
-    if (nb) out.push({
+    if (nb && !(nd && nd.start === nb.start)) out.push({
       kind: 'bhukti', c, when: nb.start.slice(0, 10),
       text: `${fmt(nb.start.slice(0, 10))} முதல் ${PN[nb.dasa]} தசை – ${PN[nb.bhukti]} புத்தி தொடக்கம்`,
       msg: `வணக்கம் ${c.name}, ${fmt(nb.start.slice(0, 10))} முதல் உங்களுக்கு ${PN[nb.bhukti]} புத்தி தொடங்குகிறது. இந்தக் காலம் எப்படி இருக்கும், என்ன கவனிக்க வேண்டும் என்று ஒருமுறை ஜாதகம் பார்த்துக்கொள்ளலாம். 🙏`,
     })
+    const ms = moonSignOf(c)
+    if (Number.isInteger(ms)) for (const g of sky.saturn || []) {
+      const h = ((g.sign - ms + 12) % 12) + 1
+      const m = SAT_MOVE[h]
+      if (!m) continue
+      out.push({
+        kind: 'saturn', c, when: g.date, tone: m[1],
+        text: `${fmt(g.date)} சனிப் பெயர்ச்சி – ${m[0]}`,
+        msg: m[1] === 'good'
+          ? `வணக்கம் ${c.name}, நல்ல செய்தி! ${fmt(g.date)} சனிப் பெயர்ச்சியுடன் உங்களுக்கு ${m[0]}. ${m[2]}. 🙏`
+          : `வணக்கம் ${c.name}, ${fmt(g.date)} சனிப் பெயர்ச்சியுடன் உங்களுக்கு ${m[0]}. ${m[2]}. பயப்பட வேண்டாம் – சரியான பரிகாரங்களுடன் நல்லபடியாகக் கடக்கலாம். விரிவாகப் பார்க்க விரும்பினால் சொல்லுங்கள். 🙏`,
+      })
+    }
+    const st = starOf(c)
+    const sd = st == null ? null : (sky.days || []).find((d) => d.rise.nakshatra === st)
+    if (sd) out.push({
+      kind: 'star', c, when: sd.date,
+      text: `${sd.date === today ? 'இன்று' : fmt(sd.date)} ஜென்ம நட்சத்திர நாள் (${nakshatras[st]}) ⭐`,
+      msg: `வணக்கம் ${c.name}, ${sd.date === today ? 'இன்று' : fmt(sd.date)} உங்கள் ஜென்ம நட்சத்திரம் (${nakshatras[st]}). அன்று கோவில் வழிபாடும் சிறு தர்மமும் (அன்னதானம் / பசு, காகம், மீன்களுக்கு உணவு) செய்தால் நல்லது. 🙏`,
+    })
   }
-  return out.sort((a, b) => (a.kind === 'follow' ? -1 : 0) - (b.kind === 'follow' ? -1 : 0) || a.when.localeCompare(b.when))
+  const RANK = { follow: 0, birthday: 1, dasa: 2, saturn: 3, bhukti: 4, star: 5 }
+  return out.sort((a, b) => a.when.localeCompare(b.when) || RANK[a.kind] - RANK[b.kind]).sort((a, b) => (a.kind === 'follow' ? -1 : 0) - (b.kind === 'follow' ? -1 : 0))
 }
 
 /** Count for the side-menu badge: due follow-ups and birthdays today. */
 
-const KIND_ICON = { follow: '📞', birthday: '🎂', bhukti: '🔄' }
+const KIND_ICON = { follow: '📞', birthday: '🎂', dasa: '🌟', bhukti: '🔄', saturn: '🪐', star: '⭐' }
+const KIND_LABEL = [['all', 'எல்லாம்'], ['follow', '📞 Follow-up'], ['birthday', '🎂 பிறந்தநாள்'], ['star', '⭐ நட்சத்திர நாள்'], ['dasa', '🌟 தசை'], ['bhukti', '🔄 புத்தி'], ['saturn', '🪐 சனி']]
+
+/** Saturn sign changes in the next 6 months and the sunrise stars of the next 7 days (Chennai), once per session. */
+let skyCache = null
+function useSky(on) {
+  const [sky, setSky] = useState(skyCache || {})
+  useEffect(() => {
+    if (!on || skyCache) return undefined
+    let live = true
+    const t = isoDay()
+    Promise.all([signIngresses(t, ['Saturn'], 0.5).catch(() => []), sunriseDays(t, 7).catch(() => [])]).then(([saturn, days]) => {
+      skyCache = { saturn, days }
+      if (live) setSky(skyCache)
+    })
+    return () => { live = false }
+  }, [on])
+  return sky
+}
 
 function NoteForm({ onAdd }) {
   const blank = { date: isoDay(), problem: '', text: '', remedy: '', followUp: isoDay(Date.now() + 21 * DAY) }
@@ -176,7 +243,11 @@ function CustomerCard({ c, all, open, onToggle, onLoad, onDelete, onUpdate }) {
 export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUpdate }) {
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState(null)
-  const todo = useMemo(() => agenda(customers), [customers])
+  const sky = useSky(!hidden && customers.some((c) => c.chart))
+  const todo = useMemo(() => agenda(customers, sky), [customers, sky])
+  const [kind, setKind] = useState('all')
+  const [more, setMore] = useState(false)
+  const shown = kind === 'all' ? todo : todo.filter((x) => x.kind === kind)
   const list = useMemo(() => {
     if (!q.trim()) return customers
     return customers.filter((c) => customerMatches(c, q))
@@ -197,10 +268,13 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
 
         {todo.length > 0 && (
           <div className="crm-today">
-            <h3>📌 இன்று கவனிக்க வேண்டியவை</h3>
+            <h3>📌 வாடிக்கையாளர் அலர்ட் <small>– யாரைத் தொடர்பு கொள்ளலாம்</small></h3>
+            <div className="crm-kinds" role="group" aria-label="வகை">
+              {KIND_LABEL.map(([k, l]) => { const n = k === 'all' ? todo.length : todo.filter((x) => x.kind === k).length; return (n > 0 || k === 'all') && <button key={k} type="button" className={kind === k ? 'on' : ''} onClick={() => { setKind(k); setMore(false) }}>{l} <b>{n}</b></button> })}
+            </div>
             <ul>
-              {todo.slice(0, 30).map((x, i) => (
-                <li key={x.kind + x.c.id + (x.n?.id || '') + i} className={`kind-${x.kind}`}>
+              {shown.slice(0, more ? 300 : 12).map((x, i) => (
+                <li key={x.kind + x.c.id + (x.n?.id || '') + x.when + i} className={`kind-${x.kind}${x.tone ? ` tone-${x.tone}` : ''}`}>
                   <span className="k-icon" aria-hidden="true">{KIND_ICON[x.kind]}</span>
                   <span className="k-text"><button type="button" className="linkish" onClick={() => setOpenId(x.c.id)}>{x.c.name}</button> – {x.text}</span>
                   <span className="k-act">
@@ -210,6 +284,7 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
                 </li>
               ))}
             </ul>
+            {shown.length > 12 && !more && <button type="button" className="crm-more" onClick={() => setMore(true)}>இன்னும் {shown.length - 12} பேர் காட்டு</button>}
           </div>
         )}
 

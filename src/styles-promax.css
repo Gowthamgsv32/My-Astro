@@ -453,3 +453,15 @@ html[data-theme=dark] .ml-card textarea{background:#15122a;color:#eee;border-col
 .ml-legend i.good{background:#dcfce7}.ml-legend i.warn{background:#fef3c7}.ml-legend i.bad{background:#fee2e2}
 .ml h3 .page{white-space:normal;overflow-wrap:anywhere}
 html[data-theme=dark] .ml-legend{color:#b3add6}
+/* வாடிக்கையாளர் அலர்ட் */
+.crm-today h3 small{font-weight:500;color:#7a6a2a;font-size:12.5px}
+.crm-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.crm-kinds button{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid #e7d28f;background:#fff;color:#5b4a12;cursor:pointer}
+.crm-kinds button b{margin-left:2px;color:#b45309}
+.crm-kinds button.on{background:#5b21b6;border-color:#5b21b6;color:#fff}.crm-kinds button.on b{color:#fde68a}
+.crm-today li.kind-dasa{border-left:4px solid #7c3aed}.crm-today li.kind-saturn.tone-warn{border-left:4px solid #f59e0b}.crm-today li.kind-saturn.tone-good{border-left:4px solid #10b981}
+.crm-today li.kind-star{border-left:4px solid #eab308}.crm-today li.kind-follow{border-left:4px solid #2563eb}
+.crm-more{margin-top:8px;width:100%;font-size:13px}
+html[data-theme=dark] .crm-today h3 small{color:#d6c27a}
+html[data-theme=dark] .crm-kinds button{background:#120f24;border-color:#836c2c;color:#f3e3a6}
+html[data-theme=dark] .crm-kinds button.on{background:#6d28d9;border-color:#6d28d9;color:#fff}
