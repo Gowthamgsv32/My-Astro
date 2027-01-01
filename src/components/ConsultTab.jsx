@@ -13,6 +13,8 @@ import { birthDateTime, DateSelects, PlaceField, placeFromItem, TimeSelects } fr
 import { ocrImage } from './PhotoImport.jsx'
 import { jupiterMonths } from './ProblemSolverSection.jsx'
 import SouthIndianChart from './SouthIndianChart.jsx'
+import ConsultSession from './ConsultSession.jsx'
+import MicButton from './MicButton.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const MARITAL_TA = { single: 'திருமணம் ஆகவில்லை', married: 'திருமணம் ஆனவர்', separated: 'பிரிந்து வாழ்பவர்', widowed: 'துணையை இழந்தவர்' }
@@ -127,6 +129,7 @@ export default function ConsultTab({ hidden, form, setForm, chart, busy, onGener
 
   return (
     <section id="consult" className={`tab consult${hidden ? ' hidden' : ''}`}>
+      <ConsultSession name={form.name.trim() || chart?.name || ''} chart={chart} history={history} notify={notify} />
       <div className="birth-card consult-card">
         <h2 className="birth-title"><span aria-hidden="true">💬</span> ஆன்லைன் ஆலோசனை <small>AstroTalk / Astrolocal</small></h2>
         <p className="birth-sub">① வாடிக்கையாளர் விவரத்தின் screenshot-ஐக் கொடுக்கவும் (அல்லது Ctrl+V) – ஜாதகம் தானாகக் கணிக்கப்படும். ② அவர் கேட்ட கேள்வியை paste செய்தால் பதில் தயார். படம் இந்தச் சாதனத்திலேயே படிக்கப்படுகிறது; வெளியே அனுப்பப்படுவதில்லை.</p>
@@ -181,7 +184,7 @@ export default function ConsultTab({ hidden, form, setForm, chart, busy, onGener
       )}
 
       <div className="birth-card consult-card">
-        <h2 className="birth-title"><span aria-hidden="true">❓</span> வாடிக்கையாளர் கேள்வி</h2>
+        <h2 className="birth-title"><span aria-hidden="true">❓</span> வாடிக்கையாளர் கேள்வி <MicButton onText={(t) => setQuestion((q) => (q.trim() ? `${q.trim()} ${t}` : t))} notify={notify} label="கேள்வியைக் குரலில் சொல்லுங்கள்" /></h2>
         <textarea className="consult-q" rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="கேள்வியை இங்கே paste செய்யவும் – எ.கா. “When will I get married?”, “Job change eppo?”, “வெளிநாடு போக வாய்ப்பு உண்டா?”" />
         {chart ? (
           <>

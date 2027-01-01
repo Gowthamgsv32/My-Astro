@@ -465,3 +465,35 @@ html[data-theme=dark] .ml-legend{color:#b3add6}
 html[data-theme=dark] .crm-today h3 small{color:#d6c27a}
 html[data-theme=dark] .crm-kinds button{background:#120f24;border-color:#836c2c;color:#f3e3a6}
 html[data-theme=dark] .crm-kinds button.on{background:#6d28d9;border-color:#6d28d9;color:#fff}
+/* ⏱️ ஆலோசனை நேரம் */
+.cs-bar{position:sticky;top:64px;z-index:20;margin:0 auto 14px;max-width:980px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid #ddd6fe;box-shadow:0 6px 20px #2a1f6a1f}
+.cs-bar.run{border-color:#16a34a;box-shadow:0 6px 20px #16a34a2e}.cs-bar.near{border-color:#f59e0b;background:#fffbeb}.cs-bar.over{border-color:#dc2626;background:#fef2f2}
+.cs-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cs-clock{font:800 22px/1 ui-monospace,Menlo,monospace;color:#2a1f6a;min-width:92px}.cs-bar.over .cs-clock{color:#b91c1c}.cs-bar.near .cs-clock{color:#b45309}
+.cs-earn{font-weight:800;color:#15803d;font-size:17px}
+.cs-btns{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}.cs-btns button{padding:6px 12px;font-size:13.5px}
+.cs-body{display:grid;gap:8px;margin-top:10px}
+.cs-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13.5px}.cs-set label{display:flex;gap:6px;align-items:center}
+.cs-set input{width:80px;padding:5px 8px}.cs-set select{padding:5px 6px}
+.cs-today{margin-left:auto;font-size:12.5px;padding:3px 10px;border-radius:999px;background:#ecfdf5;color:#166534}
+.cs-body textarea{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;font:inherit;font-size:14px}
+.cs-sum{background:#faf9ff;color:#333}
+.cs-act{display:flex;gap:8px}.cs-act .wa{background:#1fa855;color:#fff;border-color:#1fa855;text-decoration:none}
+@media (max-width:600px){.cs-bar{top:58px}.cs-btns{margin-left:0;width:100%}.cs-btns .primary{flex:1}}
+html[data-theme=dark] .cs-bar{background:#1c1830;border-color:#2e2850;box-shadow:none}
+html[data-theme=dark] .cs-bar.near{background:#2e2110;border-color:#b45309}html[data-theme=dark] .cs-bar.over{background:#3a1414;border-color:#dc2626}
+html[data-theme=dark] .cs-clock{color:#e9e4ff}html[data-theme=dark] .cs-earn{color:#86efac}
+html[data-theme=dark] .cs-today{background:#0f2a22;color:#86efac}
+html[data-theme=dark] .cs-body textarea{background:#15122a;color:#eee;border-color:#2e2850}
+/* 🎤 */
+.qb-find{display:flex;gap:8px;align-items:center}.qb-find .qb-search{flex:1;min-width:0}
+.mic-btn{flex:none;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;line-height:1;display:inline-grid;place-items:center;background:#f5f3ff;border:1px solid #c4b5fd;cursor:pointer;vertical-align:middle}
+.birth-title .mic-btn{width:36px;height:36px;font-size:17px;margin-left:auto}
+.mic-btn.on{background:#fee2e2;border-color:#ef4444;animation:micpulse 1.2s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 #ef444466}70%{box-shadow:0 0 0 12px #ef444400}100%{box-shadow:0 0 0 0 #ef444400}}
+@media (prefers-reduced-motion:reduce){.mic-btn.on{animation:none}}
+html[data-theme=dark] .mic-btn{background:#25204a;border-color:#4c3f8f}html[data-theme=dark] .mic-btn.on{background:#3a1414;border-color:#ef4444}
+.crm-backup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding:12px 14px;border-radius:14px;background:#f4f4f8;font-size:14px}
+.crm-backup>span{flex:1 1 240px;display:grid;gap:3px}.crm-backup small{color:#6b6b80;font-size:12.5px}
+.crm-backup.due{background:#fff7ed;border:1px solid #fdba74}
+html[data-theme=dark] .crm-backup{background:#221d3d}html[data-theme=dark] .crm-backup.due{background:#2e2110;border-color:#b45309}html[data-theme=dark] .crm-backup small{color:#b3add6}

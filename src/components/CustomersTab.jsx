@@ -3,7 +3,7 @@ import { nakshatras, signIngresses, sunriseDays } from '../lib/astro.js'
 import { nakName, signName } from '../lib/i18n.js'
 import { PROBLEMS } from '../lib/problemSolver.js'
 import { PN } from '../lib/quickReading.js'
-import { uid } from '../lib/storage.js'
+import { daysSinceBackup, uid } from '../lib/storage.js'
 import { customerMatches } from './GlobalSearch.jsx'
 import { DAY, daysToBirthday, isoDay, pendingNotes } from '../lib/customerDue.js'
 
@@ -240,7 +240,8 @@ function CustomerCard({ c, all, open, onToggle, onLoad, onDelete, onUpdate }) {
   )
 }
 
-export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUpdate }) {
+export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUpdate, onBackup }) {
+  const [bk, setBk] = useState(daysSinceBackup)
   const [q, setQ] = useState('')
   const [openId, setOpenId] = useState(null)
   const sky = useSky(!hidden && customers.some((c) => c.chart))
@@ -292,7 +293,10 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
         {list.length ? list.map((c) => (
           <CustomerCard key={c.id} c={c} all={customers} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)} onLoad={onLoad} onDelete={onDelete} onUpdate={onUpdate} />
         )) : <p className="muted">{customers.length ? 'பொருந்தும் வாடிக்கையாளர் இல்லை.' : 'இன்னும் வாடிக்கையாளர் இல்லை. ஜாதகம் கணித்து "Save" அல்லது "பிரச்சனை → தீர்வு" பகுதியில் "பதிவேட்டில் சேர்" அழுத்தினால் இங்கே வரும்.'}</p>}
-        <p className="q-tip">தரவு இந்த browser-இல் மட்டுமே சேமிக்கப்படுகிறது. வாரம் ஒருமுறை பக்க மெனுவில் உள்ள "⬇ Backup" எடுத்து வைக்கவும்.</p>
+        <div className={`crm-backup${customers.length && (bk == null || bk >= 7) ? ' due' : ''}`}>
+          <span>💾 {bk == null ? 'இதுவரை backup எடுக்கவில்லை' : bk === 0 ? 'இன்று backup எடுத்தாயிற்று ✓' : `கடைசி backup: ${bk} நாள் முன்`}<small>தரவு இந்த device-ல் மட்டுமே உள்ளது. வாரம் ஒருமுறை backup file-ஐ phone / Drive-ல் சேமித்து வையுங்கள் – phone மாறினாலும் "Restore" மூலம் திரும்பப் பெறலாம்.</small></span>
+          {onBackup && <button type="button" className={customers.length && (bk == null || bk >= 7) ? 'primary' : ''} onClick={() => { onBackup(); setBk(0) }}>⬇ Backup எடு</button>}
+        </div>
       </article>
     </section>
   )

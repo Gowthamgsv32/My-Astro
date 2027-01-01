@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { QB_COUNT, QB_GROUPS, QB_TONE, QB_TOPICS, answerText, answerTopic, planetTa, searchQuestions } from '../lib/questionBank.js'
+import { QB_COUNT, QB_GROUPS, QB_TONE, QB_TOPICS, answerText, answerTopic, looseQuestions, planetTa, searchQuestions } from '../lib/questionBank.js'
+import MicButton from './MicButton.jsx'
 import { goSection } from '../lib/nav.js'
 import { sectionsFor } from '../lib/sections.js'
 import { signName } from '../lib/i18n.js'
@@ -14,7 +15,9 @@ export default function QuestionBankSection({ chart, name, notify }) {
   const [pick, setPick] = useState(null) // { id, i }
   const secName = useMemo(() => Object.fromEntries(sectionsFor(chart).map((x) => [x[0], x[1][0]])), [chart])
   const term = q.trim()
-  const list = term ? searchQuestions(term) : QB_TOPICS.filter((t) => !group || t.group === group).flatMap((t) => t.qs.map((qq, i) => ({ topic: t, q: qq, i })))
+  const strict = term ? searchQuestions(term) : null
+  const loose = term && !strict.length
+  const list = term ? (strict.length ? strict : looseQuestions(term)) : QB_TOPICS.filter((t) => !group || t.group === group).flatMap((t) => t.qs.map((qq, i) => ({ topic: t, q: qq, i })))
   const topic = pick && QB_TOPICS.find((t) => t.id === pick.id)
   const ans = useMemo(() => (topic ? answerTopic(chart, topic) : null), [chart, topic])
   const question = topic?.qs[pick.i]
@@ -23,13 +26,22 @@ export default function QuestionBankSection({ chart, name, notify }) {
     setPick({ id: t.id, i })
     setTimeout(() => document.getElementById('qb-answer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
   }
+  const heard = (t) => {
+    setQ(t)
+    const best = searchQuestions(t)[0] || looseQuestions(t, 1)[0]
+    if (best) open(best.topic, best.i); else notify?.('பொருந்தும் கேள்வி இல்லை – வேறு வார்த்தையில் சொல்லுங்கள்', true)
+  }
   const copy = async () => { try { await navigator.clipboard.writeText(answerText(name, question, topic, ans)); notify?.('நகலெடுக்கப்பட்டது') } catch { notify?.('நகலெடுக்க முடியவில்லை', true) } }
 
   return (
     <section id="sec-qbank" className="result-block qb">
       <h2 className="result-title">❓ கேள்வி வங்கி</h2>
       <p className="hint">வாடிக்கையாளர் கேட்கும் {QB_COUNT} கேள்விகள், {QB_GROUPS.length} பிரிவுகளில். கேள்வியைத் தொட்டால் எந்த பாவம் / காரகன் பார்க்க வேண்டும், இந்த ஜாதகத்தில் அவை எப்படி இருக்கின்றன, எந்த தசா-புத்தியில் நடக்கும் என்று வரும்.</p>
-      <input type="search" className="qb-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="கேள்வியைத் தேடுங்கள்… (உதா: வீடு, வேலை மாற்றம், குழந்தை, கடன்)" aria-label="கேள்வியைத் தேடு" />
+      <div className="qb-find">
+        <input type="search" className="qb-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="கேள்வியைத் தேடுங்கள் அல்லது 🎤 சொல்லுங்கள்… (உதா: கல்யாணம் எப்போ?)" aria-label="கேள்வியைத் தேடு" />
+        <MicButton onText={heard} notify={notify} label="கேள்வியைக் குரலில் சொல்லுங்கள்" />
+      </div>
+      {loose && list.length > 0 && <p className="hint">“{term}” – நெருங்கிய கேள்விகள்:</p>}
       {!term && (
         <div className="qb-groups" role="tablist">
           <button type="button" className={!group ? 'on' : ''} onClick={() => setGroup('')}>எல்லாம்</button>

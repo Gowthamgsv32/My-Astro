@@ -336,9 +336,9 @@ export default function App() {
     try {
       const f = e.target.files[0]
       if (!f) return
-      const data = await readBackup(f)
+      const { restoreExtra, ...data } = await readBackup(f)
       if (!confirm('Current local data will be replaced. Continue?')) return
-      if (updateDb(() => data)) notify('Backup restored')
+      if (updateDb(() => data)) { restoreExtra(); notify('Backup restored') }
     } catch (err) {
       notify(err.message, true)
     } finally {
@@ -444,7 +444,7 @@ export default function App() {
         {seenTab.has('stock') && <StockTab hidden={tab !== 'stock'} chart={chart} />}
         {seenTab.has('rules') && <RulesTab hidden={tab !== 'rules'} rules={db.rules} onAdd={addRule} onDelete={remove('rules')} notify={notify} />}
         {seenTab.has('reports') && <ReportsTab hidden={tab !== 'reports'} reports={db.reports} onDelete={remove('reports')} />}
-        {seenTab.has('customers') && <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} onUpdate={updateCustomer} notify={notify} />}
+        {seenTab.has('customers') && <CustomersTab hidden={tab !== 'customers'} customers={db.customers} onLoad={loadCustomer} onDelete={remove('customers')} onUpdate={updateCustomer} notify={notify} onBackup={() => exportBackup(db)} />}
         {seenTab.has('knowledge') && <KnowledgeTabM hidden={tab !== 'knowledge'} library={library} reviewed={reviewed} rules={db.rules} onReview={setReviewId} />}
         </Suspense>
       </main>

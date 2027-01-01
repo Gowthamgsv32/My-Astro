@@ -353,3 +353,41 @@ export function answerText(name, q, t, a) {
   ].filter(Boolean).join('\n')
 }
 
+
+// Spoken / casual words → words the question bank uses (Tamil colloquial, Tanglish and English).
+const SAY = [
+  [/கல்யாண|கலியாண|marriage|married|wedding|kalyan|marri/g, 'திருமணம்'], [/பொண்டாட்டி|மனைவி|wife|husband|புருஷ|கணவர்|கணவன்/g, 'வாழ்க்கைத் துணை திருமணம்'],
+  [/job|வேல[ை]?|velai|office|ஆபீஸ்|promotion|ப்ரமோஷன்/g, 'வேலை'], [/business|பிசினஸ்|பிஸினஸ்|வியாபார|கடை|shop|தொழில்/g, 'தொழில் வியாபாரம்'],
+  [/money|பணம்|காசு|துட்டு|panam|cash|சம்பள|salary/g, 'பணம்'], [/loan|கடன்|debt|கடனா/g, 'கடன்'], [/case|கேஸ்|court|கோர்ட்|வழக்கு/g, 'வழக்கு'],
+  [/house|veedu|flat/g, 'வீடு'], [/plot|land|இடம் வாங்க/g, 'நிலம்'], [/car|bike|வண்டி|வாகன|கார்/g, 'வாகனம்'],
+  [/baby|child|குழந்தை|kuzhandhai|பிள்ளை|pregnan|கர்ப்ப/g, 'குழந்தை'], [/health|உடம்பு|உடல்|hospital|நோய்|sick|operation|ஆபரேஷன்/g, 'ஆரோக்கியம் நோய்'],
+  [/abroad|foreign|வெளிநாடு|visa|விசா|overseas|us |usa|dubai|துபாய்|singapore|uk /g, 'வெளிநாடு'], [/study|padip|படிப்பு|படிக்க|exam|பரீட்சை|தேர்வு|college|degree/g, 'கல்வி படிப்பு'],
+  [/love|காதல்|lover|girlfriend|boyfriend|லவ்/g, 'காதல்'], [/govt|government|அரசு வேலை|அரசாங்க/g, 'அரசு'], [/transfer|ட்ரான்ஸ்பர்|இடமாற்ற/g, 'இடமாற்றம்'],
+  [/father|அப்பா|தந்தை|appa/g, 'தந்தை'], [/mother|அம்மா|தாய்|amma/g, 'தாய்'], [/brother|sister|அண்ணன்|தம்பி|அக்கா|தங்கை/g, 'சகோதர'],
+  [/profit|லாபம்|லாபமா/g, 'லாபம்'], [/share|stock|trading|பங்கு/g, 'பங்கு சந்தை'], [/எப்போ|எப்ப|eppo|when/g, 'எப்போது'], [/change|மாற்ற|maatha|maara/g, 'மாற'],
+]
+const STOP = new Set(['எனக்கு', 'என்', 'எனது', 'நான்', 'ஒரு', 'இருக்கு', 'இருக்கா', 'உண்டா', 'வருமா', 'நடக்குமா', 'கிடைக்குமா', 'பற்றி', 'சொல்லுங்க', 'சொல்லுங்கள்', 'சார்', 'ஐயா', 'அம்மா?', 'will', 'i', 'my', 'get', 'the', 'is', 'a', 'me', 'sir'])
+
+/**
+ * Loose search for a spoken or casual sentence: maps colloquial words, then scores each question by
+ * how many words (their first 3 letters for Tamil stems) it shares. → best [{ topic, q, i, score }].
+ */
+export function looseQuestions(text, max = 8) {
+  let s = ` ${text.toLowerCase()} `
+  for (const [re, to] of SAY) s = s.replace(re, ` ${to} `)
+  const words = [...new Set(s.split(/[\s,.?!।]+/).filter((w) => w.length > 1 && !STOP.has(w)))]
+  if (!words.length) return []
+  const stem = (w) => (/[\u0B80-\u0BFF]/.test(w) ? [...w].slice(0, Math.min(4, Math.max(3, [...w].length - 1))).join('') : w)
+  const out = []
+  for (const t of QB_TOPICS) {
+    const group = QB_GROUPS.find((g) => g[0] === t.group)?.[1] || ''
+    t.qs.forEach((q, i) => {
+      const ql = q.toLowerCase()
+      const hay = `${ql} ${t.look} ${group}`.toLowerCase()
+      let score = 0
+      for (const w of words) { const k = stem(w); if (ql.includes(k)) score += 3; else if (hay.includes(k)) score += 1 }
+      if (score) out.push({ topic: t, q, i, score: score + (i === 0 ? 0.5 : 0) - (t.hidden ? 0.3 : 0) })
+    })
+  }
+  return out.sort((a, b) => b.score - a.score || a.q.length - b.q.length).slice(0, max)
+}
