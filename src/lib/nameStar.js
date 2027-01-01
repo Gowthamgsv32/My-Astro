@@ -92,3 +92,67 @@ export function nameFits(name, nak, pada) {
   if (key(firstSyllable(PADA_LETTERS[nak][pada])) === k) return 'pada'
   return PADA_LETTERS[nak].some((l) => key(firstSyllable(l)) === k) ? 'star' : 'none'
 }
+
+// English spelling → Tamil first letter(s). English letters hide Tamil distinctions (S = ஸ or ச,
+// T = ட or த, N = ந or ண), so a name may give two or three candidate letters.
+const EN_CONS = [
+  ['chh', ['ச']], ['ch', ['ச']], ['sh', ['ஷ', 'ச']], ['kh', ['க']], ['gh', ['க']], ['th', ['த']], ['dh', ['த']],
+  ['ph', ['ப']], ['bh', ['ப']], ['jh', ['ஜ']], ['gn', ['ஞ']], ['ny', ['ஞ']],
+  ['k', ['க']], ['q', ['க']], ['g', ['க']], ['c', ['க']], ['j', ['ஜ']], ['z', ['ஜ']], ['s', ['ஸ', 'ச']], ['t', ['ட', 'த']], ['d', ['ட', 'த']],
+  ['n', ['ந', 'ண']], ['p', ['ப']], ['f', ['ப']], ['b', ['ப']], ['m', ['ம']], ['y', ['ய']], ['r', ['ர']], ['l', ['ல']], ['v', ['வ']], ['w', ['வ']], ['h', ['ஹ']],
+]
+const EN_VOW = [['aa', 'a'], ['ai', 'e'], ['ay', 'e'], ['au', 'o'], ['ow', 'o'], ['ee', 'i'], ['ea', 'i'], ['oo', 'u'], ['ou', 'u'], ['a', 'a'], ['i', 'i'], ['y', 'i'], ['u', 'u'], ['e', 'e'], ['o', 'o']]
+const V_LETTER = { a: 'அ', i: 'இ', u: 'உ', e: 'ஏ', o: 'ஓ' }
+const V_SIGN = { a: '', i: 'ி', u: 'ு', e: 'ே', o: 'ோ' }
+
+/** Tamil letters an English-spelt name may start with: 'Suresh' → ['ஸு', 'சு']. */
+export function englishStarts(name) {
+  let s = (name || '').toLowerCase().replace(/^\s*(sri|shri|shree|sree)\s+/, '').replace(/[^a-z]/g, '')
+  if (!s) return []
+  // a 'c' before e / i sounds like s / ch
+  let cons = null
+  for (const [k, v] of EN_CONS) if (s.startsWith(k)) { cons = k === 'c' && /^c[eiy]/.test(s) ? ['ச', 'ஸ'] : v; s = s.slice(k.length); break }
+  // a second consonant (Krishna, Pradeep, Shreya): the vowel after the cluster
+  if (cons) s = s.replace(/^[rlyvw](?=[aeiouy])/, '')
+  let vow = 'a'
+  for (const [k, v] of EN_VOW) if (s.startsWith(k)) { vow = v; break }
+  return cons ? cons.map((c) => c + V_SIGN[vow]) : [V_LETTER[vow]]
+}
+
+const STAR_LORD = ['Ketu', 'Venus', 'Sun', 'Moon', 'Mars', 'Rahu', 'Jupiter', 'Saturn', 'Mercury']
+const SIGN_LORD = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter']
+export const padaRasi = (nak, pada) => Math.floor((nak * 4 + pada) / 9)
+
+/**
+ * பெயர் நட்சத்திரம் for a name in Tamil or English:
+ * { english, letters (Tamil first letters tried), exact, padas: [{ nak, pada, letter, rasi, starLord, rasiLord }] }.
+ */
+export function nameReading(name) {
+  const text = (name || '').trim()
+  const english = /^[\sA-Za-z.'-]+$/.test(text) && /[A-Za-z]/.test(text)
+  const letters = english ? englishStarts(text) : (firstSyllable(text) ? [text] : [])
+  const seen = new Set(), padas = []
+  let exact = false
+  for (const l of letters) {
+    const r = starsForName(l)
+    if (r.exact.length) exact = true
+    for (const p of r.exact.length ? r.exact : r.near) {
+      const k = p.nak * 4 + p.pada
+      if (seen.has(k)) continue
+      seen.add(k)
+      const rasi = padaRasi(p.nak, p.pada)
+      padas.push({ nak: p.nak, pada: p.pada, letter: p.letter, rasi, starLord: STAR_LORD[p.nak % 9], rasiLord: SIGN_LORD[rasi], exact: r.exact.length > 0 })
+    }
+  }
+  if (exact) for (let i = padas.length - 1; i >= 0; i--) if (!padas[i].exact) padas.splice(i, 1)
+  padas.sort((a, b) => a.nak * 4 + a.pada - (b.nak * 4 + b.pada))
+  const syl = !english && firstSyllable(text)
+  return { english, letters: english ? letters : syl ? [syl.c ? syl.c + V_SIGN[syl.v] : V_LETTER[syl.v]] : [], exact, padas }
+}
+
+export const TARA_FULL = ['ஜன்ம தாரை', 'சம்பத்து தாரை', 'விபத்து தாரை', 'க்ஷேம தாரை', 'பிரத்யக் தாரை', 'சாதக தாரை', 'வதை தாரை', 'மைத்ர தாரை', 'பரம மைத்ர தாரை']
+/** Tara from the birth star to the name star: { n 1–9, name, tone }. */
+export function nameTara(birthNak, nameNak) {
+  const n = (((nameNak - birthNak + 27) % 27) % 9) + 1
+  return { n, name: TARA_FULL[n - 1], tone: [2, 4, 6, 8, 9].includes(n) ? 'good' : n === 1 ? 'mid' : 'warn' }
+}

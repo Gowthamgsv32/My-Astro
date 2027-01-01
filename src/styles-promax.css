@@ -191,3 +191,18 @@ html[data-theme=dark] .avt{background:#1b1a33;border-color:#34325a}
 html[data-theme=dark] .avt-row,html[data-theme=dark] .avt-chip{background:#25243f;border-color:#45427a}
 html[data-theme=dark] .avt-chip.t-good{background:#1d4a2e}html[data-theme=dark] .avt-chip.t-warn{background:#55380f}
 html[data-theme=dark] .avt-parts li.good{color:#7fd69c}html[data-theme=dark] .avt-parts li.warn{color:#f0b35c}
+
+/* name → star */
+.nsr-card{margin-top:16px}
+.nsr-card select{width:100%}
+.nsr-letter{margin:12px 0 6px}
+.nsr-letter b{font-size:20px;color:var(--accent,#5b3fd6)}
+.nsr-row{margin:8px 0;padding:10px 12px;border-radius:12px;border-left:5px solid #9a97b5;background:#faf9ff;line-height:1.7}
+.nsr-row.t-good{border-color:#2f9a55;background:#effaf2}.nsr-row.t-warn{border-color:#e08a1e;background:#fff6ec}
+.nsr-tara{font-size:14px}
+.nsr-num{margin:10px 0;padding:10px 12px;border-radius:12px;background:#f4f1ff}
+.nsr-num p{margin:6px 0 0;font-size:14px}
+html[data-theme=dark] .nsr-row{background:#25243f}
+html[data-theme=dark] .nsr-row.t-good{background:#1d3a2a}html[data-theme=dark] .nsr-row.t-warn{background:#44300f}
+html[data-theme=dark] .nsr-num{background:#25243f}
+html[data-theme=dark] .nsr-letter b{color:#c9b8ff}

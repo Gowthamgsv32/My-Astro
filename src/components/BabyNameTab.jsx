@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { calculateChart, names, nakshatras, signs } from '../lib/astro.js'
 import { PADA_LETTERS, letterForms, nameFits } from '../lib/nameStar.js'
+import NameStarCard from './NameStarCard.jsx'
 import { ClearableInput, DateSelects, PlaceField, TimeSelects, birthDateTime, formFieldsFrom, placeFromItem } from './fields.jsx'
 
 // குழந்தை பெயர் எழுத்து: birth details → நட்சத்திரம் பாதம் → the letters a name should start with,
@@ -103,6 +104,8 @@ export default function BabyNameTab({ hidden, customers, mainForm, notify }) {
           <button type="button" className="generate" onClick={run} disabled={busy}>{busy ? 'கணக்கிடுகிறது…' : 'பெயர் எழுத்து காண்க'}</button>
         </div>
       </div>
+
+      <NameStarCard notify={notify} />
 
       {res && (
         <article id="baby-result" className="result-card baby-result">
