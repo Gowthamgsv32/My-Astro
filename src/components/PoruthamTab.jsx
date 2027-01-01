@@ -5,6 +5,7 @@ import { computeDoshas } from '../lib/dosha.js'
 import { AVERAGE, BAD, GOOD, computePorutham, rasiOf } from '../lib/porutham.js'
 import { KOOTA, VASHYA_TA, YONI_TA as AK_YONI, ashtakoota } from '../lib/ashtakoota.js'
 import { starsForName } from '../lib/nameStar.js'
+import ManyMatch from './ManyMatch.jsx'
 import { NADI_MARRIAGE_NOTE, nadiPairRules, nadiStarRules } from '../lib/nadiMarriage.js'
 import { ClearableInput, DateSelects, PlaceField, TimeSelects, birthDateTime, formFieldsFrom, placeFromItem } from './fields.jsx'
 
@@ -277,6 +278,7 @@ export default function PoruthamTab({ hidden, customers, notify }) {
       <div className="generate-row">
         <button type="button" className="generate" onClick={run} disabled={busy}>{busy ? 'கணக்கிடுகிறது…' : 'பொருத்தம் பார்க்கவும்'}</button>
       </div>
+      <ManyMatch customers={customers} />
 
       {result && (
         <article id="porutham-result" className="result-card">

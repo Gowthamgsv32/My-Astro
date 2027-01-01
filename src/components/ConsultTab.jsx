@@ -15,6 +15,7 @@ import { jupiterMonths } from './ProblemSolverSection.jsx'
 import SouthIndianChart from './SouthIndianChart.jsx'
 import ConsultSession from './ConsultSession.jsx'
 import MicButton from './MicButton.jsx'
+import ShareCard from './ShareCard.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const MARITAL_TA = { single: 'திருமணம் ஆகவில்லை', married: 'திருமணம் ஆனவர்', separated: 'பிரிந்து வாழ்பவர்', widowed: 'துணையை இழந்தவர்' }
@@ -178,6 +179,7 @@ export default function ConsultTab({ hidden, form, setForm, chart, busy, onGener
             {cp && <p>நடப்பு: <b>{names[cp.dasa]} தசை – {names[cp.bhukti]} புத்தி</b>{bEnd && <> ({ym(bEnd)} வரை)</>}</p>}
             {chart.birthPlace && <p className="hint">{chart.birthPlace} • {chart.birthTime}</p>}
             <p><button type="button" className="ghost" onClick={onOpenChart}>📜 முழு ஜாதகம் பார்</button></p>
+            <details className="scard-wrap"><summary>🖼️ WhatsApp ஜாதக அட்டை</summary><ShareCard chart={chart} name={name} notify={notify} /></details>
           </div>
           <div className="consult-chart"><SouthIndianChart chart={chart} kind="d1" /></div>
         </div>

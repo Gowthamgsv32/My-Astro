@@ -16,7 +16,7 @@ export function saveDb(db) {
 
 // Device-only extras that travel with the backup: "my life" chart, ticks and notes, consultation
 // log and rate, the saved place. (Reminder caches and UI settings are left out.)
-const EXTRA = /^astro\.(me[.\w-]*|sessions\.v1|session\.rate|todayLoc)$/
+const EXTRA = /^astro\.(me[.\w-]*|quiz\.v1|sessions\.v1|session\.rate|brand|todayLoc)$/
 export const BACKUP_AT = 'astro.lastBackup'
 
 export function exportBackup(db) {

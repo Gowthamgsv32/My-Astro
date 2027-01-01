@@ -4,6 +4,7 @@ import LifeClock from './LifeClock.jsx'
 import QuickDock from './QuickDock.jsx'
 import { goSection } from '../lib/nav.js'
 import ConsultMode from './ConsultMode.jsx'
+const ShareCard = lazy(() => import('./ShareCard.jsx'))
 import KeyDatesCard from './KeyDatesCard.jsx'
 import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -150,6 +151,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
         <QuickDock open={!!openSec} />
         <UsageGuide chart={chart} />
         <ConsultMode />
+        <details className="scard-wrap"><summary>🖼️ WhatsApp ஜாதக அட்டை <small>– வாடிக்கையாளருக்கு ஒரு படம்</small></summary><Suspense fallback={null}><ShareCard chart={chart} name={heroName} /></Suspense></details>
         <SpotlightCard chart={chart} lang={lang} customer={customer} onSpot={call.onSpot} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
         {chart.utc && chart.dasa && <KeyDatesCard chart={chart} />}
         {view === 'popup' && <SectionTiles chart={chart} lang={lang} onOpen={call.onOpen} />}

@@ -5,6 +5,7 @@ import { PROBLEMS } from '../lib/problemSolver.js'
 import { PN } from '../lib/quickReading.js'
 import { daysSinceBackup, uid } from '../lib/storage.js'
 import { customerMatches } from './GlobalSearch.jsx'
+import { currentPeriod } from '../lib/dasa.js'
 import { DAY, daysToBirthday, isoDay, pendingNotes } from '../lib/customerDue.js'
 
 // வாடிக்கையாளர் பதிவேடு: every customer with phone, family links and a timeline of consultations
@@ -103,6 +104,61 @@ export function agenda(customers, sky = {}) {
 }
 
 /** Count for the side-menu badge: due follow-ups and birthdays today. */
+
+const OUTCOME = [['yes', '✓ நடந்தது'], ['part', '≈ பாதி'], ['no', '✗ இல்லை']]
+const OSCORE = { yes: 1, part: 0.5, no: 0 }
+
+/**
+ * ✅ பலன் சரிபார்ப்பு: how often what was said came true, from the ✓ / ≈ / ✗ marks on consultation
+ * notes – overall, by subject, and by the dasa / bhukti lord running on the day of the consultation.
+ */
+export function predictionStats(customers) {
+  const rows = []
+  for (const c of customers) for (const n of c.notes || []) {
+    if (!n.outcome) continue
+    const cp = c.chart?.dasa ? currentPeriod(c.chart.dasa, new Date(`${n.date}T12:00:00`)) : null
+    const prob = PROBLEMS.find((p) => p.id === n.problem)
+    rows.push({ o: n.outcome, topic: prob ? `${prob.icon} ${prob.label}` : (n.label || 'பொது'), dasa: cp?.dasa, bhukti: cp?.bhukti })
+  }
+  const group = (key) => {
+    const m = new Map()
+    for (const r of rows) { const k = r[key]; if (!k) continue; const g = m.get(k) || { k, n: 0, s: 0 }; g.n++; g.s += OSCORE[r.o]; m.set(k, g) }
+    return [...m.values()].map((g) => ({ ...g, pct: Math.round((100 * g.s) / g.n) })).sort((a, b) => b.n - a.n || b.pct - a.pct)
+  }
+  const n = rows.length
+  const pct = n ? Math.round((100 * rows.reduce((a, r) => a + OSCORE[r.o], 0)) / n) : 0
+  const pending = customers.reduce((a, c) => a + (c.notes || []).filter((x) => !x.outcome && x.date <= isoDay(Date.now() - 30 * DAY)).length, 0)
+  return { n, pct, yes: rows.filter((r) => r.o === 'yes').length, part: rows.filter((r) => r.o === 'part').length, no: rows.filter((r) => r.o === 'no').length, byTopic: group('topic'), byDasa: group('dasa'), byBhukti: group('bhukti'), pending }
+}
+
+function StatRows({ rows, label }) {
+  if (!rows.length) return null
+  return (
+    <div className="ps-group"><h5>{label}</h5>
+      {rows.slice(0, 8).map((g) => (
+        <div key={g.k} className="ps-row"><span>{label.includes('நாதன்') ? PN[g.k] : g.k}</span><i><b className={g.pct >= 70 ? 'good' : g.pct >= 40 ? 'mid' : 'low'} style={{ width: `${g.pct}%` }} /></i><small>{g.pct}% · {g.n}</small></div>
+      ))}
+    </div>
+  )
+}
+
+function PredictionStats({ customers }) {
+  const st = useMemo(() => predictionStats(customers), [customers])
+  return (
+    <details className="ps">
+      <summary>✅ பலன் சரிபார்ப்பு {st.n ? <b>{st.pct}% சரி · {st.n} பதிவு</b> : <small>– இன்னும் குறிக்கவில்லை</small>}{st.pending > 0 && <small> · {st.pending} பழைய பதிவு குறிக்க வேண்டும்</small>}</summary>
+      {st.n ? (
+        <>
+          <p className="ps-sum"><span className="o-yes">✓ {st.yes} நடந்தது</span><span className="o-part">≈ {st.part} பாதி</span><span className="o-no">✗ {st.no} இல்லை</span></p>
+          <StatRows rows={st.byTopic} label="விஷயம் வாரியாக" />
+          <StatRows rows={st.byDasa} label="அன்றைய தசா நாதன்" />
+          <StatRows rows={st.byBhukti} label="அன்றைய புத்தி நாதன்" />
+          <p className="hint">எந்த விஷயத்தில், எந்த தசை-புத்தி காலத்தில் உங்கள் பலன் அதிகம் சரியாக வருகிறது என்று இது காட்டும். குறைவாக உள்ள இடங்களில் விதிகளை இன்னும் கவனமாகப் பாருங்கள்.</p>
+        </>
+      ) : <p className="hint">ஒவ்வொரு ஆலோசனைப் பதிவின் கீழும் “பலன் நடந்ததா? ✓ / ≈ / ✗” குறியுங்கள் (follow-up-ல் வாடிக்கையாளரிடம் கேட்டு). பிறகு உங்கள் பலன் எத்தனை சதவீதம் சரியாக வருகிறது என்று இங்கே தெரியும்.</p>}
+    </details>
+  )
+}
 
 const KIND_ICON = { follow: '📞', birthday: '🎂', dasa: '🌟', bhukti: '🔄', saturn: '🪐', star: '⭐' }
 const KIND_LABEL = [['all', 'எல்லாம்'], ['follow', '📞 Follow-up'], ['birthday', '🎂 பிறந்தநாள்'], ['star', '⭐ நட்சத்திர நாள்'], ['dasa', '🌟 தசை'], ['bhukti', '🔄 புத்தி'], ['saturn', '🪐 சனி']]
@@ -218,6 +274,12 @@ function CustomerCard({ c, all, open, onToggle, onLoad, onDelete, onUpdate }) {
                     {n.label && <b>{n.label}</b>}
                     {n.text && <p>{n.text}</p>}
                     {n.remedy && <p className="tl-remedy">🙏 {n.remedy}</p>}
+                    {n.date <= isoDay() && (
+                      <div className="tl-out" role="group" aria-label="பலன் நடந்ததா?">
+                        <span>பலன் நடந்ததா?</span>
+                        {OUTCOME.map(([k, l]) => <button key={k} type="button" className={n.outcome === k ? `on o-${k}` : ''} aria-pressed={n.outcome === k} onClick={() => up((x) => ({ ...x, notes: x.notes.map((y) => (y.id === n.id ? { ...y, outcome: y.outcome === k ? undefined : k } : y)) }))}>{l}</button>)}
+                      </div>
+                    )}
                     {n.followUp && (
                       <label className={`tl-follow${n.done ? ' done' : n.followUp <= isoDay() ? ' due' : ''}`}>
                         <input type="checkbox" checked={!!n.done} onChange={() => up((x) => ({ ...x, notes: x.notes.map((y) => (y.id === n.id ? { ...y, done: !y.done } : y)) }))} />
@@ -289,6 +351,7 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
           </div>
         )}
 
+        {customers.some((c) => c.notes?.length) && <PredictionStats customers={customers} />}
         <input className="crm-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 பெயர் / கைபேசி / நட்சத்திரம் / ராசி / ஆலோசனைக் குறிப்பு தேடு" aria-label="தேடு" />
         {list.length ? list.map((c) => (
           <CustomerCard key={c.id} c={c} all={customers} open={openId === c.id} onToggle={() => setOpenId(openId === c.id ? null : c.id)} onLoad={onLoad} onDelete={onDelete} onUpdate={onUpdate} />

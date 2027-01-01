@@ -5,6 +5,8 @@ import { addDays, dayLabel, loadReminders, todayYmd } from '../lib/reminders.js'
 import { ME_KEY, NOTES_KEY, WEEKDAY_TA, builtInBirth, lifePlan, loadDone, loadMe, saveDone, saveMe } from '../lib/myLife.js'
 import { nakName, signName } from '../lib/i18n.js'
 import { planetTa } from '../lib/questionBank.js'
+import LearnQuiz from './LearnQuiz.jsx'
+import IncomeCard from './IncomeCard.jsx'
 
 // 🙏 என் வாழ்க்கை – a tab just for the astrologer: their own chart (picked once, kept on this device)
 // turned into a plan – this week's days, a daily tick list with a streak, weekly worship for the
@@ -86,6 +88,8 @@ export default function MyLifeTab({ hidden, chart, customers, notify }) {
           </div>
           {!chart && !withChart.length && <p className="muted">முதலில் "ஜாதகம்" tab-ல் உங்கள் பிறப்பு விவரங்களைக் கொடுத்து ஜாதகம் உருவாக்குங்கள், பிறகு இங்கே வாருங்கள்.</p>}
         </div>
+        <LearnQuiz />
+        <IncomeCard customers={customers} />
       </section>
     )
   }
@@ -161,6 +165,9 @@ export default function MyLifeTab({ hidden, chart, customers, notify }) {
         <div className="ml-embed"><ParikaraPlanCard chart={mine} /></div>
         <div className="ml-embed"><StarGuideCard chart={mine} /></div>
       </Suspense>
+
+      <LearnQuiz />
+      <IncomeCard customers={customers} />
 
       <div className="ml-card">
         <h3>📝 என் இலக்குகள் & குறிப்புகள்</h3>
