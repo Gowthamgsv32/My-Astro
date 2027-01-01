@@ -16,6 +16,7 @@ import SouthIndianChart from './SouthIndianChart.jsx'
 import ConsultSession from './ConsultSession.jsx'
 import MicButton from './MicButton.jsx'
 import ShareCard from './ShareCard.jsx'
+import QuickReplies from './QuickReplies.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const MARITAL_TA = { single: 'திருமணம் ஆகவில்லை', married: 'திருமணம் ஆனவர்', separated: 'பிரிந்து வாழ்பவர்', widowed: 'துணையை இழந்தவர்' }
@@ -131,6 +132,7 @@ export default function ConsultTab({ hidden, form, setForm, chart, busy, onGener
   return (
     <section id="consult" className={`tab consult${hidden ? ' hidden' : ''}`}>
       <ConsultSession name={form.name.trim() || chart?.name || ''} chart={chart} history={history} notify={notify} />
+      <QuickReplies name={form.name.trim() || chart?.name || ''} notify={notify} />
       <div className="birth-card consult-card">
         <h2 className="birth-title"><span aria-hidden="true">💬</span> ஆன்லைன் ஆலோசனை <small>AstroTalk / Astrolocal</small></h2>
         <p className="birth-sub">① வாடிக்கையாளர் விவரத்தின் screenshot-ஐக் கொடுக்கவும் (அல்லது Ctrl+V) – ஜாதகம் தானாகக் கணிக்கப்படும். ② அவர் கேட்ட கேள்வியை paste செய்தால் பதில் தயார். படம் இந்தச் சாதனத்திலேயே படிக்கப்படுகிறது; வெளியே அனுப்பப்படுவதில்லை.</p>

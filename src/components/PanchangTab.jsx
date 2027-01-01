@@ -5,6 +5,7 @@ import MuhurthamFinder from './MuhurthamFinder.jsx'
 import { TodayTemples } from './TempleGuideSection.jsx'
 import DobStarCard from './DobStarCard.jsx'
 import VeeduAdaippuCard from './VeeduAdaippuCard.jsx'
+import WeeklyRasiCard from './WeeklyRasiCard.jsx'
 
 /** பஞ்சாங்கம் tab: today's panchangam, கௌரி நேரம், ஓரை and the முகூர்த்தம் finder, for one location. */
 export default function PanchangTab({ hidden, chart, lang = 'ta' }) {
@@ -23,6 +24,7 @@ export default function PanchangTab({ hidden, chart, lang = 'ta' }) {
         <HoraTable p={today.p} lang={lang} />
       </div>
       <MuhurthamFinder loc={today.loc} chart={chart} lang={lang} />
+      <WeeklyRasiCard loc={today.loc} />
     </section>
   )
 }
