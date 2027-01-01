@@ -29,10 +29,12 @@ const PanchaPakshiTab = lazy(() => import('./components/PanchaPakshiTab.jsx'))
 const JaiminiTab = lazy(() => import('./components/JaiminiTab.jsx'))
 const StockTab = lazy(() => import('./components/StockTab.jsx'))
 const ConsultTab = lazy(() => import('./components/ConsultTab.jsx'))
+const MyLifeTab = lazy(() => import('./components/MyLifeTab.jsx'))
 
 const VERSION = 'V2.84'
 const TABS = [
   ['chart', 'ஜாதகம்', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4'],
+  ['mylife', 'என் வாழ்க்கை', 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10zM12 7v6M9 10h6'],
   ['consult', 'ஆன்லைன் ஆலோசனை', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
   ['porutham', 'திருமணப் பொருத்தம்', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
   ['panchang', 'பஞ்சாங்கம் & முகூர்த்தம்', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M13 14h3M8 17h3'],
@@ -432,6 +434,7 @@ export default function App() {
           onGenerate={(f) => { setForm(f); generate(f) }} onAddNote={addNote} customer={currentId ? db.customers.find((c) => c.id === currentId) : null}
           onOpenChart={() => goTab('chart')}
         />}
+        {seenTab.has('mylife') && <MyLifeTab hidden={tab !== 'mylife'} chart={chart} customers={db.customers} notify={notify} />}
         {seenTab.has('panchang') && <PanchangTabM hidden={tab !== 'panchang'} chart={chart} lang={form.lang} />}
         {seenTab.has('porutham') && <PoruthamTabM hidden={tab !== 'porutham'} customers={db.customers} notify={notify} />}
         {seenTab.has('babyname') && <BabyNameTab hidden={tab !== 'babyname'} customers={db.customers} mainForm={form} notify={notify} />}
