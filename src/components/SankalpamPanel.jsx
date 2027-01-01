@@ -32,6 +32,7 @@ export default function SankalpamPanel({ item, onClose, notify }) {
         <>
           <details className="skp-pre"><summary>முன்பகுதி (ஆசமனம் … ஸம்வத்ஸராணாம் மத்யே)</summary><p>{PREFACE}</p></details>
           <p className="skp-text">{text}</p>
+          {k !== 'yama' && k !== 'bhishma' && <p className="skp-tip">🐟 அன்றைய தர்மம்: கோவில் குளம் / ஏரி மீன்களுக்குப் பொரி தூவலாம் – பித்ரு சாபம், பல ஜென்மப் பாவம் குறைய (சித்தர் பரிகாரம் S21).</p>}
           <div className="actions">
             <button type="button" onClick={copy}>📋 Copy</button>
             <button type="button" onClick={wa}>WhatsApp</button>

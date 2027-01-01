@@ -403,3 +403,5 @@ html[data-theme=dark] .rem-list li{border-color:#4a3a1a}
 @media print{.qdock{display:none!important}}
 body.consult .qdock{display:none!important}
 @media (max-width:760px){.qdock>button,html[data-theme=dark] .qdock>button{border:0;background:transparent;box-shadow:none;color:#e9e4ff;font-weight:600}.qdock>button:hover{background:#ffffff14}}
+.skp-tip{margin:6px 0;padding:8px 10px;border-radius:10px;background:#ecfeff;color:#155e75;font-size:13.5px;line-height:1.6}
+html[data-theme=dark] .skp-tip{background:#0e2a33;color:#a5f3fc}
