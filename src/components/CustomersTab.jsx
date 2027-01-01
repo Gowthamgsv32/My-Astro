@@ -9,6 +9,7 @@ import { currentPeriod } from '../lib/dasa.js'
 import { canvasCard, footer, wrapText } from '../lib/canvasCard.js'
 import ImageShare from './ImageShare.jsx'
 import Fold from './Fold.jsx'
+import { PLAN_DAYS, checkDays, dailyMsg, dueChecks, planActive, planDay, planEnd } from '../lib/remedyPlan.js'
 import { DAY, daysToBirthday, isoDay, pendingNotes } from '../lib/customerDue.js'
 
 // வாடிக்கையாளர் பதிவேடு: every customer with phone, family links and a timeline of consultations
@@ -63,6 +64,7 @@ export function agenda(customers, sky = {}) {
       text: `${n.label || 'ஆலோசனை'} – follow-up${n.followUp < today ? ` (${fmt(n.followUp)} முதல் நிலுவையில்)` : ''}${n.remedy ? ` · பரிகாரம்: ${n.remedy.slice(0, 60)}` : ''}`,
       msg: `வணக்கம் ${c.name}, ${fmt(n.date)} அன்று ${n.label ? n.label.replace(/^\S+\s/, '') : 'உங்கள் ஜாதகம்'} பற்றிப் பேசினோம்.${n.remedy ? ` சொன்ன பரிகாரம்: ${n.remedy}.` : ''} அதைச் செய்தீர்களா? இப்போது எப்படி இருக்கிறது? ஏதேனும் சந்தேகம் இருந்தால் தயங்காமல் கேளுங்கள். 🙏`,
     }))
+    for (const n of c.notes || []) dueChecks(c, n, today).forEach((x) => out.push({ kind: 'remedy', c, n, k: x.k, when: x.when, text: `🪔 ${x.text}`, msg: x.msg }))
     const bd = daysToBirthday(c.dob)
     if (bd !== null && bd <= 7) out.push({
       kind: 'birthday', c, when: isoDay(Date.now() + bd * DAY),
@@ -102,8 +104,8 @@ export function agenda(customers, sky = {}) {
       msg: `வணக்கம் ${c.name}, ${sd.date === today ? 'இன்று' : fmt(sd.date)} உங்கள் ஜென்ம நட்சத்திரம் (${nakshatras[st]}). அன்று கோவில் வழிபாடும் சிறு தர்மமும் (அன்னதானம் / பசு, காகம், மீன்களுக்கு உணவு) செய்தால் நல்லது. 🙏`,
     })
   }
-  const RANK = { follow: 0, birthday: 1, dasa: 2, saturn: 3, bhukti: 4, star: 5 }
-  return out.sort((a, b) => a.when.localeCompare(b.when) || RANK[a.kind] - RANK[b.kind]).sort((a, b) => (a.kind === 'follow' ? -1 : 0) - (b.kind === 'follow' ? -1 : 0))
+  const RANK = { follow: 0, remedy: 0.5, birthday: 1, dasa: 2, saturn: 3, bhukti: 4, star: 5 }
+  return out.sort((a, b) => a.when.localeCompare(b.when) || RANK[a.kind] - RANK[b.kind]).sort((a, b) => (['follow', 'remedy'].includes(a.kind) ? -1 : 0) - (['follow', 'remedy'].includes(b.kind) ? -1 : 0))
 }
 
 /** Count for the side-menu badge: due follow-ups and birthdays today. */
@@ -151,6 +153,72 @@ function drawAccuracy(st) {
   ctx.textAlign = 'center'; ctx.fillStyle = '#d8d0ff'; ctx.font = F(24, 500); ctx.fillText(`வாடிக்கையாளர் பின்னூட்டத்தின்படி · ${fmt(isoDay())} வரை`, W / 2, 955)
   footer(k)
   return k.c
+}
+
+function drawPlan(c, n) {
+  const p = n.plan
+  const k = canvasCard(1080, 1350)
+  const { ctx, F, W } = k
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a'; ctx.font = F(46, 800); ctx.fillText(`🪔 ${p.days} நாள் பரிகாரம்`, W / 2, 96)
+  ctx.fillStyle = '#fff'; ctx.font = F(40, 700); ctx.fillText(c.name || '', W / 2, 156)
+  ctx.fillStyle = '#e9e4ff'; ctx.font = F(28, 500); ctx.fillText(`${fmt(p.start)} முதல் ${fmt(planEnd(p))} வரை`, W / 2, 204)
+  ctx.fillStyle = '#ffffff1a'; ctx.beginPath(); ctx.roundRect(70, 240, W - 140, 300, 24); ctx.fill()
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = F(36, 600)
+  wrapText(ctx, n.remedy, 110, 310, W - 220, 52, 5)
+  // tick grid
+  const cols = p.days > 48 ? 10 : 8, rows = Math.ceil(p.days / cols), cell = Math.min(100, Math.floor((W - 160) / cols)), r = cell * 0.36
+  const x0 = (W - cols * cell) / 2, y0 = 590
+  const today = planDay(p)
+  ctx.textAlign = 'center'
+  for (let i = 0; i < p.days; i++) {
+    const cx = x0 + (i % cols) * cell + cell / 2, cy = y0 + Math.floor(i / cols) * cell * 0.9 + r
+    const done = i + 1 < today
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.fillStyle = done ? '#4ade80' : i + 1 === today ? '#fde68a' : '#ffffff22'; ctx.fill()
+    ctx.fillStyle = done || i + 1 === today ? '#1f1147' : '#e9e4ff'; ctx.font = F(Math.round(r * 0.8), 700); ctx.fillText(String(i + 1), cx, cy + r * 0.28)
+  }
+  const yEnd = y0 + rows * cell * 0.9 + 40
+  ctx.fillStyle = '#e9e4ff'; ctx.font = F(25, 500)
+  ;['தினமும் ஒரே நேரத்தில், மனமுவந்து செய்யுங்கள்.', 'ஒரு நாள் விட்டுப் போனால் கவலை வேண்டாம் – மறுநாள் தொடருங்கள்.', 'செய்த நாளைப் படத்தில் குறித்துக்கொள்ளுங்கள் 🙏'].forEach((t, i) => ctx.fillText(t, W / 2, Math.min(yEnd, 1150) + i * 42))
+  footer(k)
+  return k.c
+}
+
+function RemedyPlan({ c, n, setPlan }) {
+  const [days, setDays] = useState(48)
+  const p = n.plan
+  if (!p) return (
+    <div className="rp rp-new">
+      <select value={days} onChange={(e) => setDays(+e.target.value)} aria-label="எத்தனை நாள்">{PLAN_DAYS.map((d) => <option key={d} value={d}>{d} நாள்</option>)}</select>
+      <button type="button" onClick={() => setPlan({ start: isoDay(), days, checks: {} })}>🪔 பரிகாரக் கண்காணிப்பு தொடங்கு</button>
+    </div>
+  )
+  const d = planDay(p), live = planActive(p), over = d > p.days
+  return (
+    <div className={`rp${over ? ' over' : ''}`}>
+      <div className="rp-top"><b>🪔 {over ? `${p.days} நாள் பரிகாரம் நிறைவு` : d < 1 ? `${fmt(p.start)} அன்று தொடக்கம்` : `நாள் ${d}/${p.days}`}</b><small>{fmt(p.start)} → {fmt(planEnd(p))}</small></div>
+      <i className="rp-bar"><em style={{ width: `${Math.min(100, Math.max(0, (100 * d) / p.days))}%` }} />{checkDays(p).map((k) => <span key={k} className={p.checks?.[k] ? 'ok' : ''} style={{ left: `${(100 * k) / p.days}%` }} title={`நாள் ${k} – ${p.checks?.[k] ? 'கேட்டாயிற்று' : 'கேட்க வேண்டும்'}`} />)}</i>
+      <div className="rp-act">
+        {live && <a className="button wa" href={wa(c.phone, dailyMsg(c, n))} target="_blank" rel="noreferrer">இன்றைய நினைவூட்டல்</a>}
+        <Fold className="rp-card" summary="📤 பரிகார அட்டை"><ImageShare make={() => drawPlan(c, n)} filename={`parikaram-${p.start}.png`} label="🪔 அட்டை உருவாக்கு" /></Fold>
+        <button type="button" className="ghost" onClick={() => confirm('பரிகாரக் கண்காணிப்பை நிறுத்தவா?') && setPlan(undefined)}>நிறுத்து</button>
+      </div>
+    </div>
+  )
+}
+
+// Today's reminder lines for every running plan – one tap each on WhatsApp.
+function ActivePlans({ customers }) {
+  const list = customers.flatMap((c) => (c.notes || []).filter((n) => n.remedy && planActive(n.plan)).map((n) => ({ c, n })))
+  if (!list.length) return null
+  return (
+    <details className="rp-all">
+      <summary>🪔 நடப்புப் பரிகாரங்கள் <b>{list.length}</b> <small>– இன்றைய நினைவூட்டல் அனுப்ப</small></summary>
+      <ul>{list.map(({ c, n }) => (
+        <li key={n.id}><span><b>{c.name}</b> · நாள் {planDay(n.plan)}/{n.plan.days}<small>{n.remedy}</small></span><a className="button wa" href={wa(c.phone, dailyMsg(c, n))} target="_blank" rel="noreferrer">WhatsApp</a></li>
+      ))}</ul>
+    </details>
+  )
 }
 
 const OUTCOME = [['yes', '✓ நடந்தது'], ['part', '≈ பாதி'], ['no', '✗ இல்லை']]
@@ -209,8 +277,8 @@ function PredictionStats({ customers }) {
   )
 }
 
-const KIND_ICON = { follow: '📞', birthday: '🎂', dasa: '🌟', bhukti: '🔄', saturn: '🪐', star: '⭐' }
-const KIND_LABEL = [['all', 'எல்லாம்'], ['follow', '📞 Follow-up'], ['birthday', '🎂 பிறந்தநாள்'], ['star', '⭐ நட்சத்திர நாள்'], ['dasa', '🌟 தசை'], ['bhukti', '🔄 புத்தி'], ['saturn', '🪐 சனி']]
+const KIND_ICON = { remedy: '🪔', follow: '📞', birthday: '🎂', dasa: '🌟', bhukti: '🔄', saturn: '🪐', star: '⭐' }
+const KIND_LABEL = [['all', 'எல்லாம்'], ['follow', '📞 Follow-up'], ['remedy', '🪔 பரிகாரம்'], ['birthday', '🎂 பிறந்தநாள்'], ['star', '⭐ நட்சத்திர நாள்'], ['dasa', '🌟 தசை'], ['bhukti', '🔄 புத்தி'], ['saturn', '🪐 சனி']]
 
 /** Saturn sign changes in the next 6 months and the sunrise stars of the next 7 days (Chennai), once per session. */
 let skyCache = null
@@ -323,6 +391,7 @@ function CustomerCard({ c, all, open, onToggle, onLoad, onDelete, onUpdate }) {
                     {n.label && <b>{n.label}</b>}
                     {n.text && <p>{n.text}</p>}
                     {n.remedy && <p className="tl-remedy">🙏 {n.remedy}</p>}
+                    {n.remedy && <RemedyPlan c={c} n={n} setPlan={(plan) => up((x) => ({ ...x, notes: x.notes.map((y) => (y.id === n.id ? { ...y, plan } : y)) }))} />}
                     {n.date <= isoDay() && (
                       <div className="tl-out" role="group" aria-label="பலன் நடந்ததா?">
                         <span>பலன் நடந்ததா?</span>
@@ -393,6 +462,7 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
                   <span className="k-act">
                     <a className="button wa" href={wa(x.c.phone, x.msg)} target="_blank" rel="noreferrer">{x.c.phone ? 'WhatsApp' : 'செய்தி'}</a>
                     {x.kind === 'follow' && <button type="button" onClick={() => onUpdate(x.c.id, (c) => ({ ...c, notes: c.notes.map((y) => (y.id === x.n.id ? { ...y, done: true } : y)) }))}>✓ முடிந்தது</button>}
+                    {x.kind === 'remedy' && <button type="button" onClick={() => onUpdate(x.c.id, (c) => ({ ...c, notes: c.notes.map((y) => (y.id === x.n.id ? { ...y, plan: { ...y.plan, checks: { ...y.plan.checks, [x.k]: isoDay() } } } : y)) }))}>✓ கேட்டாயிற்று</button>}
                   </span>
                 </li>
               ))}
@@ -401,6 +471,7 @@ export default function CustomersTab({ hidden, customers, onLoad, onDelete, onUp
           </div>
         )}
 
+        <ActivePlans customers={customers} />
         {customers.some((c) => c.notes?.length) && <PredictionStats customers={customers} />}
         <input className="crm-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 பெயர் / கைபேசி / நட்சத்திரம் / ராசி / ஆலோசனைக் குறிப்பு தேடு" aria-label="தேடு" />
         {list.length ? list.map((c) => (
