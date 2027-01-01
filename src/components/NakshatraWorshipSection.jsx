@@ -3,6 +3,7 @@ import { panchangNow, panchangOnDate } from '../lib/astro.js'
 import { nakName, planetName, signName } from '../lib/i18n.js'
 import { RxAdd, fromTara } from './RxSection.jsx'
 import StarPadaCard from './StarPadaCard.jsx'
+import StarGuideCard from './StarGuideCard.jsx'
 import { JSD, JSD_SOURCE } from '../lib/janmaStarDosha.js'
 import { BHAIRAVA_DAYS, BHAIRAVA_NOTES, SC_NAME, starBhairava, starCareer } from '../lib/starCareer.js'
 import { NAK_INFO, NW_SOURCE, TARA_NAMES, UTHIRAM_EXTRA, friendlyStars, loadTaraTexts, taraLabel, taraOf } from '../lib/nakshatraWorship.js'
@@ -76,6 +77,7 @@ export default function NakshatraWorshipSection({ chart }) {
       </div>
 
       <StarPadaCard chart={chart} />
+      <StarGuideCard chart={chart} />
 
       {(() => {
         const sc = starCareer(birth)
