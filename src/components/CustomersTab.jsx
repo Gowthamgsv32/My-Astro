@@ -6,6 +6,9 @@ import { PN } from '../lib/quickReading.js'
 import { daysSinceBackup, uid } from '../lib/storage.js'
 import { customerMatches } from './GlobalSearch.jsx'
 import { currentPeriod } from '../lib/dasa.js'
+import { canvasCard, footer, wrapText } from '../lib/canvasCard.js'
+import ImageShare from './ImageShare.jsx'
+import Fold from './Fold.jsx'
 import { DAY, daysToBirthday, isoDay, pendingNotes } from '../lib/customerDue.js'
 
 // வாடிக்கையாளர் பதிவேடு: every customer with phone, family links and a timeline of consultations
@@ -105,6 +108,51 @@ export function agenda(customers, sky = {}) {
 
 /** Count for the side-menu badge: due follow-ups and birthdays today. */
 
+// 📜 பலன் பதிவு அட்டை: what was predicted, on which date, with a short code (from the note id) so the
+// same card can be shown again when it comes true – then it carries the "✓ பலித்தது" stamp.
+export const proofCode = (n) => { let h = 2166136261; for (const ch of `${n.id}${n.date}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36).slice(0, 5).toUpperCase() }
+const initial = (name) => { const w = (name || '').trim().split(/\s+/)[0] || ''; return w ? `${[...w][0]}${[...w].length > 1 ? '…' : ''}` : '' }
+
+function drawProof(c, n) {
+  const k = canvasCard(1080, 1080)
+  const { ctx, F, W } = k
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a'; ctx.font = F(44, 800); ctx.fillText('📜 பலன் பதிவு', W / 2, 90)
+  ctx.fillStyle = '#e9e4ff'; ctx.font = F(28, 500); ctx.fillText(`பதிவு செய்த நாள்: ${fmt(n.date)}  ·  குறியீடு #${proofCode(n)}`, W / 2, 140)
+  ctx.fillStyle = '#ffffff1a'; ctx.beginPath(); ctx.roundRect(70, 180, W - 140, 560, 24); ctx.fill()
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fde68a'; ctx.font = F(34, 700)
+  const prob = PROBLEMS.find((p) => p.id === n.problem)
+  ctx.fillText(prob ? `${prob.icon} ${prob.label}` : (n.label || '🔮 பலன்'), 110, 250)
+  ctx.fillStyle = '#fff'; ctx.font = F(34, 500)
+  wrapText(ctx, n.text || n.label, 110, 320, W - 220, 50, 8)
+  ctx.fillStyle = '#d8d0ff'; ctx.font = F(26, 500); ctx.fillText(`ஜாதகர்: ${initial(c.name)} (தனியுரிமைக்காகப் பெயர் மறைக்கப்பட்டது)`, 110, 710)
+  if (n.outcome === 'yes' || n.outcome === 'part') {
+    ctx.save(); ctx.translate(W - 250, 860); ctx.rotate(-0.18)
+    ctx.strokeStyle = n.outcome === 'yes' ? '#4ade80' : '#fbbf24'; ctx.lineWidth = 8; ctx.beginPath(); ctx.roundRect(-190, -70, 380, 140, 20); ctx.stroke()
+    ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'center'; ctx.font = F(52, 800); ctx.fillText(n.outcome === 'yes' ? '✓ பலித்தது' : '≈ பகுதி பலித்தது', 0, 10)
+    ctx.font = F(24, 600); ctx.fillText(n.outcomeAt ? fmt(n.outcomeAt) : '', 0, 48); ctx.restore()
+  } else {
+    ctx.fillStyle = '#e9e4ff'; ctx.font = F(28, 500); ctx.fillText('பலன் நடந்த பிறகு இதே அட்டை “✓ பலித்தது” முத்திரையுடன் வரும்.', 110, 860)
+  }
+  footer(k)
+  return k.c
+}
+
+function drawAccuracy(st) {
+  const k = canvasCard(1080, 1080)
+  const { ctx, F, W } = k
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a'; ctx.font = F(44, 800); ctx.fillText('📊 என் பலன் துல்லியம்', W / 2, 96)
+  const cx = W / 2, cy = 390, r = 190
+  ctx.lineWidth = 36; ctx.strokeStyle = '#ffffff26'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke()
+  ctx.strokeStyle = '#4ade80'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * st.pct) / 100); ctx.stroke()
+  ctx.fillStyle = '#fff'; ctx.font = F(110, 800); ctx.fillText(`${st.pct}%`, cx, cy + 36)
+  ctx.font = F(30, 500); ctx.fillStyle = '#e9e4ff'; ctx.fillText(`${st.n} பலன்களில்: ✓ ${st.yes} பலித்தது · ≈ ${st.part} பகுதி · ✗ ${st.no}`, cx, 660)
+  ctx.textAlign = 'left'; ctx.font = F(30, 600)
+  st.byTopic.filter((g) => g.n >= 1).slice(0, 3).forEach((g, i) => { ctx.fillStyle = '#fff'; ctx.fillText(g.k, 150, 750 + i * 56); ctx.textAlign = 'right'; ctx.fillStyle = '#fde68a'; ctx.fillText(`${g.pct}% (${g.n})`, W - 150, 750 + i * 56); ctx.textAlign = 'left' })
+  ctx.textAlign = 'center'; ctx.fillStyle = '#d8d0ff'; ctx.font = F(24, 500); ctx.fillText(`வாடிக்கையாளர் பின்னூட்டத்தின்படி · ${fmt(isoDay())} வரை`, W / 2, 955)
+  footer(k)
+  return k.c
+}
+
 const OUTCOME = [['yes', '✓ நடந்தது'], ['part', '≈ பாதி'], ['no', '✗ இல்லை']]
 const OSCORE = { yes: 1, part: 0.5, no: 0 }
 
@@ -153,6 +201,7 @@ function PredictionStats({ customers }) {
           <StatRows rows={st.byTopic} label="விஷயம் வாரியாக" />
           <StatRows rows={st.byDasa} label="அன்றைய தசா நாதன்" />
           <StatRows rows={st.byBhukti} label="அன்றைய புத்தி நாதன்" />
+          <Fold className="tl-proof" summary="📊 துல்லிய அட்டை – பொதுவில் பகிர (பெயர்கள் இல்லாமல்)">{st.n < 10 && <p className="muted">குறைந்தது 10 பதிவுகள் குறித்த பிறகு பகிர்ந்தால் நம்பகமாக இருக்கும்.</p>}<ImageShare make={() => drawAccuracy(st)} filename={`accuracy-${isoDay()}.png`} label="📊 அட்டை உருவாக்கு" /></Fold>
           <p className="hint">எந்த விஷயத்தில், எந்த தசை-புத்தி காலத்தில் உங்கள் பலன் அதிகம் சரியாக வருகிறது என்று இது காட்டும். குறைவாக உள்ள இடங்களில் விதிகளை இன்னும் கவனமாகப் பாருங்கள்.</p>
         </>
       ) : <p className="hint">ஒவ்வொரு ஆலோசனைப் பதிவின் கீழும் “பலன் நடந்ததா? ✓ / ≈ / ✗” குறியுங்கள் (follow-up-ல் வாடிக்கையாளரிடம் கேட்டு). பிறகு உங்கள் பலன் எத்தனை சதவீதம் சரியாக வருகிறது என்று இங்கே தெரியும்.</p>}
@@ -277,9 +326,10 @@ function CustomerCard({ c, all, open, onToggle, onLoad, onDelete, onUpdate }) {
                     {n.date <= isoDay() && (
                       <div className="tl-out" role="group" aria-label="பலன் நடந்ததா?">
                         <span>பலன் நடந்ததா?</span>
-                        {OUTCOME.map(([k, l]) => <button key={k} type="button" className={n.outcome === k ? `on o-${k}` : ''} aria-pressed={n.outcome === k} onClick={() => up((x) => ({ ...x, notes: x.notes.map((y) => (y.id === n.id ? { ...y, outcome: y.outcome === k ? undefined : k } : y)) }))}>{l}</button>)}
+                        {OUTCOME.map(([k, l]) => <button key={k} type="button" className={n.outcome === k ? `on o-${k}` : ''} aria-pressed={n.outcome === k} onClick={() => up((x) => ({ ...x, notes: x.notes.map((y) => (y.id === n.id ? { ...y, outcome: y.outcome === k ? undefined : k, outcomeAt: y.outcome === k ? undefined : isoDay() } : y)) }))}>{l}</button>)}
                       </div>
                     )}
+                    {(n.text || n.label) && <Fold className="tl-proof" summary="📜 பலன் பதிவு அட்டை"><ImageShare make={() => drawProof(c, n)} filename={`palan-${n.date}-${proofCode(n)}.png`} label="📜 அட்டை உருவாக்கு" /></Fold>}
                     {n.followUp && (
                       <label className={`tl-follow${n.done ? ' done' : n.followUp <= isoDay() ? ' due' : ''}`}>
                         <input type="checkbox" checked={!!n.done} onChange={() => up((x) => ({ ...x, notes: x.notes.map((y) => (y.id === n.id ? { ...y, done: !y.done } : y)) }))} />
