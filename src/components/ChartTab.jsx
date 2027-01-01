@@ -55,6 +55,7 @@ const SECTION_CODE = {
   NakshatraWorshipSection: () => import('./NakshatraWorshipSection.jsx'),
   TempleGuideSection: () => import('./TempleGuideSection.jsx'),
   KelviSection: () => import('./KelviSection.jsx'),
+  QuestionBankSection: () => import('./QuestionBankSection.jsx'),
   GocharaSection: () => import('./GocharaSection.jsx'),
   PanchangaPalanSection: () => import('./PanchangaPalanSection.jsx'),
   RahuGocharaSection: () => import('./RahuGocharaSection.jsx'),
@@ -62,7 +63,7 @@ const SECTION_CODE = {
 }
 const lazySec = Object.fromEntries(Object.entries(SECTION_CODE).map(([k, f]) => [k, lazy(f)]))
 const preloadSections = () => Promise.all(Object.values(SECTION_CODE).map((f) => f()))
-const { Calendar90Section, AllPalanSection, GoldenSection, SuyaSection, HealthSection, NadiMarriageSection, CommonPointsSection, BasicDetails, DasaSection, CombinedPalanSection, BhavaSection, KarakaSection, KarakaPalanSection, KarakaLinkSection, GirivalamSection, NutpamSection, VarshaSection, AngaSection, KalachakraSection, NumerologySection, QuickReadingSection, ProblemSolverSection, KarmaSection, TithiSoonyaSection, GanithamSection, VidhiSection, KpSection, AstroTipsSection, SimpleRemediesSection, NakshatraWorshipSection, TempleGuideSection, KelviSection, GocharaSection, PanchangaPalanSection, RahuGocharaSection } = lazySec
+const { Calendar90Section, AllPalanSection, GoldenSection, SuyaSection, HealthSection, NadiMarriageSection, CommonPointsSection, BasicDetails, DasaSection, CombinedPalanSection, BhavaSection, KarakaSection, KarakaPalanSection, KarakaLinkSection, GirivalamSection, NutpamSection, VarshaSection, AngaSection, KalachakraSection, NumerologySection, QuickReadingSection, ProblemSolverSection, KarmaSection, TithiSoonyaSection, GanithamSection, VidhiSection, KpSection, AstroTipsSection, SimpleRemediesSection, NakshatraWorshipSection, TempleGuideSection, KelviSection, QuestionBankSection, GocharaSection, PanchangaPalanSection, RahuGocharaSection } = lazySec
 
 const TodayPanchangM = memo(TodayPanchang)
 
@@ -172,6 +173,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           {show('sec-rx') && <RxSection chart={chart} />}
           {show('sec-gochara') && <GocharaSection chart={chart} lang={lang} />}
           {show('sec-basic') && <BasicDetails chart={chart} lang={lang} />}
+          {show('sec-qbank') && <QuestionBankSection key={'qb-' + (chart.utc || 'manual')} chart={chart} name={heroName} notify={notify} />}
           {show('sec-kelvi') && <KelviSection key={'kelvi-' + (chart.utc || 'manual')} chart={chart} lang={lang} />}
           {show('sec-rahu') && <RahuGocharaSection chart={chart} lang={lang}>
             <details className="predict-block">
