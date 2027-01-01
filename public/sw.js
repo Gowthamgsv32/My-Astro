@@ -97,7 +97,7 @@ const network = (req, key) => fetch(req).then((res) => {
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'astro-reminders').map((k) => caches.delete(k)))).then(() => self.clients.claim()))
 })
 self.addEventListener('message', (e) => { if (e.data === 'auth-changed') statePromise = null })
 
@@ -127,4 +127,25 @@ self.addEventListener('fetch', (e) => {
       return hit || net
     })
   }))
+})
+
+// 🔔 Tarpanam reminders: the page stores the year's list in the 'astro-reminders' cache; a periodic
+// background check (where the browser allows it) shows today's / tomorrow's day once.
+const istDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+async function remindDue() {
+  const c = await caches.open('astro-reminders')
+  const r = await c.match('./__reminders.json')
+  if (!r) return
+  const list = await r.json()
+  const today = istDay(new Date()), tom = istDay(new Date(Date.now() + 864e5))
+  const sent = await c.match('./__sent')
+  if (sent && (await sent.text()) === today) return
+  const due = list.filter((x) => x.date === today || x.date === tom)
+  for (const x of due) await self.registration.showNotification(`${x.date === today ? 'இன்று' : 'நாளை'}: ${x.title}`, { body: `${x.time} · முன்னோர்களுக்குத் தர்ப்பணம் கொடுக்க வேண்டிய நாள்`, icon: './icon-192.png', badge: './icon-192.png', tag: 'tp-' + x.date })
+  if (due.length) await c.put('./__sent', new Response(today))
+}
+self.addEventListener('periodicsync', (e) => { if (e.tag === 'tarpanam') e.waitUntil(remindDue().catch(() => {})) })
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((ws) => (ws[0] ? ws[0].focus() : self.clients.openWindow(SCOPE))))
 })

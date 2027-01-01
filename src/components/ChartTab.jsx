@@ -1,3 +1,5 @@
+import RemindersCard from './RemindersCard.jsx'
+import UsageGuide from './UsageGuide.jsx'
 import { goSection } from '../lib/nav.js'
 import ConsultMode from './ConsultMode.jsx'
 import KeyDatesCard from './KeyDatesCard.jsx'
@@ -142,6 +144,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
     <div id="results" className="results">
       <article className="result-card">
         <ResultHero chart={chart} name={heroName} lang={lang} onSave={call.onSaveCustomer} />
+        <UsageGuide chart={chart} />
         <ConsultMode />
         <SpotlightCard chart={chart} lang={lang} customer={customer} onSpot={call.onSpot} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
         {chart.utc && chart.dasa && <KeyDatesCard chart={chart} />}
@@ -230,6 +233,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
       <div className="home-grid">
         <IntroPanel />
         <div className="form-column">
+        <RemindersCard notify={notify} />
         <BirthForm form={form} setForm={setForm} onGenerate={onGenerate} busy={busy} notify={notify} />
         <PhotoImport setForm={setForm} onChart={setChart} notify={notify} />
         <details className="manual-details">
