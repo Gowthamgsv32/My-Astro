@@ -32,6 +32,7 @@ export default function RemindersCard({ notify }) {
     const a = Object.assign(document.createElement('a'), { href: url, download: 'tarpanam-days.ics' })
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000)
   }
+  const daysTo = (d) => Math.round((Date.parse(d + 'T12:00:00+05:30') - Date.parse(today + 'T12:00:00+05:30')) / 864e5)
   const skp = (x) => <button type="button" className="rem-skp" onClick={() => setOpen(open === x ? null : x)}>📜 சங்கல்பம்</button>
   const openAny = () => {
     if (!anyDate) return
@@ -40,14 +41,22 @@ export default function RemindersCard({ notify }) {
   }
   return (
     <div className="rem-card" id="reminders">
-      <h3>🔔 என் நினைவூட்டல் – தர்ப்பண நாட்கள்</h3>
+      <h3>🔔 தர்ப்பண நினைவூட்டல்</h3>
       {!list ? <p className="muted">கணக்கிடுகிறது…</p> : (
         <>
           {now.map((x) => <div key={x.kind} className="rem-banner today"><b>இன்று: {x.title}</b><small>{x.time}</small>{skp(x)}</div>)}
           {next.map((x) => <div key={x.kind} className="rem-banner tom"><b>நாளை: {x.title}</b><small>{x.time}</small>{skp(x)}</div>)}
-          {!now.length && !next.length && <p className="rem-none">இன்றும் நாளையும் தர்ப்பண நாள் இல்லை.</p>}
-          <ul className="rem-list">{soon.map((x) => <li key={x.date + x.kind} className={x.big ? 'big' : undefined}><b>{dayLabel(x.date)}</b> {x.title}<small>{x.time}</small>{skp(x)}</li>)}</ul>
+          {!now.length && !next.length && soon[0] && (
+            <div className={'rem-next' + (soon[0].big ? ' big' : '')}>
+              <span className="rem-in">{daysTo(soon[0].date)}<small>நாளில்</small></span>
+              <span className="rem-what"><b>{soon[0].title.replace(' – தர்ப்பணம்', '')}</b><small>{dayLabel(soon[0].date)} · தர்ப்பணம்</small></span>
+              {skp(soon[0])}
+            </div>
+          )}
           {open && <Suspense fallback={<p className="muted">…</p>}><SankalpamPanel item={open} onClose={() => setOpen(null)} notify={notify} /></Suspense>}
+          <details className="rem-more">
+            <summary>அடுத்த நாட்கள் · சங்கல்பம் · Notification</summary>
+          <ul className="rem-list">{soon.slice(now.length || next.length ? 0 : 1).map((x) => <li key={x.date + x.kind} className={x.big ? 'big' : undefined}><b>{dayLabel(x.date)}</b><span>{x.title}<small>{x.time}</small></span>{skp(x)}</li>)}</ul>
           <details className="rem-any">
             <summary>📜 வேறு தேதிக்கு சங்கல்பம்</summary>
             <div className="rem-any-row">
@@ -58,7 +67,7 @@ export default function RemindersCard({ notify }) {
           </details>
           <details className="rem-all">
             <summary>📅 ஒரு வருடப் பட்டியல் ({list.length} நாட்கள்)</summary>
-            <ul className="rem-list">{list.map((x) => <li key={'a' + x.date + x.kind} className={x.big ? 'big' : undefined}><b>{dayLabel(x.date)}</b> {x.title}{skp(x)}</li>)}</ul>
+            <ul className="rem-list">{list.map((x) => <li key={'a' + x.date + x.kind} className={x.big ? 'big' : undefined}><b>{dayLabel(x.date)}</b><span>{x.title}</span>{skp(x)}</li>)}</ul>
           </details>
           <div className="actions">
             {perm === 'granted' ? <span className="pill uttamam">🔔 Notification ஆன்</span> : perm !== 'unsupported' && <button type="button" onClick={turnOn}>🔔 Notification ஆன் செய்</button>}
@@ -72,6 +81,7 @@ export default function RemindersCard({ notify }) {
               <li>App-ஐ home screen-ல் install செய்திருந்தால், சில Android phone-களில் app மூடியிருந்தாலும் notification வரலாம் (phone அனுமதிப்பதைப் பொறுத்தது).</li>
               <li>எல்லாக் கணக்கும் உங்கள் phone-லேயே – எந்த server-க்கும் அனுப்பப்படாது.</li>
             </ul>
+          </details>
           </details>
         </>
       )}

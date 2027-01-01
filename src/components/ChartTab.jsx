@@ -1,6 +1,7 @@
 import RemindersCard from './RemindersCard.jsx'
 import UsageGuide from './UsageGuide.jsx'
 import LifeClock from './LifeClock.jsx'
+import QuickDock from './QuickDock.jsx'
 import { goSection } from '../lib/nav.js'
 import ConsultMode from './ConsultMode.jsx'
 import KeyDatesCard from './KeyDatesCard.jsx'
@@ -146,6 +147,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
       <article className="result-card">
         <ResultHero chart={chart} name={heroName} lang={lang} onSave={call.onSaveCustomer} />
         {chart.dasa && <LifeClock chart={chart} />}
+        <QuickDock open={!!openSec} />
         <UsageGuide chart={chart} />
         <ConsultMode />
         <SpotlightCard chart={chart} lang={lang} customer={customer} onSpot={call.onSpot} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
