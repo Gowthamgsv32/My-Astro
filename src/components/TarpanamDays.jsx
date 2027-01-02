@@ -26,7 +26,7 @@ export default function TarpanamDays({ days = 45 }) {
       <ul>
         {list.map((e) => (
           <li key={e.kind + e.start} className={`tp-${e.kind}`}>
-            <span>{e.kind === 'month' ? `${TAMIL_MONTHS[e.sign][0]} மாதப் பிறப்பு` : LABEL[e.kind]}</span>
+            <span>{e.kind === 'month' ? `${TAMIL_MONTHS[e.sign][0]} மாதப் பிறப்பு` : e.kind === 'vyatipata' && e.sign === 8 ? '🔱 மகா வியதீபாதம்' : LABEL[e.kind]}</span>
             <b>{day(e.start)}</b>
             <small>{e.kind === 'month' ? `${time(e.start)} முதல்` : `${time(e.start)} – ${sameDay(e.start, e.end) ? '' : day(e.end) + ' '}${time(e.end)}`}</small>
           </li>

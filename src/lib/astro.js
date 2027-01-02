@@ -476,6 +476,8 @@ export async function tarpanamDays(from = new Date(), days = 45) {
   }
   // அமாவாசை: the Sun's sign at the new moon names it (ஆடி / மஹாளய = புரட்டாசி / தை அமாவாசை).
   for (const e of out) if (e.kind === 'amavasai') e.sign = Math.floor(sun(swe.dateToJulianDay(new Date(e.end))) / 30)
+  // வியதீபாதம்: the Sun's sign at its start (மார்கழி = தனுசு → மகா வியதீபாதம்).
+  for (const e of out) if (e.kind === 'vyatipata') e.sign = Math.floor(sun(swe.dateToJulianDay(new Date(e.start))) / 30)
   // Tithi-based days inside a lunar month (masa 0 = சைத்ர … 5 = பாத்ரபத, 6 = ஆஸ்வயுஜ, 10 = மாக):
   // மஹாளய பக்ஷம் (பாத்ரபத தேய்பிறை), யம தர்ப்பணம் (தேய்பிறை சதுர்த்தசி – செவ்வாய் / நரக சதுர்த்தசி),
   // பீஷ்மாஷ்டமி, ரதஸப்தமி (மாக வளர்பிறை), அக்ஷய த்ருதீயை (வைசாக வளர்பிறை).

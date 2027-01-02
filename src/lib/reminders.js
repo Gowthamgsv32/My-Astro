@@ -6,7 +6,7 @@ import { TAMIL_MONTHS, TITHIS } from './tables.js'
 // screen, exported as a calendar (.ics) file, and handed to the service worker so it can show a
 // notification (where the phone allows background checks) – nothing leaves the device.
 const ZONE = 'Asia/Kolkata'
-const KEY = 'astro.reminders.v5'
+const KEY = 'astro.reminders.v6'
 const SENT = 'astro.reminders.sent'
 export const REM_CACHE = 'astro-reminders'
 const LABEL = { amavasai: 'அமாவாசை', vyatipata: 'வியதீபாத யோகம்', vaidhriti: 'வைதிருதி யோகம்', bhishma: 'பீஷ்மாஷ்டமி', ratha: 'ரதஸப்தமி', akshaya: 'அக்ஷய த்ருதீயை' }
@@ -17,6 +17,7 @@ const title = (e) => {
   if (e.kind === 'amavasai') return BIG_AMA[e.sign] || `${TAMIL_MONTHS[e.sign][0]} அமாவாசை`
   if (e.kind === 'mahalaya') return `மஹாளய பக்ஷம் – ${MAHALAYA_DAY[e.tithi] || TITHIS[e.tithi % 15][0]}`
   if (e.kind === 'yama') return e.naraka ? 'நரக சதுர்த்தசி – யம' : 'க்ருஷ்ணாங்காரக சதுர்த்தசி – யம'
+  if (e.kind === 'vyatipata' && e.sign === 8) return 'மகா வியதீபாதம் (மார்கழி)'
   if (e.kind === 'grahanam') return e.solar ? 'சூரிய கிரகணம்' : 'சந்திர கிரகணம்'
   return LABEL[e.kind]
 }
@@ -41,7 +42,7 @@ const observeDay = (e) => {
 const toItem = (e) => ({
   kind: e.kind, sign: e.sign, naraka: e.naraka, solar: e.solar,
   date: e.kind === 'grahanam' ? ymd(new Date(e.start)) : observeDay(e),
-  big: !!(BIG_AMA[e.sign] && e.kind === 'amavasai') || ['mahalaya', 'grahanam', 'yama', 'bhishma'].includes(e.kind),
+  big: !!(BIG_AMA[e.sign] && e.kind === 'amavasai') || ['mahalaya', 'grahanam', 'yama', 'bhishma'].includes(e.kind) || (e.kind === 'vyatipata' && e.sign === 8),
   title: title(e) + ' – தர்ப்பணம்',
   time: e.kind === 'month' ? `${DAYF.format(new Date(e.start))} ${TIME.format(new Date(e.start))} முதல்` : `${DAYF.format(new Date(e.start))} ${TIME.format(new Date(e.start))} முதல் ${DAYF.format(new Date(e.end))} ${TIME.format(new Date(e.end))} வரை`,
 })

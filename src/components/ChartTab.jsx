@@ -9,6 +9,7 @@ const ChartPhotoBirth = lazy(() => import('./ChartPhotoBirth.jsx'))
 const ShareCard = lazy(() => import('./ShareCard.jsx'))
 const LifeMapCard = lazy(() => import('./LifeMapCard.jsx'))
 const RectifyCard = lazy(() => import('./RectifyCard.jsx'))
+const VyatipataBirth = lazy(() => import('./MahaVyatipataCard.jsx').then((m) => ({ default: m.VyatipataBirth })))
 import KeyDatesCard from './KeyDatesCard.jsx'
 import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -157,6 +158,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
         <ConsultMode />
         <Fold summary={<>🖼️ WhatsApp ஜாதக அட்டை <small>– வாடிக்கையாளருக்கு ஒரு படம்</small></>}><Suspense fallback={null}><ShareCard chart={chart} name={heroName} /></Suspense></Fold>
         {chart.utc && chart.dasa && <Fold id="life-map" summary={<>🗺️ வாழ்க்கை வரைபடம் <small>– பிறப்பு முதல் 90 வயது வரை ஒரே படம்</small></>}><Suspense fallback={null}><LifeMapCard chart={chart} name={heroName} /></Suspense></Fold>}
+        {chart.panchang?.yoga === 16 && <Fold id="vyatipata-birth" summary={<>🔱 வியதீபாத யோகத்தில் பிறப்பு <small>– குணம், சவால், கர்மப் பின்னணி, பரிகாரம்</small></>}><Suspense fallback={null}><VyatipataBirth /></Suspense></Fold>}
         {chart.utc && Number.isFinite(chart.lat) && <Fold id="rectify" summary={<>⏰ பிறந்த நேரச் சரிபார்ப்பு <small>– வாழ்க்கை நிகழ்வுகளிலிருந்து</small></>}><Suspense fallback={null}><RectifyCard chart={chart} /></Suspense></Fold>}
         <SpotlightCard chart={chart} lang={lang} customer={customer} onSpot={call.onSpot} onOpen={(id) => (view === 'popup' ? call.onOpen(id) : document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))} />
         {chart.utc && chart.dasa && <KeyDatesCard chart={chart} />}

@@ -646,3 +646,9 @@ html[data-theme=dark] .rp,html[data-theme=dark] .rp-all{background:#2a2110;borde
 html[data-theme=dark] .cpb-grid{background:#a78bfa;border-color:#a78bfa}html[data-theme=dark] .cpb-cell{background:#1a1633}html[data-theme=dark] .cpb-cell b{color:#f3f0ff}html[data-theme=dark] .cpb-cell b.lg{color:#fca5a5}html[data-theme=dark] .cpb-cell.on{background:#3b2f14}
 html[data-theme=dark] .cpb-mid{background:#221d3d;color:#c4b5fd}html[data-theme=dark] .cpb-pick{background:#1a1633;border-color:#2e2850}html[data-theme=dark] .cpb-pick button small,html[data-theme=dark] .cpb-res li small,html[data-theme=dark] .cpb-cell small{color:#b3add6}
 html[data-theme=dark] .cpb-none{background:#2e2110}html[data-theme=dark] .cpb-res li{background:#221d3d;border-color:#2e2850}html[data-theme=dark] .cpb-res>p.ok{color:#86efac}html[data-theme=dark] .cpb-res>p.warn{color:#fdba74}html[data-theme=dark] .cpb-prog{background:#2e2850}
+/* 🔱 maha vyatipata */
+.mv{display:grid;gap:8px}.mv-day{padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#fdf4ff);border-left:5px solid #c2410c;display:grid;gap:3px}.mv-day.past{opacity:.6}
+.mv-date{font-size:16px;color:#7c2d12}.mv-day p{margin:0;font-size:14px;line-height:1.5}
+.mv-about,.mv-more ul,.mv-birth ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6;display:grid;gap:4px}
+.mv-more>summary{cursor:pointer;font-weight:700;padding:6px 0}.mv-birth{display:grid;gap:6px;font-size:14px}.mv-birth p{margin:0}
+html[data-theme=dark] .mv-day{background:linear-gradient(135deg,#2a1f14,#221d3d);border-color:#fb923c}html[data-theme=dark] .mv-date{color:#fdba74}
