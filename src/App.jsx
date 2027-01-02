@@ -424,7 +424,7 @@ export default function App() {
       <main>
         <ChartTab
           hidden={tab !== 'chart'} form={form} setForm={setForm} chart={chart} setChart={setChart} prediction={prediction} busy={busy}
-          onGenerate={() => generate()} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
+          onGenerate={(f) => generate(f?.place !== undefined && f?.year ? f : undefined)} onSaveCustomer={saveCustomer} onPredict={predict} onSaveReport={saveReport} notify={notify}
           customer={currentId ? db.customers.find((c) => c.id === currentId) : null} onAddNote={addNote} onSpot={saveSpot}
           view={view} openSec={openSec} onOpen={openSection} onClose={() => setOpenSec(null)} onBack={secBack.length ? secGoBack : null} onPanchang={() => goTab('panchang')}
         />

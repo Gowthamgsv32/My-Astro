@@ -20,6 +20,7 @@ import QuickReplies from './QuickReplies.jsx'
 import FirstMinute from './FirstMinute.jsx'
 import PrashnaCard from './PrashnaCard.jsx'
 import Fold from './Fold.jsx'
+import ChartPhotoBirth from './ChartPhotoBirth.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const MARITAL_TA = { single: 'திருமணம் ஆகவில்லை', married: 'திருமணம் ஆனவர்', separated: 'பிரிந்து வாழ்பவர்', widowed: 'துணையை இழந்தவர்' }
@@ -136,6 +137,7 @@ export default function ConsultTab({ hidden, form, setForm, chart, busy, onGener
     <section id="consult" className={`tab consult${hidden ? ' hidden' : ''}`}>
       <ConsultSession name={form.name.trim() || chart?.name || ''} chart={chart} history={history} notify={notify} />
       <QuickReplies name={form.name.trim() || chart?.name || ''} notify={notify} />
+      <Fold className="birth-card consult-card pr-wrap" id="cs-chart-photo" summary={<>📷 கட்டப் படத்திலிருந்து பிறந்த விவரம் <small>– தேதி / நேரம் தெரியாதவர்களுக்கு</small></>}><ChartPhotoBirth form={form} setForm={setForm} onGenerate={onGenerate} notify={notify} /></Fold>
       <Fold className="birth-card consult-card pr-wrap" id="prashna" summary={<>🔢 ப்ரஸ்னம் <small>– பிறந்த நேரம் தெரியாதவர்களுக்கு (எண் 1–108 / கேள்வி நேரம்)</small></>}><PrashnaCard notify={notify} /></Fold>
       <div className="birth-card consult-card">
         <h2 className="birth-title"><span aria-hidden="true">💬</span> ஆன்லைன் ஆலோசனை <small>AstroTalk / Astrolocal</small></h2>

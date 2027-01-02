@@ -628,3 +628,21 @@ html[data-theme=dark] .pr-res{background:#2e2110}html[data-theme=dark] .pr-res.g
 .rp-all ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.rp-all li{display:flex;justify-content:space-between;align-items:center;gap:8px}.rp-all li span{display:grid;min-width:0}.rp-all li small{color:#6b6b80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-theme=dark] .rp,html[data-theme=dark] .rp-all{background:#2a2110;border-color:#4a3a14}html[data-theme=dark] .rp.over{background:#0f2a22;border-color:#14532d}html[data-theme=dark] .rp-top small,html[data-theme=dark] .rp-all small{color:#b3add6}html[data-theme=dark] .rp-bar span{background:#1a1633}html[data-theme=dark] .rp-card>summary{color:#c4b5fd}
 .pr-mode label{flex:0 0 auto;width:auto;margin:0;white-space:nowrap}.pr-mode input{width:auto;margin:0}
+/* 📷 chart photo → birth */
+.cpb{display:grid;gap:10px;margin-top:8px}.cpb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cpb-row label{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:0;width:auto}.cpb-row input[type=number]{width:84px;padding:6px;border-radius:8px}.cpb-row select{padding:6px;border-radius:8px;max-width:160px}
+.cpb-body{display:grid;gap:10px}.cpb-img{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#0001}
+.cpb-grids{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cpb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(58px,auto));gap:2px;background:#5b21b6;border:2px solid #5b21b6;border-radius:12px;overflow:hidden}
+.cpb-cell{display:grid;align-content:start;gap:2px;padding:3px 4px;border:0;border-radius:0;background:#fff;text-align:left;min-height:58px;cursor:pointer;color:inherit}
+.cpb-cell small{font-size:10px;color:#8b87a6}.cpb-cell span{display:flex;flex-wrap:wrap;gap:2px 4px}.cpb-cell b{font-size:14px;color:#1f1147}.cpb-cell b.lg{color:#b91c1c}.cpb-cell.on{background:#fef3c7;box-shadow:inset 0 0 0 3px #f59e0b}
+.cpb-mid{display:grid;place-content:center;justify-items:center;gap:4px;background:#f5f3ff;font-weight:700;color:#5b21b6;text-align:center;font-size:14px}.cpb-mid button{padding:2px 10px;font-size:12px}
+.cpb-pick{position:sticky;bottom:72px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border-radius:14px;background:#fff;box-shadow:0 8px 28px #2a1f6a40;border:1px solid #e9e4ff}
+.cpb-pick button{padding:6px 10px;display:inline-flex;gap:4px;align-items:baseline}.cpb-pick button small{font-size:10.5px;color:#6b6b80}.cpb-pick button.on{background:#5b21b6;color:#fff;border-color:#5b21b6}.cpb-pick button.on small{color:#e9e4ff}.cpb-pick button.else{opacity:.55}
+.cpb-prog{flex:1 1 160px;height:10px;border-radius:6px;background:#e5e7eb;overflow:hidden}.cpb-prog i{display:block;height:100%;background:#7c3aed;transition:width .2s}
+.cpb-none{padding:10px 12px;border-radius:12px;background:#fff7ed;border-left:5px solid #f59e0b;margin:0}
+.cpb-res{display:grid;gap:8px}.cpb-res>p.ok{color:#166534;font-weight:700;margin:0}.cpb-res>p.warn{color:#9a3412;font-weight:700;margin:0}
+.cpb-res ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cpb-res li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:#faf9ff;border:1px solid #ece8fb}
+.cpb-res li b{font-size:17px}.cpb-res li small{grid-column:1/-1;color:#6b6b80}.cpb-res li button{grid-column:1/-1;justify-self:start}
+html[data-theme=dark] .cpb-grid{background:#a78bfa;border-color:#a78bfa}html[data-theme=dark] .cpb-cell{background:#1a1633}html[data-theme=dark] .cpb-cell b{color:#f3f0ff}html[data-theme=dark] .cpb-cell b.lg{color:#fca5a5}html[data-theme=dark] .cpb-cell.on{background:#3b2f14}
+html[data-theme=dark] .cpb-mid{background:#221d3d;color:#c4b5fd}html[data-theme=dark] .cpb-pick{background:#1a1633;border-color:#2e2850}html[data-theme=dark] .cpb-pick button small,html[data-theme=dark] .cpb-res li small,html[data-theme=dark] .cpb-cell small{color:#b3add6}
+html[data-theme=dark] .cpb-none{background:#2e2110}html[data-theme=dark] .cpb-res li{background:#221d3d;border-color:#2e2850}html[data-theme=dark] .cpb-res>p.ok{color:#86efac}html[data-theme=dark] .cpb-res>p.warn{color:#fdba74}html[data-theme=dark] .cpb-prog{background:#2e2850}

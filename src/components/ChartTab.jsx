@@ -5,6 +5,7 @@ import QuickDock from './QuickDock.jsx'
 import { goSection } from '../lib/nav.js'
 import ConsultMode from './ConsultMode.jsx'
 import Fold from './Fold.jsx'
+const ChartPhotoBirth = lazy(() => import('./ChartPhotoBirth.jsx'))
 const ShareCard = lazy(() => import('./ShareCard.jsx'))
 const LifeMapCard = lazy(() => import('./LifeMapCard.jsx'))
 const RectifyCard = lazy(() => import('./RectifyCard.jsx'))
@@ -251,6 +252,7 @@ export default function ChartTab({ hidden, form, setForm, chart, setChart, predi
           <summary>✍️ Manual Planet Entry <small className="sum-more">(கிரக நிலைகளை நேரடியாக உள்ளிட)</small></summary>
           <ManualEntry onChart={setChart} notify={notify} />
         </details>
+        <Fold className="manual-details cpb-wrap" id="chart-photo-birth" summary={<>📷 கட்டப் படத்திலிருந்து பிறந்த விவரம் <small className="sum-more">(தேதி / நேரம் தெரியாதவர்களுக்கு)</small></>}><Suspense fallback={null}><ChartPhotoBirth form={form} setForm={setForm} onGenerate={onGenerate} notify={notify} /></Suspense></Fold>
         <TodayPanchangM lang={lang} onMore={call.onPanchang} />
         </div>
       </div>
